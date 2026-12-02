@@ -42,7 +42,7 @@
         "Money: your bank or building society, your [pension providers](https://www.gov.uk/find-pension-contact-details), [the Pension Service](https://www.gov.uk/contact-pension-service) for the State Pension, [the DWP](https://www.gov.uk/report-benefits-change-circumstances) for benefits, and [HMRC](https://www.gov.uk/tell-hmrc-change-of-details)",
         "Driving: the DVLA, for your [driving licence](https://www.gov.uk/change-address-driving-licence) and your [vehicle log book (V5C)](https://www.gov.uk/change-address-v5c)",
         "Your old council and your new one, for [council tax](https://www.gov.uk/council-tax) (find each one with [GOV.UK's council finder](https://www.gov.uk/find-local-council))",
-        "The [electoral register](https://www.gov.uk/register-to-vote), [TV Licensing](https://www.tvlicensing.co.uk/) and [Royal Mail redirection](https://www.royalmail.com/personal/receiving-mail/redirection)",
+        "The [electoral register](https://www.gov.uk/register-to-vote), [TV Licensing](https://www.tvlicensing.co.uk/moving) and [Royal Mail redirection](https://www.royalmail.com/personal/receiving-mail/redirection)",
         "Your gas, electricity and water suppliers, your [phone and broadband](https://www.ofcom.org.uk/phones-and-broadband) provider, and your insurers",
         "Subscriptions and memberships, family and friends, and any clubs or place of worship"
       ]
@@ -68,7 +68,7 @@
       "h2": "If you're helping a parent",
       "paras": [
         "Let them lead. It's their home and their things, so the decisions are theirs, and there's no rush. Keep one list that everyone helping can see, so nobody asks the same question twice, and give each helper one job.",
-        "If you're also gathering their paperwork, our guides to an [“if anything happens” file](/if-anything-happens-file/) and [one list of everything they have](/what-exists-register/) cover what to note down."
+        "If you're also gathering their paperwork, our guides to an [“if anything happens” file](/getting-your-affairs-in-order/) and [one list of everything they have](/what-exists-register/) cover what to note down."
       ]
     }
   ],
@@ -93,7 +93,7 @@
     {"q": "Who needs to know about the new address?", "a": "Start with the GP, pensions, benefits, HMRC, the DVLA and the council, then the utilities, insurers, the electoral register and Royal Mail redirection. The list on this page links to each official page."},
     {"q": "Is there a version for professionals?", "a": "Yes. The professional edition of our planner is for people who help others move as part of their work."}
   ],
-  "related": ["/if-anything-happens-file/", "/what-exists-register/"],
+  "related": ["/getting-your-affairs-in-order/", "/what-exists-register/"],
   "sources": [
     {"text": "NHS: register with a GP surgery", "url": "https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/", "checked": "2026-11-26"},
     {"text": "NHS: how to find an NHS dentist", "url": "https://www.nhs.uk/nhs-services/dentists/how-to-find-an-nhs-dentist/", "checked": "2026-11-26"},
@@ -108,7 +108,7 @@
     {"text": "GOV.UK: find your local council", "url": "https://www.gov.uk/find-local-council", "checked": "2026-11-26"},
     {"text": "GOV.UK: how Council Tax works", "url": "https://www.gov.uk/council-tax", "checked": "2026-11-26"},
     {"text": "GOV.UK: register to vote", "url": "https://www.gov.uk/register-to-vote", "checked": "2026-11-26"},
-    {"text": "TV Licensing", "url": "https://www.tvlicensing.co.uk/", "checked": "2026-11-27"},
+    {"text": "TV Licensing: moving house", "url": "https://www.tvlicensing.co.uk/moving", "checked": "2026-11-27", "address_confirmed": "2026-12-02"},
     {"text": "Ofcom: phones and broadband", "url": "https://www.ofcom.org.uk/phones-and-broadband", "checked": "2026-11-26"},
     {"text": "Royal Mail: redirection", "url": "https://www.royalmail.com/personal/receiving-mail/redirection", "checked": "2026-11-27"}
   ],

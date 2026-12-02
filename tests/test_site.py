@@ -1,4 +1,4 @@
-"""Tests for the Brew & Paper website (prompt 17a, section 6, and prompt 17b). Standard library only:
+"""Tests for the Brew & Paper website (prompt 17a, section 6, and prompts 17b and 17c). Standard library only:
 
     python -m unittest discover -s tests -v
 
@@ -29,7 +29,8 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "debt-payoff-colouring-pack", "subscription-tracker"}
 NOT_LIVE = ["Debt Payoff Tracker", "Simple Budget", "dark edition", "dark mode", "Book Tracker", "money bundle",
             "Symptom Tracker", "Habit Tracker", "Wedding Planner", "Paycheck Budget"]
-PAGES = ["index.html", "if-anything-happens-file/index.html", "what-exists-register/index.html",
+EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-happens-file/
+PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html",
          "moving-in-later-life/index.html", "money/index.html", "us/emergency-binder/index.html", "about/index.html",
          "404.html"]
 GUIDES = PAGES[1:6]
@@ -271,7 +272,7 @@ class Built(unittest.TestCase):
     def test_the_guides_lead_with_the_words_people_search_for(self):
         """17b: the title, h1 and opening answer of each guide carry the phrase people type."""
         guides = {g["path"]: g for g in self.site.guides}
-        ew = guides["/if-anything-happens-file/"]
+        ew = guides["/getting-your-affairs-in-order/"]
         self.assertTrue(ew["title"].startswith("Getting your affairs in order"), ew["title"])
         self.assertIn("checklist", ew["title"])
         self.assertIn("England and Wales", ew["title"])
@@ -296,6 +297,46 @@ class Built(unittest.TestCase):
             self.assertEqual(crumbs["itemListElement"][-1]["name"], g["crumb"])
             self.assertIn(f"› {g['crumb']}", page.visible)
             self.assertEqual(next(i for i in graph if i["@type"] == "Article")["headline"], g["h1"])
+
+    def test_the_england_and_wales_guide_lives_at_its_new_address(self):
+        """17c: /if-anything-happens-file/ became /getting-your-affairs-in-order/ before launch, with no redirect.
+        Nothing is built at the old address and nothing points to it."""
+        new, old = "/getting-your-affairs-in-order/", "/if-anything-happens-file/"
+        base = "https://brewandpaper.co.uk"
+        page = self.pages[EW_PAGE]
+        self.assertEqual(page.link("canonical"), base + new)
+        self.assertEqual(page.meta("og:url"), base + new)
+        graph = [item for _, b in page.jsonld for item in json.loads(b)["@graph"]]
+        crumbs = next(i for i in graph if i["@type"] == "BreadcrumbList")
+        self.assertEqual(crumbs["itemListElement"][-1]["item"], base + new)
+        self.assertEqual(next(i for i in graph if i["@type"] == "Article")["url"], base + new)
+        self.assertIn(f"<loc>{base}{new}</loc>", (self.out / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertIn(f"]({base}{new})", (self.out / "llms.txt").read_text(encoding="utf-8"))
+        self.assertFalse((self.out / "if-anything-happens-file").exists())
+        for path, text in self.all_text_files():
+            self.assertNotIn(old, text, f"{path.relative_to(self.out)} still points to the old address")
+        home = self.raw["index.html"]
+        self.assertEqual(home.count(f'<p class="card-guide"><a href="{new}"'), 2, "the file's card and the set's")
+        for name in ("what-exists-register/index.html", "moving-in-later-life/index.html"):
+            self.assertIn(f'href="{new}"', self.raw[name], f"{name}: its link in the text and under More guides")
+        self.assertEqual([g["path"] for g in self.site.guides],
+                         [new, "/what-exists-register/", "/moving-in-later-life/", "/money/", "/us/emergency-binder/"],
+                         "the other guides keep their addresses")
+
+    def test_the_excel_year_is_only_claimed_for_the_files_that_state_it(self):
+        """17c: the register's own files give no year, so the site gives none for it. llms.txt says who we are."""
+        register = self.pages["what-exists-register/index.html"]
+        self.assertNotIn("2019", register.visible)
+        self.assertIn(["Should I use Excel or Google Sheets?",
+                       "Either. Our register works in Excel and in Google Sheets, with no macros."], register.faq)
+        self.assertIn("Our spreadsheets work in Excel and in Google Sheets. The Money Kit and the Savings Challenge "
+                      "Tracker need Excel 2019 or later. There are no macros, and the dropdown lists are yours to "
+                      "edit.", self.pages["about/index.html"].visible)
+        for name, page in self.pages.items():
+            self.assertEqual("2019" in page.visible, name == "about/index.html", name)
+        llms = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn("Brew & Paper is a one-person UK shop near Manchester, selling on Etsy, that makes", llms)
+        self.assertNotIn("small UK shop", llms)
 
     def test_every_page_is_well_formed_with_ids_used_once(self):
         """Every tag that opens closes, in order, and no id is used twice, so links to a place on a page are sure."""
@@ -378,7 +419,7 @@ class Built(unittest.TestCase):
                 self.assertNotIn(product.lower(), text.lower(), f"{name}: {product} isn't live")
 
     def test_life_admin_pages_avoid_will_as_a_verb_where_it_could_mean_the_document(self):
-        for name in ("if-anything-happens-file/index.html", "what-exists-register/index.html", US_PAGE,
+        for name in (EW_PAGE, "what-exists-register/index.html", US_PAGE,
                      "moving-in-later-life/index.html"):
             for m in re.finditer(r"\b(\w+) will (\w+)", self.pages[name].visible):
                 before, after = m.group(1).lower(), m.group(2).lower()
@@ -575,15 +616,56 @@ class Sources(unittest.TestCase):
     """17b: a source that links to a site's home page, or says which page to search for, still needs its exact
     address. The site doesn't launch until none is left."""
 
-    def test_the_site_isnt_launched_while_a_source_lacks_its_exact_address(self):
+    def test_the_site_can_launch_because_every_source_has_its_exact_address(self):
+        """17c: with launched set to true in a copy of the repo, nothing stops the launch. The real setting stays
+        false until HQ flips it. A new source that links to a home page, or says to search, fails this test."""
+        self.assertFalse(build.Site(ROOT).config["launched"])
+        with tempfile.TemporaryDirectory() as tmp:
+            build_into(Path(tmp), {"launched": True})
+            launched = build.Site(Path(tmp) / "src")
+            self.assertTrue(launched.config["launched"])
+            self.assertEqual(build.launch_problems(launched), [])
+            self.assertEqual(build.sources_to_do(launched), [])
+
+    def test_confirmed_addresses_are_recorded_but_not_shown(self):
+        """17c: HQ opened each exact address on 2 December 2026. `checked` stays the day the fact was read and is what
+        the page shows; `address_confirmed` and `home_page_is_source` stay in the guide's file."""
         site = build.Site(ROOT)
-        self.assertEqual(build.launch_problems(site), [],
-                         "launched is true, and these sources still link to a home page or a search")
-        waiting = build.sources_to_do(site)
-        site.config["launched"] = True                                   # as if it were launched today
-        self.assertEqual(len(build.launch_problems(site)), len(waiting))
-        for t in waiting:
-            self.assertIn(f"{t['guide']['path']}: {t['source']['text']}", build.launch_problems(site))
+        sources = [(g, s) for g in site.guides for s in g["sources"]]
+        confirmed = [s for _, s in sources if "address_confirmed" in s]
+        home = [s for _, s in sources if s.get("home_page_is_source")]
+        self.assertEqual(len(confirmed), 15)
+        self.assertEqual({s["url"] for s in home},
+                         {"https://register.fca.org.uk/", "https://www.organdonation.nhs.uk/",
+                          "https://www.mylostaccount.org.uk/", "https://lostandfound.dol.gov/",
+                          "https://unclaimed.org/"})
+        for s in confirmed:
+            self.assertEqual(s["address_confirmed"], "2026-12-02", s["text"])
+            self.assertFalse(build.is_home_page(s["url"]), s["text"])
+            self.assertLessEqual(s["checked"], s["address_confirmed"], s["text"])
+        for _, s in sources:
+            self.assertNotIn("needs", s, s["text"])
+            self.assertNotIn("(search", s["text"])
+            self.assertTrue(build.is_home_page(s["url"]) == bool(s.get("home_page_is_source")), s["text"])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = build_into(Path(tmp))
+            for path in out.rglob("*"):
+                if path.is_file() and path.suffix in (".html", ".txt", ".xml"):
+                    text = path.read_text(encoding="utf-8")
+                    self.assertNotIn("address_confirmed", text, path.name)
+                    self.assertNotIn("home_page_is_source", text, path.name)
+            ew = (out / EW_PAGE).read_text(encoding="utf-8")
+            us = (out / US_PAGE).read_text(encoding="utf-8")
+        self.assertIn('advance-decision-to-refuse-treatment/" rel="noopener">NHS: advance decision to refuse treatment '
+                      '(living will)</a>, checked 1 October 2026', ew)
+        self.assertIn('<a href="https://www.va.gov/burials-memorials/pre-need-eligibility/" rel="noopener">VA: pre-need '
+                      'eligibility for burial in a VA cemetery</a>, checked December 2, 2026', us)
+        self.assertIn("Veterans&#x27; burial. You can apply in advance to find out whether you&#x27;re eligible for "
+                      "burial in a VA national cemetery. This is called a pre-need determination of eligibility. Have "
+                      "proof of service, such as a DD Form 214, if you can.", us)
+        self.assertNotIn("spouses", us)
+        self.assertEqual(us.count("consumerfinance.gov/ask-cfpb/"), 3, "each CFPB page is a source of its own")
+        self.assertEqual(us.count("nia.nih.gov/health/advance-care-planning/"), 2, "and each NIA page")
 
     def test_the_check_finds_home_pages_and_search_notes(self):
         def source(text, url, **more):
@@ -614,7 +696,7 @@ class Sources(unittest.TestCase):
         self.assertEqual(have, build.sources_todo_md(site), "run python build.py and commit SOURCES-TODO.md")
         for t in build.sources_to_do(site):
             self.assertIn(t["source"]["text"], have)
-        self.assertEqual(sum(1 for t in build.sources_to_do(site) if t["why"] == "search"), 9, "17b's nine")
+        self.assertIn("Nothing to do: every source has its exact address.", have, "17c cleared the list")
         self.assertFalse((ROOT / "robots.txt").exists(), "one robots file: the one the build writes into docs/")
 
 

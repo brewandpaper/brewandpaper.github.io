@@ -1,4 +1,4 @@
-"""Build the Brew & Paper website (prompts 17a and 17b) from the templates and content files into docs/, which GitHub
+"""Build the Brew & Paper website (prompts 17a to 17c) from the templates and content files into docs/, which GitHub
 Pages serves from main. Python's standard library only.
 
     python build.py            # writes docs/ and SOURCES-TODO.md
@@ -315,6 +315,9 @@ def sources_to_do(site) -> list[dict]:
     - "search": the source names a page to search its site for (it lists the pages it `needs`, or says "(search");
     - "home": it links to a site's home page, and nobody has confirmed that the home page is the source itself
       (`"home_page_is_source": true` on the source).
+
+    A source's `checked` date is when its fact was read, and is shown. `address_confirmed` (17c) is when its exact
+    address was opened and its title confirmed; it is kept in the guide's file and not shown.
     """
     out = []
     for g in site.guides:

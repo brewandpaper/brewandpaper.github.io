@@ -34,7 +34,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 - `content/products.json`: one entry per live product. Adding a product is one entry here plus its picture.
 - `content/guides/*.json`: one file per guide. `content/pages/*.json`: Home, About and the not-found page. A source
   that names a page to search for lists the pages it `needs`; one whose home page is the right address is marked
-  `"home_page_is_source": true`.
+  `"home_page_is_source": true`. A source's `checked` date is when its fact was read, and the page shows it;
+  `address_confirmed` is when its exact address was opened and confirmed, and isn't shown.
 - `assets/`: the stylesheet, the logo and icons, the share picture and the product pictures. `tools/prepare_assets.py`
   makes the pictures from the brand files and the main listing images (it needs Pillow; the build doesn't).
 

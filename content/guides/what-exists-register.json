@@ -58,7 +58,7 @@
         "Keep it behind a password and two-step sign-in, whether it's a spreadsheet or a document.",
         "If you print it, look after the copy as carefully as your passport.",
         "Tell one or two people you trust that the list exists and where it is.",
-        "Pair it with an [“if anything happens” file](/if-anything-happens-file/) if you'd like your wishes in one place too."
+        "Pair it with an [“if anything happens” file](/getting-your-affairs-in-order/) if you'd like your wishes in one place too."
       ]
     }
   ],
@@ -82,13 +82,13 @@
     {"q": "Do I need a list like this if I've made a will?", "a": "It helps. A list like this says what exists and where the paperwork is, so the person dealing with your estate can find everything."},
     {"q": "Does it work outside the UK?", "a": "The list works anywhere, and you can add accounts and pensions in any country. The services in this guide, and the tips in our register, are UK ones."},
     {"q": "Can my family use the same list?", "a": "Each household is best keeping its own copy. Our register's family licence covers up to three households, such as yours, your parents' and a sibling's."},
-    {"q": "Should I use Excel or Google Sheets?", "a": "Either. Our register works the same in Excel 2019 or later and in Google Sheets, with no macros."}
+    {"q": "Should I use Excel or Google Sheets?", "a": "Either. Our register works in Excel and in Google Sheets, with no macros."}
   ],
-  "related": ["/if-anything-happens-file/", "/money/"],
+  "related": ["/getting-your-affairs-in-order/", "/money/"],
   "sources": [
     {"text": "GOV.UK: Find pension contact details (the Pension Tracing Service)", "url": "https://www.gov.uk/find-pension-contact-details", "checked": "2026-10-01"},
-    {"text": "My Lost Account", "url": "https://www.mylostaccount.org.uk/", "checked": "2026-10-01"},
-    {"text": "NS&I: prize checker", "url": "https://www.nsandi.com/", "checked": "2026-10-01"},
+    {"text": "My Lost Account", "url": "https://www.mylostaccount.org.uk/", "checked": "2026-10-01", "home_page_is_source": true},
+    {"text": "NS&I: prize checker", "url": "https://www.nsandi.com/prize-checker", "checked": "2026-10-01", "address_confirmed": "2026-12-02"},
     {"text": "GOV.UK: check your State Pension forecast", "url": "https://www.gov.uk/check-state-pension", "checked": "2026-10-01"},
     {"text": "GOV.UK: joint property ownership", "url": "https://www.gov.uk/joint-property-ownership", "checked": "2026-10-01"}
   ],
