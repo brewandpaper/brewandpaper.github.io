@@ -9,7 +9,7 @@
       "id": "who-we-are",
       "h2": "Who we are",
       "paras": [
-        "We're a small UK shop. Our tagline says how we'd like our files to feel: life admin, one brew at a time. Every file is built to get one job done in short, calm sittings, without jargon."
+        "Brew & Paper is a one-person shop near Manchester, in the UK. Our tagline says how we'd like our files to feel: life admin, one brew at a time. Every file is built to get one job done in short, calm sittings, without jargon."
       ]
     },
     {
@@ -38,8 +38,9 @@
       "id": "privacy",
       "h2": "Privacy",
       "paras": [
-        "This site sets no cookies, has no trackers and collects nothing about you. It doesn't load anything from other websites. When you follow a link to Etsy, Etsy's own privacy policy applies."
-      ]
+        "This site sets no cookies and has no trackers or analytics, and it loads nothing from other websites. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for security. When you follow a link to Etsy, Etsy's own privacy policy applies."
+      ],
+      "source": {"text": "GitHub Docs: What is GitHub Pages? (Data collection)", "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages", "checked": "2026-12-02"}
     }
   ]
 }

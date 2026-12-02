@@ -1,5 +1,0 @@
-# This file only matters while GitHub Pages serves the root of this repository, which it does by itself for a
-# <name>.github.io repository until Pages is set to serve main, /docs. The site's own robots.txt is docs/robots.txt,
-# written by build.py.
-User-agent: *
-Disallow: /

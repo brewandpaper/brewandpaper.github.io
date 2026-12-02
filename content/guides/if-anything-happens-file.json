@@ -2,13 +2,13 @@
   "order": 1,
   "path": "/if-anything-happens-file/",
   "lang": "en-GB",
-  "title": "What to put in an “if anything happens” file | Brew & Paper",
+  "title": "Getting your affairs in order: England and Wales checklist",
   "description": "What to put in an if anything happens file in England and Wales: who to call, your money, attorneys, your home, digital life and wishes. A free checklist.",
   "summary": "A free checklist for England and Wales: who to call, your money, attorneys, home, digital life and wishes.",
   "eyebrow": "A guide for England and Wales",
-  "crumb": "If anything happens file",
-  "h1": "What to put in an “if anything happens” file",
-  "answer": "An “if anything happens” file is one place that tells the people you trust what they'd need if you died or couldn't make decisions for yourself: who to call, what you have, where the paperwork is and what you'd want. Work through it in sittings: people first, then money, home and digital life, then your wishes. It sits alongside a will and lasting powers of attorney, but doesn't replace them.",
+  "crumb": "Getting your affairs in order",
+  "h1": "Getting your affairs in order: what to put in an “if anything happens” file",
+  "answer": "An “if anything happens” file is one place that tells the people you trust what they'd need if you died or couldn't make decisions for yourself: who to call, what you have, where the paperwork is and what you'd want. It doesn't replace a will or lasting powers of attorney. You might also hear it called an end of life planner, an emergency binder or a “when I'm gone” folder.",
   "sections": [
     {
       "h2": "Who to call first",
@@ -71,6 +71,7 @@
       "list": [
         "Burial or cremation, and any funeral plan or funeral director you've chosen",
         "The kind of service you'd like, with any music or readings",
+        "Anything you've already planned with a celebrant, faith leader or funeral director, and where those notes are kept",
         "Who to tell, and how you'd like to be remembered",
         "Letters to the people you love, and who you'd like to have personal things"
       ],
@@ -125,10 +126,10 @@
     {"text": "GOV.UK: lasting powers of attorney", "url": "https://www.gov.uk/power-of-attorney", "checked": "2026-11-12"},
     {"text": "GOV.UK: find out if someone has an attorney, deputy or guardian (form OPG100)", "url": "https://www.gov.uk/find-someones-attorney-deputy-or-guardian", "checked": "2026-11-12"},
     {"text": "Resuscitation Council UK: ReSPECT", "url": "https://www.resus.org.uk/respect", "checked": "2026-10-01"},
-    {"text": "NHS: advance decision to refuse treatment (search nhs.uk)", "url": "https://www.nhs.uk/", "checked": "2026-10-01"},
+    {"text": "NHS: advance decision to refuse treatment (search nhs.uk)", "url": "https://www.nhs.uk/", "checked": "2026-10-01", "needs": ["Advance decision to refuse treatment"]},
     {"text": "NHS Organ Donation", "url": "https://www.organdonation.nhs.uk/", "checked": "2026-10-01"},
     {"text": "Apple Support: legacy contacts", "url": "https://support.apple.com/en-gb/102631", "checked": "2026-10-01"},
-    {"text": "Facebook Help Centre: legacy contacts (search “legacy contact”)", "url": "https://www.facebook.com/help/", "checked": "2026-10-01"},
+    {"text": "Facebook Help Centre: legacy contacts (search “legacy contact”)", "url": "https://www.facebook.com/help/", "checked": "2026-10-01", "needs": ["The Help Centre page about legacy contacts"]},
     {"text": "Google: Inactive Account Manager", "url": "https://myaccount.google.com/inactive", "checked": "2026-10-02"},
     {"text": "GOV.UK: joint property ownership", "url": "https://www.gov.uk/joint-property-ownership", "checked": "2026-10-01"},
     {"text": "GOV.UK: what to do when someone dies, step by step", "url": "https://www.gov.uk/when-someone-dies", "checked": "2026-10-01"},

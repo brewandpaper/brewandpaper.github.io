@@ -1,16 +1,18 @@
-"""Build the Brew & Paper website (prompt 17a) from the templates and content files into docs/, which GitHub Pages
-serves from main. Python's standard library only.
+"""Build the Brew & Paper website (prompts 17a and 17b) from the templates and content files into docs/, which GitHub
+Pages serves from main. Python's standard library only.
 
-    python build.py            # writes docs/
-    python build.py --out DIR  # writes somewhere else (the tests do)
+    python build.py            # writes docs/ and SOURCES-TODO.md
+    python build.py --out DIR  # writes the site somewhere else (the tests do)
 
 - site.json: the address, whether the site is launched (until then every page says noindex and robots.txt shuts the
-  door), and the trader details for About (an empty value hides its line).
+  door), the trader details for About and the social links for the footer (an empty value hides its line or link).
 - links.json: every Etsy address, by key. Pages name a link by key, never by a typed address.
 - content/products.json: one entry per live product. content/guides/*.json: one guide each. content/pages/*.json:
   Home, About and the not-found page.
 - Inline links in the content: [words](/path/) for our pages, [words](etsy:key) for Etsy, [words](https://...) for an
   official source.
+- SOURCES-TODO.md: the sources that still need an exact address, written from the guides. The site doesn't launch
+  until it's empty (`launch_problems`).
 
 The build never touches docs/CNAME: GitHub writes it when the custom domain is set.
 """
@@ -23,6 +25,7 @@ import shutil
 import string
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
@@ -31,6 +34,7 @@ GUIDANCE = "This is general guidance, not financial, legal, tax or medical advic
 AI_LINE = ("We use AI tools to help draft and build our files and this website. Dom checks and tests everything by "
            "hand before it goes on sale.")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+SOCIAL = (("instagram_url", "Instagram"), ("pinterest_url", "Pinterest"))     # the footer's links, in this order
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December"]
 
@@ -150,10 +154,12 @@ class Site:
             raise ValueError(f"{path}: the title ({len(title)}) or description ({len(description)}) is too long")
         robots = "" if self.config["launched"] and index else '<meta name="robots" content="noindex">\n'
         canonical = f"{self.base}{path}"
+        social = "".join(f' <span aria-hidden="true">·</span> <a href="{esc(self.config[key])}" rel="noopener">'
+                         f'{label}</a>' for key, label in SOCIAL if self.config[key])    # ordinary links, same tab
         return self.template.substitute(
             lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical),
             og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}/assets/og.png",
-            jsonld=jsonld, shop=esc(self.links["shop"]), body=body)
+            jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=body)
 
     # ---- pages -----------------------------------------------------------------------------------------------------
     def home(self) -> str:
@@ -244,14 +250,11 @@ class Site:
                 body += f'<p class="ai-statement">{esc(AI_LINE)}</p>\n'
             parts.append(f'<section id="{s["id"]}">\n<h2>{esc(s["h2"])}</h2>\n{body}</section>')
         lines = [(label, self.config[key]) for key, label in (
-            ("trader_name", "Trading name"), ("address", "Address"), ("contact_email", "Email"),
-            ("pinterest_url", "Pinterest"), ("instagram_url", "Instagram")) if self.config[key]]
-        if lines:   # an empty value hides its line; with none set, the block isn't shown at all
+            ("trader_name", "Trading name"), ("address", "Address"), ("contact_email", "Email")) if self.config[key]]
+        if lines:   # an empty value hides its line; with none set, the block isn't shown (social links: the footer)
             rows = []
             for label, value in lines:
-                if value.startswith("https://"):
-                    value_html = f'<a href="{esc(value)}" rel="noopener">{esc(value)}</a>'
-                elif "@" in value:
+                if "@" in value:
                     value_html = f'<a href="mailto:{esc(value)}">{esc(value)}</a>'
                 else:
                     value_html = esc(value)
@@ -300,6 +303,70 @@ class Site:
                 f"privacy.\n\n{AI_LINE}\n")
 
 
+def is_home_page(url: str) -> bool:
+    """True for an address with no page in it, such as https://www.nhs.uk/."""
+    parts = urlsplit(url)
+    return parts.path in ("", "/") and not parts.query and not parts.fragment
+
+
+def sources_to_do(site) -> list[dict]:
+    """The sources that still need an exact address (17b), as {guide, source, why}:
+
+    - "search": the source names a page to search its site for (it lists the pages it `needs`, or says "(search");
+    - "home": it links to a site's home page, and nobody has confirmed that the home page is the source itself
+      (`"home_page_is_source": true` on the source).
+    """
+    out = []
+    for g in site.guides:
+        for s in g["sources"]:
+            if s.get("needs") or "(search" in s["text"]:
+                out.append({"guide": g, "source": s, "why": "search"})
+            elif is_home_page(s["url"]) and not s.get("home_page_is_source"):
+                out.append({"guide": g, "source": s, "why": "home"})
+    return out
+
+
+def launch_problems(site) -> list[str]:
+    """What stops the site launching: nothing until `launched` is true, then every source still to do."""
+    if not site.config["launched"]:
+        return []
+    return [f"{t['guide']['path']}: {t['source']['text']}" for t in sources_to_do(site)]
+
+
+def sources_todo_md(site) -> str:
+    """SOURCES-TODO.md: the sources still to do, as a page to work through."""
+    todo = sources_to_do(site)
+    lines = ["# Sources that still need an exact address", "",
+             "`python build.py` writes this file from `content/guides/*.json`, so don't edit it by hand: change the "
+             "source in its guide's file and build again.", "",
+             "The site doesn't launch until this list is empty. A test fails if `launched` is `true` in `site.json` "
+             "while any source is still on it.", ""]
+    if not todo:
+        lines += ["Nothing to do: every source has its exact address.", ""]
+    for why, heading, intro, last in (
+            ("search", "Sources that say “search the site”",
+             "Each needs the exact address of the page it names. Where one line names several pages, each page "
+             "becomes a source of its own, with its own link and date.", "Page needed"),
+            ("home", "Sources that link to a site's home page",
+             "Each needs either the exact page, or a yes that the home page is the right address because the site "
+             "itself is the source. A confirmed one is marked `\"home_page_is_source\": true` in its guide's file "
+             "and leaves this list.", "")):
+        rows = [t for t in todo if t["why"] == why]
+        if not rows:
+            continue
+        head = ["Guide", "Source, as the page shows it", "Links to now"] + ([last] if last else [])
+        lines += [f"## {heading} ({len(rows)})", "", intro, "",
+                  "| " + " | ".join(head) + " |", "|" + " --- |" * len(head)]
+        for t in rows:
+            g, s = t["guide"], t["source"]
+            cells = [f"{g['crumb']} (`{g['path']}`)", s["text"], s["url"]]
+            if last:
+                cells.append("; ".join(s.get("needs", [])) or "not named yet")
+            lines.append("| " + " | ".join(cells) + " |")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def clean(out: Path) -> None:
     """Empty the output folder, keeping docs/CNAME exactly as it is."""
     out.mkdir(parents=True, exist_ok=True)
@@ -342,3 +409,5 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=DOCS)
     args = parser.parse_args()
     print(f"built {build(args.out)}")
+    (ROOT / "SOURCES-TODO.md").write_text(sources_todo_md(Site(ROOT)), encoding="utf-8", newline="\n")
+    print(f"sources still to do: {len(sources_to_do(Site(ROOT)))} (SOURCES-TODO.md)")

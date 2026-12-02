@@ -1,4 +1,4 @@
-"""Tests for the Brew & Paper website (prompt 17a, section 6). Standard library only:
+"""Tests for the Brew & Paper website (prompt 17a, section 6, and prompt 17b). Standard library only:
 
     python -m unittest discover -s tests -v
 
@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -267,6 +268,35 @@ class Built(unittest.TestCase):
             first = page.visible.index(g["h1"])
             self.assertIn(g["answer"][:60], page.visible[first:first + 400], f"{name}: the answer comes straight after")
 
+    def test_the_guides_lead_with_the_words_people_search_for(self):
+        """17b: the title, h1 and opening answer of each guide carry the phrase people type."""
+        guides = {g["path"]: g for g in self.site.guides}
+        ew = guides["/if-anything-happens-file/"]
+        self.assertTrue(ew["title"].startswith("Getting your affairs in order"), ew["title"])
+        self.assertIn("checklist", ew["title"])
+        self.assertIn("England and Wales", ew["title"])
+        self.assertEqual(ew["h1"], "Getting your affairs in order: what to put in an “if anything happens” file")
+        self.assertTrue(ew["answer"].endswith("You might also hear it called an end of life planner, an emergency "
+                                              "binder or a “when I'm gone” folder."))
+        funeral = next(s for s in ew["sections"] if s["h2"] == "Your funeral wishes, and letters")
+        self.assertIn("Anything you've already planned with a celebrant, faith leader or funeral director, and where "
+                      "those notes are kept", funeral["list"])
+        move = guides["/moving-in-later-life/"]
+        self.assertIn("downsizing", move["answer"])
+        self.assertIn("care home", move["answer"])
+        self.assertTrue(any("downsizing" in s["h2"].lower() for s in move["sections"]))
+        self.assertEqual(guides["/money/"]["answer"].count("weekly budget"), 1)
+        us = guides["/us/emergency-binder/"]
+        self.assertEqual(us["h1"], "What to put in an emergency binder: a checklist")
+        self.assertEqual(us["title"], "What to put in an emergency binder: a checklist (US edition)")
+        for g in self.site.guides:                      # the breadcrumb on the page and in the markup say the same
+            page = self.pages[g["path"].lstrip("/") + "index.html"]
+            graph = [item for _, b in page.jsonld for item in json.loads(b)["@graph"]]
+            crumbs = next(i for i in graph if i["@type"] == "BreadcrumbList")
+            self.assertEqual(crumbs["itemListElement"][-1]["name"], g["crumb"])
+            self.assertIn(f"› {g['crumb']}", page.visible)
+            self.assertEqual(next(i for i in graph if i["@type"] == "Article")["headline"], g["h1"])
+
     def test_every_page_is_well_formed_with_ids_used_once(self):
         """Every tag that opens closes, in order, and no id is used twice, so links to a place on a page are sure."""
         void = {"meta", "link", "img", "br", "hr", "input", "source"}
@@ -377,6 +407,45 @@ class Built(unittest.TestCase):
         for url in re.findall(r"url\(([^)]*)\)", css) + re.findall(r"@import\s+([^;]+)", css):
             self.assertFalse(url.strip("'\" ").startswith(("http", "//")), url)
 
+    def test_the_footer_shows_the_social_links_as_ordinary_links(self):
+        """17b: Instagram and Pinterest from site.json, on every page: plain links, same tab, rel=noopener. They are
+        links, not requests, so the test above has nothing to say about them; it still fails on a script, font,
+        picture or frame from anywhere else."""
+        want = {"https://www.instagram.com/brewandpaperuk/": "Instagram",
+                "https://uk.pinterest.com/brewandpaper/": "Pinterest"}
+        self.assertEqual({self.site.config["instagram_url"]: "Instagram",
+                          self.site.config["pinterest_url"]: "Pinterest"}, want)
+        for name, raw in self.raw.items():
+            footer = raw[raw.index('<footer class="site-footer">'):]
+            for url, label in want.items():
+                self.assertIn(f'<a href="{url}" rel="noopener">{label}</a>', footer, name)
+            self.assertNotIn("target=", raw, f"{name}: every link opens in the same tab")
+            shown = re.sub(r"<script.*?</script>", "", raw, flags=re.S)       # sameAs in the markup isn't a link
+            self.assertEqual(shown.count("instagram.com") + shown.count("pinterest.com"), 2,
+                             f"{name}: only the footer's two links")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = build_into(Path(tmp), {"instagram_url": "", "pinterest_url": ""})
+            for name in PAGES:
+                raw = (out / name).read_text(encoding="utf-8")
+                self.assertNotIn("Instagram", raw, name)
+                self.assertNotIn("Pinterest", raw, name)
+
+    def test_about_says_what_the_host_logs(self):
+        """17b: the site collects nothing itself, but GitHub, as the host, logs IP addresses, so About says so and
+        nothing says "collects nothing". The source is kept with the paragraph."""
+        about = self.pages["about/index.html"].visible
+        self.assertIn("This site sets no cookies and has no trackers or analytics, and it loads nothing from other "
+                      "websites. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for "
+                      "security. When you follow a link to Etsy, Etsy's own privacy policy applies.", about)
+        self.assertIn("Brew & Paper is a one-person shop near Manchester, in the UK.", about)
+        for path, text in self.all_text_files():
+            self.assertNotRegex(text.lower(), r"collects? nothing", path.name)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("logs visitors' IP addresses", readme)
+        privacy = next(s for s in self.site.pages["about"]["sections"] if s["id"] == "privacy")
+        self.assertTrue(privacy["source"]["url"].startswith("https://docs.github.com/en/pages/"))
+        self.assertEqual(privacy["source"]["checked"], "2026-12-02")
+
     # 5. nothing private ------------------------------------------------------------------------------------------
     def test_nothing_private_is_in_the_built_site(self):
         allowed_email = self.site.config["contact_email"]
@@ -481,6 +550,7 @@ class NotYetLaunched(unittest.TestCase):
             self.assertIn("Trader details", about)
             self.assertIn("Test Name", about)
             self.assertNotIn("<dt>Address</dt>", about)
+            self.assertNotIn("<dt>Instagram</dt>", about, "the social links are in the footer, not this block")
 
 
 class Cname(unittest.TestCase):
@@ -501,13 +571,51 @@ class Cname(unittest.TestCase):
             self.skipTest("docs/CNAME exists: GitHub wrote it, and the build keeps it")
 
 
-class RootGuard(unittest.TestCase):
-    def test_the_root_robots_txt_keeps_crawlers_away(self):
-        """GitHub Pages serves this repo's root by itself until it's set to serve /docs: the root robots.txt shuts the
-        door meanwhile. It's never served once /docs is the source, so it never needs to open."""
-        text = (ROOT / "robots.txt").read_text(encoding="utf-8")
-        rules = [line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
-        self.assertEqual(rules, ["User-agent: *", "Disallow: /"])
+class Sources(unittest.TestCase):
+    """17b: a source that links to a site's home page, or says which page to search for, still needs its exact
+    address. The site doesn't launch until none is left."""
+
+    def test_the_site_isnt_launched_while_a_source_lacks_its_exact_address(self):
+        site = build.Site(ROOT)
+        self.assertEqual(build.launch_problems(site), [],
+                         "launched is true, and these sources still link to a home page or a search")
+        waiting = build.sources_to_do(site)
+        site.config["launched"] = True                                   # as if it were launched today
+        self.assertEqual(len(build.launch_problems(site)), len(waiting))
+        for t in waiting:
+            self.assertIn(f"{t['guide']['path']}: {t['source']['text']}", build.launch_problems(site))
+
+    def test_the_check_finds_home_pages_and_search_notes(self):
+        def source(text, url, **more):
+            return {"text": text, "url": url, "checked": "2026-12-02"} | more
+
+        guide = {"path": "/a/", "crumb": "A", "sources": [
+            source("Exact", "https://www.gov.uk/make-will"),
+            source("Home page", "https://www.nhs.uk/"),
+            source("Home page, no slash", "https://www.nhs.uk"),
+            source("Search (search nhs.uk)", "https://www.nhs.uk/conditions/"),
+            source("Needs", "https://www.facebook.com/help/", needs=["A page"]),
+            source("The site is the source", "https://register.fca.org.uk/", home_page_is_source=True),
+            source("A page with a query", "https://example.org/?page=2")]}
+        site = SimpleNamespace(guides=[guide], config={"launched": True})
+        found = {t["source"]["text"]: t["why"] for t in build.sources_to_do(site)}
+        self.assertEqual(found, {"Home page": "home", "Home page, no slash": "home",
+                                 "Search (search nhs.uk)": "search", "Needs": "search"})
+        self.assertEqual(len(build.launch_problems(site)), 4)
+        site.config["launched"] = False
+        self.assertEqual(build.launch_problems(site), [])
+        self.assertIn("| A (`/a/`) | Needs | https://www.facebook.com/help/ | A page |", build.sources_todo_md(site))
+        site.guides = [{"path": "/a/", "crumb": "A", "sources": guide["sources"][:1]}]
+        self.assertIn("Nothing to do", build.sources_todo_md(site))
+
+    def test_sources_todo_md_is_what_the_build_writes(self):
+        site = build.Site(ROOT)
+        have = (ROOT / "SOURCES-TODO.md").read_text(encoding="utf-8")
+        self.assertEqual(have, build.sources_todo_md(site), "run python build.py and commit SOURCES-TODO.md")
+        for t in build.sources_to_do(site):
+            self.assertIn(t["source"]["text"], have)
+        self.assertEqual(sum(1 for t in build.sources_to_do(site) if t["why"] == "search"), 9, "17b's nine")
+        self.assertFalse((ROOT / "robots.txt").exists(), "one robots file: the one the build writes into docs/")
 
 
 class UpToDate(unittest.TestCase):
