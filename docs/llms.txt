@@ -1,0 +1,34 @@
+# Brew & Paper
+
+> Brew & Paper is a small UK shop on Etsy that makes calm, ready-made files for life admin and money: spreadsheets for Excel and Google Sheets, and fillable PDFs on A4 (UK) and US Letter (US). This site has free guides: what to put in an if anything happens file (England and Wales), how to list every account, pension and policy you have, moving home in later life, a 15-minute Sunday money check-in, and what to put in an emergency binder (US). The guides are general guidance, not financial, legal, tax or medical advice. Prices are on Etsy, not here.
+
+## Guides
+
+- [What to put in an “if anything happens” file](https://brewandpaper.co.uk/if-anything-happens-file/): A free checklist for England and Wales: who to call, your money, attorneys, home, digital life and wishes.
+- [How to make one list of everything you have](https://brewandpaper.co.uk/what-exists-register/): One list of every account, pension and policy: what to write for each, and how to find the ones you've lost track of.
+- [How to help a parent, or yourself, move home in later life](https://brewandpaper.co.uk/moving-in-later-life/): Helping a parent, or yourself, move to a smaller home: a 12-week timeline, one room at a time, and who to tell.
+- [How to do a Sunday money check-in in 15 minutes](https://brewandpaper.co.uk/money/): A weekly money routine in five steps and 15 minutes, with your first four Sundays and a savings challenge.
+- [What to put in an emergency binder](https://brewandpaper.co.uk/us/emergency-binder/): A free checklist for the US: who to call, accounts and policies, powers of attorney, advance directives and final wishes.
+
+## Our files
+
+- What Exists Register (Spreadsheet for Excel and Google Sheets · UK): One list of every account, pension and policy, so the people you trust aren't left searching.
+- If Anything Happens File (Fillable PDF · England and Wales · A4): A calm record of what exists, where it is and what you'd want, filled in over four short sittings.
+- Register and File set (Spreadsheet and fillable PDF · UK): The What Exists Register and the If Anything Happens File together: the detail in one, the summary in the other.
+- If Anything Happens File, US edition (Fillable PDF · US edition · US Letter): The same calm record, written for life in the US: powers of attorney, advance directives and Social Security.
+- Later-Life Move Planner (Fillable PDF · UK · A4): A move broken into small pieces: one room, and one brew, at a time.
+- Emergency Information Card (Printable, fillable PDF · A4 and US Letter): Who to call and what to know, for your wallet, the fridge door and anyone looking after the house.
+- Medication Tracker (Printable, fillable PDF · A4 and US Letter): Your medicines, your week and your repeats in one place, to type in or write on.
+- Money Kit (Spreadsheet for Excel and Google Sheets · UK edition, and US and Global edition): Know what's left to spend each week, with a 15-minute check-in on a Sunday.
+- Savings Challenge Tracker (Spreadsheet for Excel and Google Sheets): Six savings challenges that fill themselves in as you save.
+- 2027 Savings Challenge pack (Printable PDF · A4, US Letter and A6 cards): Eight savings challenges for 2027 to colour in as you save.
+- Debt Payoff Colouring Pack (Printable PDF · A4, US Letter and A6 cards): Five trackers to colour in as you pay your debts down.
+- Subscription Sort-Out (Printable PDF · A4, US Letter and A6 cards): Find every subscription, list them and cancel one, in about 30 minutes with a brew.
+
+Every file is on our Etsy shop: https://brewandpaper.etsy.com
+
+## About
+
+- [About Brew & Paper](https://brewandpaper.co.uk/about/): who we are, how the files work, how we use AI, and privacy.
+
+We use AI tools to help draft and build our files and this website. Dom checks and tests everything by hand before it goes on sale.

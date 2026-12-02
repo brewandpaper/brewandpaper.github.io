@@ -1,0 +1,97 @@
+{
+  "order": 2,
+  "path": "/what-exists-register/",
+  "lang": "en-GB",
+  "title": "How to list every account, pension and policy you have",
+  "description": "One list of everything you have, from bank accounts to pensions and policies: what to write for each, how to find lost ones, and a 15-minute routine.",
+  "summary": "One list of every account, pension and policy: what to write for each, and how to find the ones you've lost track of.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "One list of everything you have",
+  "h1": "How to make one list of everything you have",
+  "answer": "Make one list, in one place, of every account, pension, policy, debt and regular payment you have. For each, write the provider, the type, the last four digits, whose name it's in and where the paperwork is, never the password. Work through one area at a time, starting with your banking app, then check the list once a year.",
+  "sections": [
+    {
+      "h2": "What to put on the list",
+      "list": [
+        "Bank and savings: current accounts, savings, ISAs and Premium Bonds",
+        "Pensions: workplace and personal, and a note to check your State Pension forecast",
+        "Investments and other assets: shares, funds, crypto and valuables",
+        "Insurance and funeral plans: life, home, car, pet and pre-paid funeral plans",
+        "Property and vehicles: homes, land, vehicles and finance agreements",
+        "Debts and credit: mortgage, loans, credit cards and buy now, pay later",
+        "Regular payments: direct debits and subscriptions someone would need to cancel",
+        "Digital accounts: email, social media, cloud storage and shopping, and whether a legacy contact is set up",
+        "Key contacts and where things are: the people to call, and where every important document and key is kept"
+      ]
+    },
+    {
+      "h2": "What to write for each account",
+      "paras": ["The same few details for everything keeps the list quick to fill in and easy for someone else to read."],
+      "list": [
+        "The provider, such as the bank, the pension scheme or the insurer",
+        "The type: current account, ISA, workplace pension, home insurance and so on",
+        "The last four digits of the account or policy number, never the whole number",
+        "Whose name it's in: yours, joint, or someone else's",
+        "Where the paperwork is: a folder, an email account or an app",
+        "The date you last checked it"
+      ],
+      "after": ["Never write passwords or PINs. Write where they're kept instead, such as a password manager with emergency access."]
+    },
+    {
+      "h2": "How to find accounts and pensions you've lost track of",
+      "list": [
+        "Old pensions. The free GOV.UK Pension Tracing Service gives contact details for old workplace and personal pension schemes; you then ask each scheme what you hold.",
+        "Lost bank and savings accounts. My Lost Account is a free service that traces lost bank, building society and NS&I accounts in one search.",
+        "Premium Bonds. Prizes never expire. Check with NS&I's prize checker using the holder's number, or write to NS&I.",
+        "Your State Pension. Check your State Pension forecast on GOV.UK: how much you could get, when, and how to increase it. It's not for people already getting their State Pension."
+      ]
+    },
+    {
+      "h2": "Joint accounts, and a home you own with someone",
+      "paras": [
+        "Note whose name each account is in. If you own a home with someone else, check your deeds: a joint tenant's share passes automatically to the other owner; a tenant in common's share passes under their will or the intestacy rules. This applies in England, Wales and Northern Ireland; Scotland works differently."
+      ]
+    },
+    {
+      "h2": "Keep the list safe",
+      "list": [
+        "Keep it behind a password and two-step sign-in, whether it's a spreadsheet or a document.",
+        "If you print it, look after the copy as carefully as your passport.",
+        "Tell one or two people you trust that the list exists and where it is.",
+        "Pair it with an [“if anything happens” file](/if-anything-happens-file/) if you'd like your wishes in one place too."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: 15 minutes with your banking app",
+    "intro": "Once a month, or on a Sunday when it suits you, put the kettle on and:",
+    "steps": [
+      "Open your banking app and scroll back through last month.",
+      "Add any account, direct debit or subscription that isn't on your list yet.",
+      "Update anything that's changed: a new provider, a closed account, a new policy.",
+      "Put today's date against each area you looked at."
+    ],
+    "after": "Once a year, go through every area from top to bottom, and let the people who know about the list hear that it's up to date."
+  },
+  "help": {
+    "intro": "Our What Exists Register is this list already set up for Excel and Google Sheets: 15 tabs, dropdown lists you can edit, and a Summary tab that fills itself in, counting what you've listed and showing when you last checked each area. A family licence lets up to three households each keep their own copy.",
+    "products": ["what-exists-register", "register-and-file-set"]
+  },
+  "faq": [
+    {"q": "Is it safe to keep a list of all my accounts?", "a": "It's safer when it records where things are, not how to get into them. Never write passwords, PINs or full account numbers: use the last four digits, keep the list behind a password and two-step sign-in, and tell one or two people you trust where it is."},
+    {"q": "Do I need a list like this if I've made a will?", "a": "It helps. A will says who gets what; a list like this says what exists and where the paperwork is, so the person dealing with your estate can find everything."},
+    {"q": "Does it work outside the UK?", "a": "The list works anywhere, and you can add accounts and pensions in any country. The services in this guide, and the tips in our register, are UK ones."},
+    {"q": "Can my family use the same list?", "a": "Each household is best keeping its own copy. Our register's family licence covers up to three households, such as yours, your parents' and a sibling's."},
+    {"q": "Should I use Excel or Google Sheets?", "a": "Either. Our register works the same in Excel 2019 or later and in Google Sheets, with no macros."}
+  ],
+  "related": ["/if-anything-happens-file/", "/money/"],
+  "sources": [
+    {"text": "GOV.UK: Find pension contact details (the Pension Tracing Service)", "url": "https://www.gov.uk/find-pension-contact-details", "checked": "2026-10-01"},
+    {"text": "My Lost Account", "url": "https://www.mylostaccount.org.uk/", "checked": "2026-10-01"},
+    {"text": "NS&I: prize checker", "url": "https://www.nsandi.com/", "checked": "2026-10-01"},
+    {"text": "GOV.UK: check your State Pension forecast", "url": "https://www.gov.uk/check-state-pension", "checked": "2026-10-01"},
+    {"text": "GOV.UK: joint property ownership", "url": "https://www.gov.uk/joint-property-ownership", "checked": "2026-10-01"}
+  ],
+  "published": "2026-12-02",
+  "reviewed": "2026-12-02"
+}

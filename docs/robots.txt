@@ -1,0 +1,3 @@
+# Not launched yet: please don't index this site.
+User-agent: *
+Disallow: /

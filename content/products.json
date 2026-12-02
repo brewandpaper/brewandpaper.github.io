@@ -1,0 +1,184 @@
+{
+  "_about": "Every live product, in the order the home page shows them. Adding a product is one entry here: its links are keys in links.json, its picture a file in assets/img/products/ (tools/prepare_assets.py makes it), and its family and colour match its listings. Products that aren't live get no entry.",
+  "families": [
+    {"key": "life-admin", "heading": "Life admin", "line": "Calm, ready-made files for the things your family would need to know: what you have, where it is and what you'd want."},
+    {"key": "money", "heading": "Money", "line": "Spreadsheets and printables that make money a short weekly habit, not a big job you keep putting off."}
+  ],
+  "products": [
+    {
+      "key": "what-exists-register",
+      "name": "What Exists Register",
+      "family": "life-admin",
+      "colour": "green",
+      "outcome": "One list of every account, pension and policy, so the people you trust aren't left searching.",
+      "format": "Spreadsheet for Excel and Google Sheets · UK",
+      "image": "what-exists-register.webp",
+      "alt": "Listing picture for the What Exists Register: its Summary tab on a laptop screen, above the words End of Life Planner UK, spreadsheet for Excel and Google Sheets.",
+      "guide": "/what-exists-register/",
+      "links": [
+        {"key": "register-personal", "label": "See it on Etsy"},
+        {"key": "register-family", "label": "See the family licence on Etsy"}
+      ]
+    },
+    {
+      "key": "if-anything-happens-file",
+      "name": "If Anything Happens File",
+      "family": "life-admin",
+      "colour": "brown",
+      "outcome": "A calm record of what exists, where it is and what you'd want, filled in over four short sittings.",
+      "format": "Fillable PDF · England and Wales · A4",
+      "image": "if-anything-happens-file.webp",
+      "alt": "Listing picture for the If Anything Happens File: three of its pages, above the words End of Life Planner UK, fillable PDF, England and Wales.",
+      "guide": "/if-anything-happens-file/",
+      "links": [
+        {"key": "iahf-ew-personal", "label": "See it on Etsy"},
+        {"key": "iahf-ew-family", "label": "See the family edition on Etsy"},
+        {"key": "iahf-ew-professional", "label": "See the professional edition on Etsy"}
+      ]
+    },
+    {
+      "key": "register-and-file-set",
+      "name": "Register and File set",
+      "family": "life-admin",
+      "colour": "brown",
+      "outcome": "The What Exists Register and the If Anything Happens File together: the detail in one, the summary in the other.",
+      "format": "Spreadsheet and fillable PDF · UK",
+      "image": "register-and-file-set.webp",
+      "alt": "Listing picture for the Register and File set: the register's Summary tab on a tablet beside two pages of the file, above the words The complete set, End of Life Planner UK.",
+      "guide": "/if-anything-happens-file/",
+      "links": [
+        {"key": "register-and-file-bundle", "label": "See it on Etsy"}
+      ]
+    },
+    {
+      "key": "if-anything-happens-file-us",
+      "name": "If Anything Happens File, US edition",
+      "family": "life-admin",
+      "colour": "brown",
+      "outcome": "The same calm record, written for life in the US: powers of attorney, advance directives and Social Security.",
+      "format": "Fillable PDF · US edition · US Letter",
+      "image": "if-anything-happens-file-us.webp",
+      "alt": "Listing picture for the If Anything Happens File, US edition: three of its pages, above the words End of Life Planner, fillable PDF, US edition, US Letter.",
+      "guide": "/us/emergency-binder/",
+      "links": [
+        {"key": "iahf-us-personal", "label": "See it on Etsy"},
+        {"key": "iahf-us-family", "label": "See the family edition on Etsy"}
+      ]
+    },
+    {
+      "key": "later-life-move-planner",
+      "name": "Later-Life Move Planner",
+      "family": "life-admin",
+      "colour": "brown",
+      "outcome": "A move broken into small pieces: one room, and one brew, at a time.",
+      "format": "Fillable PDF · UK · A4",
+      "image": "later-life-move-planner.webp",
+      "alt": "Listing picture for the Later-Life Move Planner: three of its pages, above the words Moving Planner UK, fillable PDF, downsizing or a care home move.",
+      "guide": "/moving-in-later-life/",
+      "links": [
+        {"key": "later-life-move-planner", "label": "See it on Etsy"},
+        {"key": "later-life-move-planner-professional", "label": "See the professional edition on Etsy"}
+      ]
+    },
+    {
+      "key": "emergency-information-card",
+      "name": "Emergency Information Card",
+      "family": "life-admin",
+      "colour": "marmalade",
+      "outcome": "Who to call and what to know, for your wallet, the fridge door and anyone looking after the house.",
+      "format": "Printable, fillable PDF · A4 and US Letter",
+      "image": "emergency-information-card.webp",
+      "alt": "Listing picture for the Emergency Information Card: its pages for the wallet, the fridge door and a sitter, above the words Emergency Contact Card.",
+      "guide": "",
+      "links": [
+        {"key": "emergency-information-card", "label": "See it on Etsy"}
+      ]
+    },
+    {
+      "key": "medication-tracker",
+      "name": "Medication Tracker",
+      "family": "life-admin",
+      "colour": "marmalade",
+      "outcome": "Your medicines, your week and your repeats in one place, to type in or write on.",
+      "format": "Printable, fillable PDF · A4 and US Letter",
+      "image": "medication-tracker.webp",
+      "alt": "Listing picture for the Medication Tracker: its list, week and wallet card pages, above the words Medication Tracker.",
+      "guide": "",
+      "links": [
+        {"key": "medication-tracker", "label": "See it on Etsy"}
+      ]
+    },
+    {
+      "key": "money-kit",
+      "name": "Money Kit",
+      "family": "money",
+      "colour": "slate",
+      "outcome": "Know what's left to spend each week, with a 15-minute check-in on a Sunday.",
+      "format": "Spreadsheet for Excel and Google Sheets · UK edition, and US and Global edition",
+      "image": "money-kit.webp",
+      "alt": "Listing picture for the Money Kit, UK edition: its This month tab on a tablet beside a phone, above the words UK Budget Spreadsheet, Excel and Google Sheets.",
+      "guide": "/money/",
+      "links": [
+        {"key": "money-kit-uk", "label": "See the UK edition on Etsy"},
+        {"key": "money-kit-us-global", "label": "See the US and Global edition on Etsy"}
+      ]
+    },
+    {
+      "key": "savings-challenge-tracker",
+      "name": "Savings Challenge Tracker",
+      "family": "money",
+      "colour": "slate",
+      "outcome": "Six savings challenges that fill themselves in as you save.",
+      "format": "Spreadsheet for Excel and Google Sheets",
+      "image": "savings-challenge-tracker.webp",
+      "alt": "Listing picture for the Savings Challenge Tracker: challenge grids on a tablet and a phone, above the words Savings Challenge Tracker, 52-week, 100 envelopes and 1p a day.",
+      "guide": "/money/",
+      "links": [
+        {"key": "savings-challenge-tracker", "label": "See it on Etsy"}
+      ]
+    },
+    {
+      "key": "savings-challenge-pack",
+      "name": "2027 Savings Challenge pack",
+      "family": "money",
+      "colour": "marmalade",
+      "outcome": "Eight savings challenges for 2027 to colour in as you save.",
+      "format": "Printable PDF · A4, US Letter and A6 cards",
+      "image": "savings-challenge-pack.webp",
+      "alt": "Listing picture for the 2027 Savings Challenge pack: three of its pages, with a teacup and a coffee jar drawn as grids to fill in.",
+      "guide": "/money/",
+      "links": [
+        {"key": "savings-challenge-pack-uk", "label": "See the UK edition on Etsy"},
+        {"key": "savings-challenge-pack-us", "label": "See the US edition on Etsy"}
+      ]
+    },
+    {
+      "key": "debt-payoff-colouring-pack",
+      "name": "Debt Payoff Colouring Pack",
+      "family": "money",
+      "colour": "marmalade",
+      "outcome": "Five trackers to colour in as you pay your debts down.",
+      "format": "Printable PDF · A4, US Letter and A6 cards",
+      "image": "debt-payoff-colouring-pack.webp",
+      "alt": "Listing picture for the colouring pack: three of its pages, with a teapot and a cafetière drawn as grids to fill in.",
+      "guide": "/money/",
+      "links": [
+        {"key": "debt-payoff-colouring-pack", "label": "See it on Etsy"}
+      ]
+    },
+    {
+      "key": "subscription-sort-out",
+      "name": "Subscription Sort-Out",
+      "family": "money",
+      "colour": "marmalade",
+      "outcome": "Find every subscription, list them and cancel one, in about 30 minutes with a brew.",
+      "format": "Printable PDF · A4, US Letter and A6 cards",
+      "image": "subscription-sort-out.webp",
+      "alt": "Listing picture for the Subscription Sort-Out: its find, list and cancel pages, with a kettle and a mug drawn on them.",
+      "guide": "/money/",
+      "links": [
+        {"key": "subscription-tracker", "label": "See it on Etsy"}
+      ]
+    }
+  ]
+}

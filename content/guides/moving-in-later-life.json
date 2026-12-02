@@ -1,0 +1,117 @@
+{
+  "order": 3,
+  "path": "/moving-in-later-life/",
+  "lang": "en-GB",
+  "title": "Moving home in later life: what to sort, and when",
+  "description": "Helping a parent, or yourself, move to a smaller home or a care home: a 12-week timeline, sorting one room at a time, and who to tell.",
+  "summary": "Helping a parent, or yourself, move to a smaller home: a 12-week timeline, one room at a time, and who to tell.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "Moving home in later life",
+  "h1": "How to help a parent, or yourself, move home in later life",
+  "answer": "Start about 12 weeks before the move. Measure the new home, then sort one room at a time into keep, family, sell, donate and recycle, in short sittings rather than one long push. Book the removals about four weeks out, tell people and organisations as you go, pack an essentials bag, and take meter readings on the day.",
+  "sections": [
+    {
+      "h2": "A timeline, from 12 weeks to your first month",
+      "list": [
+        "12 weeks to go: talk the move through with the people helping you, measure the new home room by room, and start sorting one room at a time.",
+        "8 weeks to go: get quotes from removal firms, or ask family to help on the day; decide what goes to family and tell them; start telling people and organisations, beginning with the ones that take longest.",
+        "4 weeks to go: book the removals and confirm the date with everyone, arrange collections for what you're giving away, and set up post redirection.",
+        "2 weeks to go: start packing the rooms you use least, pick what goes in the essentials bag, and cancel or move regular deliveries.",
+        "The week before: run down the fridge and freezer, label every box with its room in the new home, and check there's enough medication to see you through.",
+        "Moving day: take meter readings at the old home, check every room, cupboard and drawer is empty, then hand over the keys and take the readings at the new home.",
+        "Your first month: unpack one room at a time, with no rush; register with a new GP, dentist and optician if you need to; and check the post is arriving."
+      ]
+    },
+    {
+      "h2": "How to sort a home, one room at a time",
+      "paras": ["Pick one room, or one cupboard, and give each thing one of five labels. A small room makes a good first win."],
+      "list": [
+        "Keep: it's coming to the new home, and there's room for it.",
+        "Family: it's going to someone who'd love it. Write down who.",
+        "Sell: worth selling, and someone has time to do it.",
+        "Donate: useful to someone else.",
+        "Recycle: everything that's had its day."
+      ],
+      "after": ["Before deciding on furniture, measure it, and measure the space for it in the new home, in centimetres. It saves carrying a wardrobe that doesn't fit."]
+    },
+    {
+      "h2": "Who to tell when you move",
+      "paras": ["Start with the ones that take longest. Each name links to its official page."],
+      "list": [
+        "Health: the [GP](https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/), the [dentist](https://www.nhs.uk/nhs-services/dentists/how-to-find-an-nhs-dentist/), the [optician](https://www.nhs.uk/nhs-services/opticians/) and the [pharmacy](https://www.nhs.uk/service-search/pharmacy/find-a-pharmacy)",
+        "Money: your bank or building society, your [pension providers](https://www.gov.uk/find-pension-contact-details), [the Pension Service](https://www.gov.uk/contact-pension-service) for the State Pension, [the DWP](https://www.gov.uk/report-benefits-change-circumstances) for benefits, and [HMRC](https://www.gov.uk/tell-hmrc-change-of-details)",
+        "Driving: the DVLA, for your [driving licence](https://www.gov.uk/change-address-driving-licence) and your [vehicle log book (V5C)](https://www.gov.uk/change-address-v5c)",
+        "Your old council and your new one, for [council tax](https://www.gov.uk/council-tax) (find each one with [GOV.UK's council finder](https://www.gov.uk/find-local-council))",
+        "The [electoral register](https://www.gov.uk/register-to-vote), [TV Licensing](https://www.tvlicensing.co.uk/) and [Royal Mail redirection](https://www.royalmail.com/personal/receiving-mail/redirection)",
+        "Your gas, electricity and water suppliers, your [phone and broadband](https://www.ofcom.org.uk/phones-and-broadband) provider, and your insurers",
+        "Subscriptions and memberships, family and friends, and any clubs or place of worship"
+      ]
+    },
+    {
+      "h2": "Moving day: the essentials bag",
+      "paras": ["Pack one bag that travels with you, not in the van:"],
+      "list": ["Medication", "Glasses", "Hearing aids", "Chargers", "Documents", "Keys", "A kettle", "Mugs and tea"],
+      "after": ["Take meter readings at the old home before you leave, and at the new one when you arrive."]
+    },
+    {
+      "h2": "Your first week in the new home",
+      "list": [
+        "Unpack the essentials bag",
+        "Make up the bed",
+        "Find the kettle and mugs",
+        "Test the smoke alarm",
+        "Learn how the heating works",
+        "Meet a neighbour"
+      ]
+    },
+    {
+      "h2": "If you're helping a parent",
+      "paras": [
+        "Let them lead. It's their home and their things, so the decisions are theirs, and there's no rush. Keep one list that everyone helping can see, so nobody asks the same question twice, and give each helper one job.",
+        "If you're also gathering their paperwork, our guides to an [“if anything happens” file](/if-anything-happens-file/) and [one list of everything they have](/what-exists-register/) cover what to note down."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: one room, one brew",
+    "intro": "Each sitting takes about 15 minutes:",
+    "steps": [
+      "Put the kettle on and pick one room, or one cupboard.",
+      "Give each thing a label: keep, family, sell, donate or recycle.",
+      "Write down what's going to family, and who it's for.",
+      "Stop when the brew's finished. The rest can wait for next time."
+    ],
+    "after": "Two or three sittings a week, starting 12 weeks out, keeps the job a manageable size."
+  },
+  "help": {
+    "intro": "Our Later-Life Move Planner is this plan already laid out as a fillable A4 PDF: the move at a glance, the timeline, room by room for 12 rooms, “Will it fit?”, who to tell, moving day and settling in. Type into it or print it. A professional edition is there for people who help others move.",
+    "products": ["later-life-move-planner"]
+  },
+  "faq": [
+    {"q": "When should we start planning a move?", "a": "About 12 weeks before is a good start for most homes, and earlier for a big home, or one that's been lived in for many years. Short sittings started early are easier than a rush at the end."},
+    {"q": "What if my parent doesn't want to part with things?", "a": "Go at their pace, and keep the decisions theirs. A family pile helps: things that matter can go to someone who'll treasure them. Start with an easy room, not the one with the most memories."},
+    {"q": "Who needs to know about the new address?", "a": "Start with the GP, pensions, benefits, HMRC, the DVLA and the council, then the utilities, insurers, the electoral register and Royal Mail redirection. The list on this page links to each official page."},
+    {"q": "Is there a version for professionals?", "a": "Yes. The professional edition of our planner is for people who help others move as part of their work."}
+  ],
+  "related": ["/if-anything-happens-file/", "/what-exists-register/"],
+  "sources": [
+    {"text": "NHS: register with a GP surgery", "url": "https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/", "checked": "2026-11-26"},
+    {"text": "NHS: how to find an NHS dentist", "url": "https://www.nhs.uk/nhs-services/dentists/how-to-find-an-nhs-dentist/", "checked": "2026-11-26"},
+    {"text": "NHS: opticians and sight tests", "url": "https://www.nhs.uk/nhs-services/opticians/", "checked": "2026-11-26"},
+    {"text": "NHS: find a pharmacy", "url": "https://www.nhs.uk/service-search/pharmacy/find-a-pharmacy", "checked": "2026-11-26"},
+    {"text": "GOV.UK: find pension contact details", "url": "https://www.gov.uk/find-pension-contact-details", "checked": "2026-11-26"},
+    {"text": "GOV.UK: contact the Pension Service", "url": "https://www.gov.uk/contact-pension-service", "checked": "2026-11-26"},
+    {"text": "GOV.UK: benefits, report a change in your circumstances", "url": "https://www.gov.uk/report-benefits-change-circumstances", "checked": "2026-11-26"},
+    {"text": "GOV.UK: tell HMRC about a change to your personal details", "url": "https://www.gov.uk/tell-hmrc-change-of-details", "checked": "2026-11-26"},
+    {"text": "GOV.UK: change the address on your driving licence", "url": "https://www.gov.uk/change-address-driving-licence", "checked": "2026-11-26"},
+    {"text": "GOV.UK: change your address on your vehicle log book (V5C)", "url": "https://www.gov.uk/change-address-v5c", "checked": "2026-11-26"},
+    {"text": "GOV.UK: find your local council", "url": "https://www.gov.uk/find-local-council", "checked": "2026-11-26"},
+    {"text": "GOV.UK: how Council Tax works", "url": "https://www.gov.uk/council-tax", "checked": "2026-11-26"},
+    {"text": "GOV.UK: register to vote", "url": "https://www.gov.uk/register-to-vote", "checked": "2026-11-26"},
+    {"text": "TV Licensing", "url": "https://www.tvlicensing.co.uk/", "checked": "2026-11-27"},
+    {"text": "Ofcom: phones and broadband", "url": "https://www.ofcom.org.uk/phones-and-broadband", "checked": "2026-11-26"},
+    {"text": "Royal Mail: redirection", "url": "https://www.royalmail.com/personal/receiving-mail/redirection", "checked": "2026-11-27"}
+  ],
+  "published": "2026-12-02",
+  "reviewed": "2026-12-02"
+}

@@ -1,0 +1,91 @@
+{
+  "order": 4,
+  "path": "/money/",
+  "lang": "en-GB",
+  "title": "A 15-minute Sunday money check-in, with a brew",
+  "description": "A simple weekly money routine: catch up, check the bank, look ahead at bills, save, and pick one money job. Five steps in 15 minutes, with a brew.",
+  "summary": "A weekly money routine in five steps and 15 minutes, with your first four Sundays and a savings challenge.",
+  "eyebrow": "A guide for anywhere, written in the UK",
+  "crumb": "Sunday money check-in",
+  "h1": "How to do a Sunday money check-in in 15 minutes",
+  "answer": "Once a week, put the kettle on and spend 15 minutes on five steps: catch up on what you've spent, check it against your bank, look at the bills due in the next seven days, move this week's savings, and pick one money job for the week ahead. A short weekly check-in is easier to keep up than a big monthly sort.",
+  "sections": [
+    {
+      "h2": "The five steps, with timings",
+      "list": [
+        "Catch up, 5 minutes: add the week's spending from your receipts or your banking app.",
+        "Check the bank, 3 minutes: mark off what your bank app shows, then compare today's total across your accounts with your own figure.",
+        "Look ahead, 2 minutes: note the bills due in the next seven days.",
+        "Save, 2 minutes: move this week's savings, and mark off your savings challenge.",
+        "One thing, 3 minutes: write one line on what went well, and choose one money job for the week."
+      ]
+    },
+    {
+      "h2": "What you need",
+      "list": [
+        "Your banking app, or last week's receipts",
+        "A list of your bills and subscriptions, with the day each one is due",
+        "A savings goal, even a small one",
+        "A notebook, or a spreadsheet if you'd like the adding up done for you"
+      ]
+    },
+    {
+      "h2": "Your first four Sundays",
+      "paras": ["Getting started is the hard part, so spread it over a month:"],
+      "list": [
+        "Sunday 1: your settings and a first small save, then a plan built from the last three months of statements.",
+        "Sunday 2: your bills and subscriptions, yearly ones too, and cancel one you don't use.",
+        "Sunday 3: savings pots, a buffer, some fun money and a savings challenge.",
+        "Sunday 4: your first full check-in, comparing the plan with what really happened."
+      ]
+    },
+    {
+      "h2": "Savings challenges that keep it going",
+      "paras": ["A challenge turns saving into something you can see. Three favourites, in whatever currency you use:"],
+      "list": [
+        "52-week: save 1 in week 1, 2 in week 2, and so on up to 52 in week 52. It adds up to 1,378.",
+        "100 envelopes: envelopes numbered 1 to 100, saved in any order. It adds up to 5,050.",
+        "1p a day: 1p on day 1, rising by 1p a day for 365 days. It adds up to 667.95 in pounds, or the same in dollars with 1¢ a day."
+      ],
+      "after": ["Prefer pencils? Our [2027 Savings Challenge pack](etsy:savings-challenge-pack-uk) has eight challenges to colour in."]
+    },
+    {
+      "h2": "When subscriptions creep up",
+      "paras": [
+        "Once or twice a year, find every subscription you pay for, list them in one place, and cancel at least one you don't use. Your bank statements and your phone's app store are good places to look. Our [Subscription Sort-Out](etsy:subscription-tracker) walks you through it with a brew."
+      ]
+    },
+    {
+      "h2": "If you're paying off debt",
+      "paras": [
+        "Colouring in a tracker as you pay a debt down makes the progress easy to see, and the weekly check-in is a good moment to do it. Our [Debt Payoff Colouring Pack](etsy:debt-payoff-colouring-pack) has five trackers. If debt is worrying you, a free, non-profit debt advice service can help."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: make it a habit",
+    "intro": "Pick your tool, a notebook or a spreadsheet, and your time, then keep it the same each week:",
+    "steps": [
+      "Choose a time you'll keep, such as Sunday morning.",
+      "Make a brew and open your banking app.",
+      "Work through the five steps above, in order.",
+      "Write the date at the top, so you can see your run of weeks grow."
+    ],
+    "after": "Missed a week? Just do the next one. Catching up takes a few extra minutes, not a fresh start."
+  },
+  "help": {
+    "intro": "Our Money Kit is this routine built into a spreadsheet for Excel and Google Sheets: a Sunday Sort-Out tab that fills in the week's numbers, a monthly plan, bills that repeat themselves and savings challenges that colour themselves in. The UK edition has council tax, MOT and four-weekly pay built in, and the US and Global edition works in dollars, pounds or euros. Just want the challenges? The Savings Challenge Tracker has six.",
+    "products": ["money-kit", "savings-challenge-tracker"]
+  },
+  "faq": [
+    {"q": "Do I need a spreadsheet for a money check-in?", "a": "No. A notebook and your banking app are enough. A spreadsheet just does the adding up for you and keeps a running picture of the month."},
+    {"q": "What if I miss a week?", "a": "Just do the next one. Catch up on the spending you missed, and carry on. One missed week doesn't undo the habit."},
+    {"q": "How long does it take to set up?", "a": "With our Money Kit, your first Sunday gives you a first win in about 15 minutes: your settings and a first small save. Building a plan from three months of statements takes about 35 minutes more."},
+    {"q": "Does it work outside the UK?", "a": "Yes. The routine works anywhere. Our Money Kit has a UK edition, with UK bills built in, and a US and Global edition in dollars, pounds or euros."}
+  ],
+  "related": ["/what-exists-register/"],
+  "sources": [],
+  "no_sources": "This guide is a routine rather than a set of rules, so it doesn't rely on any official facts.",
+  "published": "2026-12-02",
+  "reviewed": "2026-12-02"
+}

@@ -1,0 +1,45 @@
+{
+  "title": "About Brew & Paper: how our files work",
+  "description": "Who we are, how our spreadsheets and fillable PDFs work, how we use AI, and how to reach us. This site sets no cookies and has no trackers.",
+  "updated": "2026-12-02",
+  "h1": "About Brew & Paper",
+  "intro": "Brew & Paper makes calm, ready-made files for life admin and money: spreadsheets for Excel and Google Sheets, and fillable PDFs to type into or print. We sell them through [our shop on Etsy](etsy:shop), and we write the free guides on this site to go with them.",
+  "sections": [
+    {
+      "id": "who-we-are",
+      "h2": "Who we are",
+      "paras": [
+        "We're a small UK shop. Our tagline says how we'd like our files to feel: life admin, one brew at a time. Every file is built to get one job done in short, calm sittings, without jargon."
+      ]
+    },
+    {
+      "id": "how-our-files-work",
+      "h2": "How our files work",
+      "list": [
+        "Our spreadsheets work the same in Excel 2019 or later and in Google Sheets. There are no macros, and the dropdown lists are yours to edit.",
+        "For Google Sheets, each spreadsheet comes with a link in a PDF: open it while you're signed in to Google and choose Make a copy. Your copy is saved in your own Google Drive.",
+        "Our fillable PDFs open in a PDF app: type into the boxes and save, or print them and write by hand. UK editions are A4, and US editions are US Letter.",
+        "Download your files in a web browser, on a computer if you can. Etsy's app can't download digital files."
+      ]
+    },
+    {
+      "id": "ai",
+      "h2": "How we use AI",
+      "ai": true
+    },
+    {
+      "id": "orders",
+      "h2": "Questions about an order",
+      "paras": [
+        "Bought something or have a question about an order? [Message us on Etsy](etsy:shop)."
+      ]
+    },
+    {
+      "id": "privacy",
+      "h2": "Privacy",
+      "paras": [
+        "This site sets no cookies, has no trackers and collects nothing about you. It doesn't load anything from other websites. When you follow a link to Etsy, Etsy's own privacy policy applies."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "shop": "https://brewandpaper.etsy.com",
+  "listings": {
+    "register-personal": "4596687169",
+    "register-family": "4596784706",
+    "iahf-ew-personal": "4616406329",
+    "iahf-ew-family": "4618863256",
+    "iahf-ew-professional": "4619199848",
+    "register-and-file-bundle": "4616404109",
+    "iahf-us-personal": "4626821643",
+    "iahf-us-family": "4626831856",
+    "later-life-move-planner": "4626967114",
+    "later-life-move-planner-professional": "4626957431",
+    "emergency-information-card": "4626955201",
+    "medication-tracker": "4627086019",
+    "money-kit-uk": "4611106732",
+    "money-kit-us-global": "4611105250",
+    "savings-challenge-tracker": "4611107664",
+    "savings-challenge-pack-uk": "4621380457",
+    "savings-challenge-pack-us": "4628514083",
+    "debt-payoff-colouring-pack": "4626814311",
+    "subscription-tracker": "4626828228"
+  }
+}
