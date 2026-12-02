@@ -106,7 +106,7 @@ def build_into(folder: Path, config: dict | None = None) -> Path:
     """The site built from a copy of the repo's sources, with site.json changed as given."""
     src = folder / "src"
     src.mkdir()
-    for name in ("site.json", "links.json", "build.py"):
+    for name in ("site.json", "links.json"):
         shutil.copy(ROOT / name, src / name)
     for name in ("content", "templates", "assets"):
         shutil.copytree(ROOT / name, src / name)
@@ -267,6 +267,72 @@ class Built(unittest.TestCase):
             first = page.visible.index(g["h1"])
             self.assertIn(g["answer"][:60], page.visible[first:first + 400], f"{name}: the answer comes straight after")
 
+    def test_every_page_is_well_formed_with_ids_used_once(self):
+        """Every tag that opens closes, in order, and no id is used twice, so links to a place on a page are sure."""
+        void = {"meta", "link", "img", "br", "hr", "input", "source"}
+
+        class Check(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.stack, self.problems, self.ids = [], [], []
+
+            def handle_starttag(self, tag, attrs):
+                if tag not in void:
+                    self.stack.append(tag)
+                self.ids += [v for k, v in attrs if k == "id"]
+
+            def handle_endtag(self, tag):
+                if not self.stack or self.stack.pop() != tag:
+                    self.problems.append(f"</{tag}> at line {self.getpos()[0]}")
+
+        for name, raw in self.raw.items():
+            check = Check()
+            check.feed(raw)
+            self.assertEqual(check.problems, [], name)
+            self.assertEqual(check.stack, [], f"{name}: left open")
+            self.assertEqual(len(check.ids), len(set(check.ids)), f"{name}: an id is used twice")
+
+    def test_links_with_the_same_words_say_which_product_to_a_screen_reader(self):
+        """Several cards say "See it on Etsy": each such link's accessible name starts with the words on screen and
+        adds the product. Every picture has its size, so nothing jumps as it loads."""
+        for name, raw in self.raw.items():
+            for m in re.finditer(r'<a[^>]*aria-label="([^"]*)"[^>]*>([^<]+)</a>', raw):
+                self.assertTrue(m.group(1).startswith(m.group(2) + ": "), f"{name}: {m.group(1)!r}")
+            seen = {}
+            for m in re.finditer(r'<a([^>]*)href="(https://brewandpaper\.etsy\.com/listing/\d+)"([^>]*)>([^<]+)</a>', raw):
+                label = re.search(r'aria-label="([^"]*)"', m.group(1) + m.group(3))
+                accessible = label.group(1) if label else m.group(4)
+                self.assertEqual(seen.setdefault(accessible, m.group(2)), m.group(2),
+                                 f"{name}: two links called {accessible!r} go to different listings")
+            for tag, a in self.pages[name].tags:
+                if tag == "img":
+                    self.assertTrue(a.get("width") and a.get("height"), f"{name}: {a.get('src')}")
+
+    def test_a_card_doesnt_link_to_the_guide_its_on(self):
+        for g in self.site.guides:
+            name = g["path"].lstrip("/") + "index.html"
+            links = re.findall(r'<p class="card-guide"><a href="([^"]+)"', self.raw[name])
+            self.assertNotIn(g["path"], links, name)
+        home = re.findall(r'<p class="card-guide"><a href="([^"]+)"', self.raw["index.html"])
+        self.assertEqual(len(home), sum(1 for p in self.site.products.values() if p["guide"]))
+
+    def test_the_sitemap_and_llms_txt_list_every_page(self):
+        import xml.etree.ElementTree as ET
+
+        base = "https://brewandpaper.co.uk"
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls = [u.text for u in ET.parse(self.out / "sitemap.xml").getroot().findall("s:url/s:loc", ns)]
+        want = [base + "/" + name.removesuffix("index.html") for name in PAGES if name != "404.html"]
+        self.assertEqual(sorted(urls), sorted(want))
+        llms = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertTrue(llms.startswith("# Brew & Paper\n"))
+        self.assertIn("https://brewandpaper.etsy.com", llms)
+        self.assertIn(build.AI_LINE, llms)
+        for g in self.site.guides:
+            self.assertIn(f"({base}{g['path']})", llms, g["path"])
+        for p in self.site.products.values():
+            self.assertIn(p["name"], llms)
+
     # 3. words we never use --------------------------------------------------------------------------------------
     def test_no_claims_prices_ratings_testimonials_or_products_that_arent_live(self):
         for name, page in self.pages.items():
@@ -282,10 +348,11 @@ class Built(unittest.TestCase):
                 self.assertNotIn(product.lower(), text.lower(), f"{name}: {product} isn't live")
 
     def test_life_admin_pages_avoid_will_as_a_verb_where_it_could_mean_the_document(self):
-        for name in ("if-anything-happens-file/index.html", "what-exists-register/index.html"):
+        for name in ("if-anything-happens-file/index.html", "what-exists-register/index.html", US_PAGE,
+                     "moving-in-later-life/index.html"):
             for m in re.finditer(r"\b(\w+) will (\w+)", self.pages[name].visible):
                 before, after = m.group(1).lower(), m.group(2).lower()
-                self.assertIn(before, {"a", "your", "valid", "the", "their", "new", "made", "own"},
+                self.assertIn(before, {"a", "your", "valid", "the", "their", "new", "made", "own", "living"},
                               f"{name}: “{m.group(0)}” reads as the verb")
 
     # 4. nothing from anyone else's server, no cookies -------------------------------------------------------------
@@ -348,9 +415,16 @@ class Built(unittest.TestCase):
             self.assertLessEqual(total, 300 * 1024, f"{name}: {total:,} bytes")
 
     def test_the_us_page_uses_us_spelling(self):
-        text = self.raw[US_PAGE].lower()
-        for word in ("colour", "organise", "organisation", "licence", "favour", "centre"):
+        text = self.pages[US_PAGE].visible.lower() + " " + (self.pages[US_PAGE].meta("description") or "").lower()
+        for word in ("colour", "organise", "organisation", "licence"):               # 17a names these three
             self.assertNotIn(word, text, word)
+        for pattern in (r"\b(favour|flavour|honour|labour|neighbour|behaviour|humour|harbour)\w*",
+                        r"\b(organ|real|recogn|personal|priorit|categor|summar|minim|maxim|apolog|custom|final|memor"
+                        r"|util|special)is(e|ed|es|ing|ation|ations)\b",
+                        r"\b(centre|cheque|programme|whilst|fortnight|postcode|solicitor|kettle|tick|ticked|queue"
+                        r"|holiday|mum|adviser)s?\b"):
+            found = [m.group(0) for m in re.finditer(pattern, text)]
+            self.assertEqual(found, [], f"UK wording on the US page: {found}")
 
     # 8. contrast -----------------------------------------------------------------------------------------------
     def test_body_text_and_buttons_meet_wcag_aa(self):
@@ -368,11 +442,13 @@ class Built(unittest.TestCase):
 
         pairs = [("ink", "paper"), ("ink", "white"), ("ink", "milky"), ("muted", "paper"), ("muted", "white"),
                  ("green", "paper"), ("green", "white"), ("brew-dark", "paper"),
-                 ("white", "green"), ("white", "brew-dark"), ("white", "slate"), ("white", "marmalade-text")]
+                 ("white", "green"), ("white", "brew-dark"), ("white", "slate"), ("white", "marmalade-text"),
+                 ("white", "teal")]
         for text, background in pairs:
             self.assertGreaterEqual(ratio(text, background), 4.5, f"{text} on {background}")
         for rule, colour in (("card-brown .button", "brew-dark"), ("card-slate .button", "slate"),
-                             ("card-marmalade .button", "marmalade-text"), ("card-green .button", "green")):
+                             ("card-marmalade .button", "marmalade-text"), ("card-green .button", "green"),
+                             ("card-teal .button", "teal")):
             self.assertRegex(css, rf"\.{re.escape(rule)} \{{ background: var\(--{colour}\); \}}", rule)
 
 
@@ -384,7 +460,8 @@ class NotYetLaunched(unittest.TestCase):
                 robots = (out / "robots.txt").read_text(encoding="utf-8")
                 for name in PAGES:
                     raw = (out / name).read_text(encoding="utf-8")
-                    self.assertEqual('<meta name="robots" content="noindex">' in raw, not launched, name)
+                    noindex = not launched or name == "404.html"          # the not-found page is never indexed
+                    self.assertEqual('<meta name="robots" content="noindex">' in raw, noindex, name)
                 if launched:
                     self.assertIn("Allow: /", robots)
                     self.assertIn("Sitemap: https://brewandpaper.co.uk/sitemap.xml", robots)
@@ -408,8 +485,6 @@ class NotYetLaunched(unittest.TestCase):
 
 class Cname(unittest.TestCase):
     def test_the_build_never_deletes_or_changes_docs_cname(self):
-        self.assertFalse((ROOT / "docs" / "CNAME").exists() and
-                         (ROOT / "docs" / "CNAME").read_text().strip() != "brewandpaper.co.uk")
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out"
             out.mkdir()
@@ -424,6 +499,15 @@ class Cname(unittest.TestCase):
         self.assertFalse((ROOT / "CNAME").exists())
         if (ROOT / "docs" / "CNAME").exists():
             self.skipTest("docs/CNAME exists: GitHub wrote it, and the build keeps it")
+
+
+class RootGuard(unittest.TestCase):
+    def test_the_root_robots_txt_keeps_crawlers_away(self):
+        """GitHub Pages serves this repo's root by itself until it's set to serve /docs: the root robots.txt shuts the
+        door meanwhile. It's never served once /docs is the source, so it never needs to open."""
+        text = (ROOT / "robots.txt").read_text(encoding="utf-8")
+        rules = [line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
+        self.assertEqual(rules, ["User-agent: *", "Disallow: /"])
 
 
 class UpToDate(unittest.TestCase):

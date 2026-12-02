@@ -79,7 +79,7 @@
   },
   "faq": [
     {"q": "Is it safe to keep a list of all my accounts?", "a": "It's safer when it records where things are, not how to get into them. Never write passwords, PINs or full account numbers: use the last four digits, keep the list behind a password and two-step sign-in, and tell one or two people you trust where it is."},
-    {"q": "Do I need a list like this if I've made a will?", "a": "It helps. A will says who gets what; a list like this says what exists and where the paperwork is, so the person dealing with your estate can find everything."},
+    {"q": "Do I need a list like this if I've made a will?", "a": "It helps. A list like this says what exists and where the paperwork is, so the person dealing with your estate can find everything."},
     {"q": "Does it work outside the UK?", "a": "The list works anywhere, and you can add accounts and pensions in any country. The services in this guide, and the tips in our register, are UK ones."},
     {"q": "Can my family use the same list?", "a": "Each household is best keeping its own copy. Our register's family licence covers up to three households, such as yours, your parents' and a sibling's."},
     {"q": "Should I use Excel or Google Sheets?", "a": "Either. Our register works the same in Excel 2019 or later and in Google Sheets, with no macros."}

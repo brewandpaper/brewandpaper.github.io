@@ -15,6 +15,13 @@ python -m unittest discover -s tests -v
 `build.py` turns `templates/` and `content/` into `docs/`. Commit `docs/` with the change that made it; a test fails if
 `docs/` is out of date. The build never touches `docs/CNAME`, which GitHub writes when the custom domain is set.
 
+## Publishing
+
+GitHub Pages must serve `main` → `/docs` (Settings → Pages → Build and deployment). GitHub switches Pages on by itself
+for a `<name>.github.io` repository and serves the repository's root until that is set, which shows this README in
+place of the site. The `robots.txt` at the root asks crawlers to stay away in the meantime; once `/docs` is the source
+it is no longer served, and `docs/robots.txt` (written by the build) takes over.
+
 ## Where things are
 
 - `site.json`: the address, whether the site is launched (until then every page says `noindex` and `robots.txt` asks

@@ -1,5 +1,5 @@
 {
-  "_about": "Every live product, in the order the home page shows them. Adding a product is one entry here: its links are keys in links.json, its picture a file in assets/img/products/ (tools/prepare_assets.py makes it), and its family and colour match its listings. Products that aren't live get no entry.",
+  "_about": "Every live product, in the order the home page shows them. Adding a product is one entry here: its links are keys in links.json, its picture a file in assets/img/products/ (tools/prepare_assets.py makes it), and its family and colour match its listings (green, brown, slate, marmalade, or teal for the move planner). Products that aren't live get no entry.",
   "families": [
     {"key": "life-admin", "heading": "Life admin", "line": "Calm, ready-made files for the things your family would need to know: what you have, where it is and what you'd want."},
     {"key": "money", "heading": "Money", "line": "Spreadsheets and printables that make money a short weekly habit, not a big job you keep putting off."}
@@ -55,7 +55,7 @@
       "name": "If Anything Happens File, US edition",
       "family": "life-admin",
       "colour": "brown",
-      "outcome": "The same calm record, written for life in the US: powers of attorney, advance directives and Social Security.",
+      "outcome": "A calm record of what exists and what you'd want, written for life in the US: powers of attorney, advance directives and Social Security.",
       "format": "Fillable PDF · US edition · US Letter",
       "image": "if-anything-happens-file-us.webp",
       "alt": "Listing picture for the If Anything Happens File, US edition: three of its pages, above the words End of Life Planner, fillable PDF, US edition, US Letter.",
@@ -69,7 +69,7 @@
       "key": "later-life-move-planner",
       "name": "Later-Life Move Planner",
       "family": "life-admin",
-      "colour": "brown",
+      "colour": "teal",
       "outcome": "A move broken into small pieces: one room, and one brew, at a time.",
       "format": "Fillable PDF · UK · A4",
       "image": "later-life-move-planner.webp",

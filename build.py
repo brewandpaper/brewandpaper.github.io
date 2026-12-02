@@ -99,29 +99,36 @@ class Site:
         out.append(esc(text[at:]))
         return "".join(out)
 
-    @staticmethod
-    def plain(text: str) -> str:
-        return LINK.sub(lambda m: m.group(1), text)
-
     # ---- pieces ----------------------------------------------------------------------------------------------------
-    def card(self, key: str, heading: str = "h3") -> str:
+    def card(self, key: str, heading: str = "h3", current: str = "", eager: bool = False) -> str:
+        """A product's card. Several cards on a page say "See it on Etsy", so each link's accessible name adds the
+        product ("See it on Etsy: Money Kit"). The card links to its guide, unless that's the page it's on (`current`).
+        `eager` is for pictures in the first screen; the rest load as they're scrolled to."""
         p = self.products[key]
+        name = esc(p["name"])
+
+        def etsy(link: dict, css: str = "") -> str:
+            return (f'<a{css} href="{esc(self.etsy(link["key"]))}" rel="noopener" '
+                    f'aria-label="{esc(link["label"])}: {name}">{esc(link["label"])}</a>')
+
         first, *more = p["links"]
-        extra = "".join(f'<li><a href="{esc(self.etsy(link["key"]))}" rel="noopener">{esc(link["label"])}</a></li>'
-                        for link in more)
-        guide = (f'<p class="card-guide"><a href="{esc(p["guide"])}">Read the guide</a></p>' if p["guide"] else "")
+        button = etsy(first, ' class="button"')
+        extra = "".join(f"<li>{etsy(link)}</li>" for link in more)
+        guide = (f'<p class="card-guide"><a href="{esc(p["guide"])}" aria-label="Read the guide: {name}">Read the guide'
+                 f'</a></p>\n' if p["guide"] and p["guide"] != current else "")
+        loading = "" if eager else 'loading="lazy" '
         return (f'<article class="card card-{p["colour"]}">\n'
                 f'<img src="/assets/img/products/{esc(p["image"])}" alt="{esc(p["alt"])}" width="400" height="400" '
-                f'loading="lazy" decoding="async">\n'
-                f'<div class="card-body">\n<{heading}>{esc(p["name"])}</{heading}>\n'
+                f'{loading}decoding="async">\n'
+                f'<div class="card-body">\n<{heading}>{name}</{heading}>\n'
                 f'<p class="card-format">{esc(p["format"])}</p>\n<p>{esc(p["outcome"])}</p>\n'
-                f'<p class="card-action"><a class="button" href="{esc(self.etsy(first["key"]))}" rel="noopener">'
-                f'{esc(first["label"])}</a></p>\n'
+                f'<p class="card-action">{button}</p>\n'
                 + (f'<ul class="card-more">{extra}</ul>\n' if extra else "")
-                + guide + "\n</div>\n</article>")
+                + guide + "</div>\n</article>")
 
-    def cards(self, keys: list[str], heading: str = "h3") -> str:
-        return '<div class="cards">\n' + "\n".join(self.card(k, heading) for k in keys) + "\n</div>"
+    def cards(self, keys: list[str], heading: str = "h3", current: str = "", eager: int = 0) -> str:
+        return ('<div class="cards">\n' + "\n".join(self.card(k, heading, current, i < eager)
+                                                    for i, k in enumerate(keys)) + "\n</div>")
 
     def jsonld(self, data: dict) -> str:
         text = json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
@@ -137,11 +144,12 @@ class Site:
         return org
 
     def page(self, path: str, title: str, description: str, body: str, lang: str = "en-GB", jsonld: str = "",
-             og_type: str = "website") -> str:
+             og_type: str = "website", index: bool = True) -> str:
+        """A whole page. Until the site is launched every page says noindex; the not-found page always does."""
         if len(title) > 60 or len(description) > 155:
             raise ValueError(f"{path}: the title ({len(title)}) or description ({len(description)}) is too long")
-        robots = "" if self.config["launched"] else '<meta name="robots" content="noindex">\n'
-        canonical = f"{self.base}{path}" if path != "/404.html" else f"{self.base}/404.html"
+        robots = "" if self.config["launched"] and index else '<meta name="robots" content="noindex">\n'
+        canonical = f"{self.base}{path}"
         return self.template.substitute(
             lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical),
             og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}/assets/og.png",
@@ -158,7 +166,7 @@ class Site:
             keys = [k for k, p in self.products.items() if p["family"] == family["key"]]
             parts.append(f'<section class="family" id="{family["key"]}">\n<div class="wrap">\n'
                          f'<h2>{esc(family["heading"])}</h2>\n<p class="lead">{esc(family["line"])}</p>\n'
-                         f'{self.cards(keys)}\n</div>\n</section>')
+                         f'{self.cards(keys, eager=4 if family is self.families[0] else 0)}\n</div>\n</section>')
         items = "\n".join(f'<li><a href="{g["path"]}">{esc(g["h1"])}</a><br><span>{esc(g["summary"])}</span></li>'
                           for g in self.guides)
         parts.append(f'<section class="guides" id="guides">\n<div class="wrap">\n<h2>{esc(c["guides_heading"])}</h2>\n'
@@ -192,7 +200,8 @@ class Site:
         parts.append(f'<section class="ritual" id="{slug(r["h2"])}">\n<h2>{esc(r["h2"])}</h2>\n'
                      f'<p>{self.inline(r["intro"])}</p>\n<ol>\n{steps}</ol>\n<p>{self.inline(r["after"])}</p>\n</section>')
         parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
-                     f'<p>{self.inline(g["help"]["intro"])}</p>\n{self.cards(g["help"]["products"])}\n</section>')
+                     f'<p>{self.inline(g["help"]["intro"])}</p>\n'
+                     f'{self.cards(g["help"]["products"], current=g["path"])}\n</section>')
         faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{esc(q["a"])}</p>\n' for q in g["faq"])
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
         if g.get("related"):
@@ -263,7 +272,7 @@ class Site:
                 f'<p><a class="button" href="/">Go to the home page</a> '
                 f'<a class="button button-quiet" href="{esc(self.etsy("shop"))}" rel="noopener">Visit the shop on Etsy'
                 f'</a></p>\n</article>')
-        return self.page("/404.html", c["title"], c["description"], body)
+        return self.page("/404.html", c["title"], c["description"], body, index=False)
 
     # ---- the other files -------------------------------------------------------------------------------------------
     def pages_with_dates(self) -> list[tuple[str, str]]:

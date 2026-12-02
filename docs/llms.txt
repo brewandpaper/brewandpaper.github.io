@@ -7,7 +7,7 @@
 - [What to put in an “if anything happens” file](https://brewandpaper.co.uk/if-anything-happens-file/): A free checklist for England and Wales: who to call, your money, attorneys, home, digital life and wishes.
 - [How to make one list of everything you have](https://brewandpaper.co.uk/what-exists-register/): One list of every account, pension and policy: what to write for each, and how to find the ones you've lost track of.
 - [How to help a parent, or yourself, move home in later life](https://brewandpaper.co.uk/moving-in-later-life/): Helping a parent, or yourself, move to a smaller home: a 12-week timeline, one room at a time, and who to tell.
-- [How to do a Sunday money check-in in 15 minutes](https://brewandpaper.co.uk/money/): A weekly money routine in five steps and 15 minutes, with your first four Sundays and a savings challenge.
+- [How to do a 15-minute Sunday money check-in](https://brewandpaper.co.uk/money/): A weekly money routine in five steps and 15 minutes, with your first four Sundays and a savings challenge.
 - [What to put in an emergency binder](https://brewandpaper.co.uk/us/emergency-binder/): A free checklist for the US: who to call, accounts and policies, powers of attorney, advance directives and final wishes.
 
 ## Our files
@@ -15,7 +15,7 @@
 - What Exists Register (Spreadsheet for Excel and Google Sheets · UK): One list of every account, pension and policy, so the people you trust aren't left searching.
 - If Anything Happens File (Fillable PDF · England and Wales · A4): A calm record of what exists, where it is and what you'd want, filled in over four short sittings.
 - Register and File set (Spreadsheet and fillable PDF · UK): The What Exists Register and the If Anything Happens File together: the detail in one, the summary in the other.
-- If Anything Happens File, US edition (Fillable PDF · US edition · US Letter): The same calm record, written for life in the US: powers of attorney, advance directives and Social Security.
+- If Anything Happens File, US edition (Fillable PDF · US edition · US Letter): A calm record of what exists and what you'd want, written for life in the US: powers of attorney, advance directives and Social Security.
 - Later-Life Move Planner (Fillable PDF · UK · A4): A move broken into small pieces: one room, and one brew, at a time.
 - Emergency Information Card (Printable, fillable PDF · A4 and US Letter): Who to call and what to know, for your wallet, the fridge door and anyone looking after the house.
 - Medication Tracker (Printable, fillable PDF · A4 and US Letter): Your medicines, your week and your repeats in one place, to type in or write on.
