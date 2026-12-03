@@ -1,3 +1,5 @@
-# Not launched yet: please don't index this site.
+# Everyone is welcome, AI crawlers included.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://brewandpaper.co.uk/sitemap.xml

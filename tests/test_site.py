@@ -31,7 +31,7 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "debt-payoff-tracker"}                             # 17e
 NOT_LIVE = ["Simple Budget", "dark edition", "dark mode", "Book Tracker", "money bundle",
             "Symptom Tracker", "Habit Tracker", "Wedding Planner", "Paycheck Budget"]
-LAUNCHED = False             # 17e: what was asked. The site launches when Dom's line says "and launch"
+LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
 PICTURE_BYTES = {"card": 7_000, "card-2x": 16_000, "hero": 22_000, "hero-2x": 47_000}   # tools/prepare_assets.py

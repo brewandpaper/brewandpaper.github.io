@@ -26,8 +26,11 @@ already on the computer and downloads nothing; where there is none those tests a
 ## Publishing
 
 GitHub Pages serves `main` → `/docs` (Settings → Pages → Build and deployment). The site's only `robots.txt` is
-`docs/robots.txt`, which the build writes: it asks crawlers to stay away until `launched` is `true` in `site.json`.
-`LAUNCHED` in `tests/test_site.py` is what was asked for, and a test fails if `site.json` or `docs/` says otherwise.
+`docs/robots.txt`, which the build writes. The site launched on 3 December 2026 (prompt 17e): `launched` is `true` in
+`site.json`, so every page but the not-found page can be indexed, and `robots.txt` welcomes crawlers and names the
+sitemap, `https://brewandpaper.co.uk/sitemap.xml`. With `launched` set to `false` every page says `noindex` and
+`robots.txt` asks crawlers to stay away. `LAUNCHED` in `tests/test_site.py` is what was asked for, and a test fails
+if `site.json` or `docs/` says otherwise.
 
 The site doesn't launch while a source still links to a home page in place of its exact page. `SOURCES-TODO.md` lists
 the ones left, and a test fails if `launched` is `true` while any remain.
