@@ -5,6 +5,11 @@ standard library.
     python tools/prepare_assets.py --images "<the Brew & Paper images folder>" --brand "<brew-and-paper>/brand"
         --pages "<the If Anything Happens File's page previews>"
 
+    python tools/prepare_assets.py --images "<the Brew & Paper images folder>" --only debt-payoff-tracker
+
+The second form (prompt 17e) is for a new product: add its main listing image to PICTURES below, and `--only` makes
+that card's two pictures and leaves every other file as it is.
+
 Writes into assets/:
 - img/cards/<key>.webp and <key>-2x.webp: each product's card picture (prompt 17d). It is the preview part of the
   product's main listing image, the pages or screens, without the coloured band and its headline, as a 4:3 picture
@@ -45,6 +50,7 @@ PICTURES = {
     "medication-tracker": "medication-tracker/listing/bp_med_img1_hero_v1.png",
     "money-kit": f"{MAIN}/bp_moneykit_img1_hero_v4.jpg",
     "savings-challenge-tracker": f"{MAIN}/bp_tracker_img1_hero_v4.jpg",
+    "debt-payoff-tracker": "debt-tracker/listing/bp_debt_img1_hero_v1.png",
     "savings-challenge-pack": "savings-pack/listing/bp_pack_img1_hero_v4.png",
     "debt-payoff-colouring-pack": "debt-pack/listing/bp_debtpack_img1_hero_v1.png",
     "subscription-sort-out": "subscription-sort-out/listing/bp_sub_img1_hero_v1.png",
@@ -169,11 +175,20 @@ def share_picture(brand: Path, target: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--images", required=True, type=Path)
-    parser.add_argument("--brand", required=True, type=Path)
-    parser.add_argument("--pages", required=True, type=Path,
+    parser.add_argument("--brand", type=Path)
+    parser.add_argument("--pages", type=Path,
                         help="the folder of the If Anything Happens File's page previews (file_p01.png, file_p02.png)")
+    parser.add_argument("--only", nargs="+", metavar="KEY", choices=sorted(PICTURES),
+                        help="make these products' card pictures and nothing else")
     args = parser.parse_args()
     cards = ASSETS / "img" / "cards"
+    if args.only:
+        for key in args.only:
+            small, large = card(args.images / PICTURES[key], cards, key)
+            print(f"{key}: {small:,} and {large:,} bytes")
+        return
+    if not (args.brand and args.pages):
+        parser.error("--brand and --pages are needed unless --only names the cards to make")
     if cards.exists():
         shutil.rmtree(cards)
     cards.mkdir(parents=True)

@@ -1,4 +1,4 @@
-"""Tests for the Brew & Paper website (prompt 17a, section 6, and prompts 17b to 17d). Standard library only:
+"""Tests for the Brew & Paper website (prompt 17a, section 6, and prompts 17b to 17e). Standard library only:
 
     python -m unittest discover -s tests -v
 
@@ -6,6 +6,7 @@ Each test builds the site into a temporary folder, so it checks what the build m
 matches it, so what's committed is what was tested. The design pass's own tests (17d) are in test_design.py.
 """
 
+import hashlib
 import json
 import re
 import shutil
@@ -26,9 +27,14 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "register-and-file-bundle", "iahf-us-personal", "iahf-us-family", "later-life-move-planner",
     "later-life-move-planner-professional", "emergency-information-card", "medication-tracker", "money-kit-uk",
     "money-kit-us-global", "savings-challenge-tracker", "savings-challenge-pack-uk", "savings-challenge-pack-us",
-    "debt-payoff-colouring-pack", "subscription-tracker"}
-NOT_LIVE = ["Debt Payoff Tracker", "Simple Budget", "dark edition", "dark mode", "Book Tracker", "money bundle",
+    "debt-payoff-colouring-pack", "subscription-tracker",
+    "debt-payoff-tracker"}                             # 17e
+NOT_LIVE = ["Simple Budget", "dark edition", "dark mode", "Book Tracker", "money bundle",
             "Symptom Tracker", "Habit Tracker", "Wedding Planner", "Paycheck Budget"]
+LAUNCHED = False             # 17e: what was asked. The site launches when Dom's line says "and launch"
+FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
+         "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
+PICTURE_BYTES = {"card": 7_000, "card-2x": 16_000, "hero": 22_000, "hero-2x": 47_000}   # tools/prepare_assets.py
 EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-happens-file/
 PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html",
          "moving-in-later-life/index.html", "money/index.html", "us/emergency-binder/index.html", "about/index.html",
@@ -106,15 +112,22 @@ class Page(HTMLParser):
         return next((a.get("href") for tag, a in self.tags if tag == "link" and a.get("rel") == rel), None)
 
 
-def page_weight(out: Path, name: str) -> int:
-    """A page's weight in bytes: itself, its stylesheet and its pictures, taking the heaviest file of each srcset."""
+def page_weight(out: Path, name: str, first_screen: bool = False) -> int:
+    """A page's weight in bytes: itself, its stylesheet, the stylesheet's fonts and its pictures, taking the heaviest
+    file of each srcset. `first_screen` leaves out the pictures that load only as they're scrolled to."""
     page = Page((out / name).read_text(encoding="utf-8"))
     total = (out / name).stat().st_size
     seen = set()
     for tag, a in page.tags:
         if tag == "link" and a.get("rel") == "stylesheet":
             choices = [a["href"]]
+            css = (out / a["href"].lstrip("/")).read_text(encoding="utf-8")
+            for font in set(re.findall(r'url\("([^"]+)"\)', css)) - seen:
+                seen.add(font)
+                total += (out / font.lstrip("/")).stat().st_size
         elif tag == "img":
+            if first_screen and a.get("loading") == "lazy":
+                continue
             choices = [a["src"]] + [part.split()[0] for part in a.get("srcset", "").split(",") if part.strip()]
         else:
             continue
@@ -205,7 +218,8 @@ class Built(unittest.TestCase):
         home = self.pages["index.html"]
         for key, p in self.site.products.items():
             self.assertIn(p["name"], home.headings["h3"], key)
-            self.assertIn(p["outcome"], home.visible, key)
+            if p["outcome"]:                    # 17e: a product may wait for its sentence; nothing is made up for it
+                self.assertIn(p["outcome"], home.visible, key)
             for name in (f"{key}.webp", f"{key}-2x.webp"):
                 self.assertTrue((self.out / "assets/img/cards" / name).is_file(), name)
             self.assertTrue(p["alt"], key)
@@ -437,9 +451,6 @@ class Built(unittest.TestCase):
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
             self.assertNotIn("<blockquote", self.raw[name], name)
             self.assertNotIn("<q>", self.raw[name], name)
-            # 17d: HQ's kicker for the colouring pack, "Debt payoff tracker · printable", is what people search for.
-            # It is the one place those words may appear: the Debt Payoff Tracker itself isn't live
-            text = text.replace("Debt payoff tracker · printable Debt Payoff Colouring Pack", "Debt Payoff Colouring Pack")
             for product in NOT_LIVE:
                 self.assertNotIn(product.lower(), text.lower(), f"{name}: {product} isn't live")
 
@@ -562,11 +573,151 @@ class Built(unittest.TestCase):
 
     # 7. weight and US spelling ---------------------------------------------------------------------------------
     def test_every_page_weighs_300_kb_or_less_with_its_pictures(self):
-        """The page, its stylesheet and every picture, each picture at the heaviest file its srcset offers: what a
-        sharp desktop screen fetches (17d). No screen fetches more."""
+        """The page, its stylesheet, its fonts and every picture, each picture at the heaviest file its srcset offers:
+        what a sharp screen fetches (17d). No screen fetches more.
+
+        17e: the home page is held to that for what loads before any scrolling. It has a card for every product, each
+        picture sharp at a phone's full width, and a card's picture loads only as it's scrolled to, so the whole page
+        read to its end weighs the first screen plus, at most, a 2x picture for each card. Every picture and the
+        fonts are held to their own sizes, so that sum can't grow by more than a card at a time."""
         for name in self.pages:
-            total = page_weight(self.out, name)
+            home = name == "index.html"
+            total = page_weight(self.out, name, first_screen=home)
             self.assertLessEqual(total, 300 * 1024, f"{name}: {total:,} bytes")
+        first, whole = (page_weight(self.out, "index.html", first_screen=screen) for screen in (True, False))
+        cards = len(self.site.products)
+        self.assertLessEqual(whole, first + cards * PICTURE_BYTES["card-2x"], f"the home page, read to its end: {whole:,}")
+        img = self.out / "assets" / "img"
+        for key in self.site.products:
+            self.assertLessEqual((img / "cards" / f"{key}.webp").stat().st_size, PICTURE_BYTES["card"], key)
+            self.assertLessEqual((img / "cards" / f"{key}-2x.webp").stat().st_size, PICTURE_BYTES["card-2x"], key)
+        self.assertLessEqual((img / "hero.webp").stat().st_size, PICTURE_BYTES["hero"])
+        self.assertLessEqual((img / "hero-2x.webp").stat().st_size, PICTURE_BYTES["hero-2x"])
+        tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
+        self.assertIn("CARD_BYTES, CARD_2X_BYTES = 7_000, 16_000", tool)
+        self.assertIn("HERO_BYTES, HERO_2X_BYTES = 22_000, 47_000", tool)
+        self.assertLessEqual(sum((self.out / f.lstrip("/")).stat().st_size for f in FONTS), 45_000, "the three fonts")
+
+    # 17e: the brand's fonts, the new product, the linked answers ------------------------------------------------------
+    def test_the_brand_fonts_are_served_from_this_site_with_their_licences(self):
+        css = (self.out / "assets" / "site.css").read_text(encoding="utf-8")
+        faces = re.findall(r'@font-face \{ font-family: "([^"]+)"; src: url\("([^"]+)"\) format\("woff2"\);\s+'
+                           r'font-weight: (\d+); font-style: normal; font-display: swap; \}', css)
+        self.assertEqual(faces, [("Fraunces", FONTS[0], "600"), ("Atkinson Hyperlegible", FONTS[1], "400"),
+                                 ("Atkinson Hyperlegible", FONTS[2], "700")])
+        self.assertEqual((css.count("@font-face"), css.count("font-display: swap")), (3, 3))
+        self.assertEqual(sorted(set(re.findall(r'url\("([^"]+)"\)', css))), sorted(FONTS), "and nothing else is fetched")
+        manifest = json.loads((ROOT / "tools" / "fonts.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(manifest), sorted(Path(f).name for f in FONTS))
+        for font in FONTS:
+            data = (self.out / font.lstrip("/")).read_bytes()
+            self.assertEqual(data[:4], b"wOF2", f"{font} is WOFF2")
+            made = manifest[Path(font).name]
+            self.assertEqual((len(data), hashlib.sha256(data).hexdigest()), (made["bytes"], made["sha256"]),
+                             f"{font} is the file tools/prepare_fonts.py made")
+        # each device's own fonts stay as the fallback
+        self.assertRegex(css, r'--serif: "Fraunces", "Iowan Old Style", [^;]*Georgia, serif;')
+        self.assertRegex(css, r'--sans: "Atkinson Hyperlegible", system-ui, [^;]*Arial, sans-serif;')
+        self.assertRegex(css, r"h1, h2, h3 \{ font-family: var\(--serif\);[^}]*font-weight: 600; \}")
+        # the heading font is preloaded on every page, and it is the only preload
+        for name, page in self.pages.items():
+            preloads = [a for tag, a in page.tags if tag == "link" and a.get("rel") == "preload"]
+            self.assertEqual(preloads, [{"rel": "preload", "href": FONTS[0], "as": "font", "type": "font/woff2",
+                                         "crossorigin": None}], name)
+            links = [a.get("rel") for tag, a in page.tags if tag == "link"]
+            self.assertLess(links.index("preload"), links.index("stylesheet"), name)
+        # both fonts are under the SIL Open Font License 1.1, which goes with them; neither reserves its name
+        folder = self.out / "assets" / "fonts"
+        self.assertEqual(sorted(p.name for p in folder.iterdir()),
+                         sorted([Path(f).name for f in FONTS] + ["OFL-Fraunces.txt", "OFL-AtkinsonHyperlegible.txt"]))
+        for name, owner in (("OFL-Fraunces.txt", "The Fraunces Project Authors"),
+                            ("OFL-AtkinsonHyperlegible.txt", "Braille Institute of America")):
+            text = (folder / name).read_text(encoding="utf-8")
+            self.assertIn("SIL OPEN FONT LICENSE Version 1.1", text, name)
+            self.assertRegex(text, rf"^Copyright 20\d\d {owner}", name)
+            self.assertNotRegex(text, r"(?i)with reserved font name", name)
+
+    def test_every_character_the_site_shows_is_in_its_fonts(self):
+        manifest = json.loads((ROOT / "tools" / "fonts.json").read_text(encoding="utf-8"))
+        for font, made in manifest.items():
+            have = {code for first, last in made["characters"] for code in range(first, last + 1)}
+            self.assertGreater(len(have), 200, font)
+            for name, page in self.pages.items():
+                words = page.visible + "".join(a.get("alt", "") for _, a in page.tags)
+                missing = sorted({c for c in words if not c.isspace() and ord(c) not in have})
+                self.assertEqual(missing, [], f"{name}: not in {font}, so another font would draw them")
+
+    def test_the_debt_payoff_tracker_has_its_card_and_its_share_and_save_link(self):
+        raw = self.raw["index.html"]
+        money = raw[raw.index('<section class="family" id="money">'):raw.index('<section class="family" '
+                                                                              'id="home-and-family">')]
+        names = re.findall(r"<h3>([^<]+)</h3>", money)
+        self.assertEqual(names.index("Debt Payoff Tracker"), names.index("Savings Challenge Tracker") + 1,
+                         "in Money, after the Savings Challenge Tracker")
+        card = next(c for c in re.findall(r'<article class="card card-\w+">\n.*?</article>', money, re.S)
+                    if "<h3>Debt Payoff Tracker</h3>" in c)
+        self.assertIn('<p class="card-kicker">Debt payoff tracker · spreadsheet</p>\n<h3>Debt Payoff Tracker</h3>\n'
+                      '<p class="card-format">Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own '
+                      'order</p>', card)
+        link = "https://brewandpaper.etsy.com/listing/4626128490"
+        self.assertIn(f'<a class="button" href="{link}" rel="noopener" aria-label="See it on Etsy: Debt Payoff Tracker">'
+                      f'See it on Etsy</a>', card)
+        self.assertEqual(self.site.etsy("debt-payoff-tracker"), link)
+        self.assertEqual(re.findall(r'href="([^"]*etsy[^"]*)"', card), [link], "one link to Etsy, the Share & Save one")
+        self.assertIn('src="/assets/img/cards/debt-payoff-tracker.webp"', card)
+        self.assertNotIn("card-outcome", card, "HQ hasn't given its sentence, and none is made up")
+        tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
+        self.assertIn('"debt-payoff-tracker": "debt-tracker/listing/bp_debt_img1_hero_v1.png"', tool)
+        self.assertIn("- Debt Payoff Tracker (Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own "
+                      "order)\n", (self.out / "llms.txt").read_text(encoding="utf-8"))
+
+    def test_the_product_list_is_one_file_and_an_entry_is_a_few_lines(self):
+        catalogue = json.loads((ROOT / "content" / "products.json").read_text(encoding="utf-8"))
+        needs = {"key", "name", "kicker", "family", "colour", "outcome", "format", "alt", "guide", "links"}
+        families = [f["key"] for f in catalogue["families"]]
+        for p in catalogue["products"]:
+            self.assertEqual(set(p), needs, p["key"])
+            self.assertIn(p["family"], families, p["key"])
+            self.assertEqual([set(link) for link in p["links"]],
+                             [{"key", "label"}] + [{"key", "short"}] * (len(p["links"]) - 1), p["key"])
+        for word in needs:
+            self.assertIn(word, catalogue["_about"], "the file says what an entry needs")
+        order = [families.index(p["family"]) for p in catalogue["products"]]
+        self.assertEqual(order, sorted(order), "the file is in the order the home page shows")
+        for source in ("build.py", "templates/base.html", "assets/site.css"):          # nothing about one product is
+            text = (ROOT / source).read_text(encoding="utf-8")                         # written anywhere else
+            for p in catalogue["products"]:
+                self.assertNotIn(f'"{p["key"]}"', text, source)
+                self.assertNotIn(p["kicker"], text, source)
+        self.assertEqual(self.site.products["subscription-sort-out"]["family"], "money", "17e: a money tool")
+        self.assertEqual(self.site.products["if-anything-happens-file-us"]["outcome"],
+                         "A calm record of what exists and what you'd want, written for life in the US.")
+        self.assertEqual(self.site.products["debt-payoff-colouring-pack"]["outcome"],
+                         "Four trackers to colour in and a payments log, for paying your debts down.")
+
+    def test_a_web_address_in_questions_and_answers_is_a_link(self):
+        """17e: "gov.uk/make-will" in an answer is a link, as it is in Sources, and the page it goes to is one of
+        the guide's sources."""
+        address = re.compile(r"\b[\w-]+(?:\.[\w-]+)*\.(?:uk|com|org|gov|net|us)/[\w./-]*\w")
+        links = {}
+        for name in GUIDES:
+            raw = self.raw[name]
+            faq = raw[raw.index('<section class="faq" id="questions">'):]
+            faq = faq[:faq.index("</section>")]
+            self.assertEqual(address.findall(re.sub(r"<a [^>]*>.*?</a>", "", faq, flags=re.S)), [],
+                             f"{name}: an address that isn't a link")
+            self.assertNotIn("](", faq, f"{name}: a link left as it was typed")
+            sources = raw[raw.index('<section class="sources" id="sources">'):]
+            for href, words in re.findall(r'<a href="([^"]+)" rel="noopener">([^<]+)</a>', faq):
+                self.assertEqual(href, f"https://www.{words}", f"{name}: the words are the address they go to")
+                self.assertIn(f'<li><a href="{href}" rel="noopener">', sources, f"{name}: {href} is in Sources")
+                links.setdefault(name, []).append(href)
+        self.assertEqual(links, {EW_PAGE: ["https://www.gov.uk/make-will", "https://www.gov.uk/power-of-attorney",
+                                           "https://www.gov.uk/inherits-someone-dies-without-will"]})
+        for g in self.site.guides:                       # the same answers for a search engine, as plain words
+            for q in g["faq"]:
+                plain = build.LINK.sub(r"\1", q["a"])
+                self.assertNotRegex(plain, r"[\[\]]|https?://", g["path"])
 
     def test_the_us_page_uses_us_spelling(self):
         text = self.pages[US_PAGE].visible.lower() + " " + (self.pages[US_PAGE].meta("description") or "").lower()
@@ -603,7 +754,7 @@ class Built(unittest.TestCase):
             self.assertGreaterEqual(ratio(edge, background), 3, f"a {edge} box or outline on {background}")
 
 
-class NotYetLaunched(unittest.TestCase):
+class Launch(unittest.TestCase):
     def test_noindex_and_robots_follow_launched(self):
         for launched in (False, True):
             with tempfile.TemporaryDirectory() as tmp:
@@ -620,7 +771,23 @@ class NotYetLaunched(unittest.TestCase):
                 else:
                     self.assertIn("Disallow: /", robots)
                     self.assertNotIn("Sitemap", robots)
-        self.assertFalse(build.Site(ROOT).config["launched"], "17a: not launched until HQ flips it")
+        self.assertEqual(build.Site(ROOT).config["launched"], LAUNCHED,
+                         "17e: `launched` in site.json is what was asked for")
+
+    def test_the_published_pages_are_as_launched_as_was_asked(self):
+        """17e: what's in docs/, which is what GitHub Pages serves."""
+        docs = ROOT / "docs"
+        for name in PAGES:
+            raw = (docs / name).read_text(encoding="utf-8")
+            noindex = not LAUNCHED or name == "404.html"
+            self.assertEqual('<meta name="robots" content="noindex">' in raw, noindex, name)
+        robots = (docs / "robots.txt").read_text(encoding="utf-8")
+        if LAUNCHED:
+            self.assertEqual(robots, "# Everyone is welcome, AI crawlers included.\nUser-agent: *\nAllow: /\n\n"
+                                     "Sitemap: https://brewandpaper.co.uk/sitemap.xml\n")
+        else:
+            self.assertEqual(robots, "# Not launched yet: please don't index this site.\nUser-agent: *\nDisallow: /\n")
+        self.assertEqual(build.launch_problems(build.Site(ROOT)), [], "nothing stops the launch")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -660,9 +827,8 @@ class Sources(unittest.TestCase):
     address. The site doesn't launch until none is left."""
 
     def test_the_site_can_launch_because_every_source_has_its_exact_address(self):
-        """17c: with launched set to true in a copy of the repo, nothing stops the launch. The real setting stays
-        false until HQ flips it. A new source that links to a home page, or says to search, fails this test."""
-        self.assertFalse(build.Site(ROOT).config["launched"])
+        """17c: with launched set to true in a copy of the repo, nothing stops the launch. A new source that links to a
+        home page, or says to search, fails this test."""
         with tempfile.TemporaryDirectory() as tmp:
             build_into(Path(tmp), {"launched": True})
             launched = build.Site(Path(tmp) / "src")

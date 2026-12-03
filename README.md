@@ -18,14 +18,16 @@ the custom domain was set.
 
 `tests/test_site.py` checks what the build makes. `tests/test_design.py` checks the layout: half of it reads the pages
 and the stylesheet, and half measures the real thing in a headless Chrome, Chromium or Edge (`tests/browser.py`):
-button colours, the buttons of a row on one line, the width of the page and of a guide's lines, the home page's
-height on a phone, which pictures a screen fetches, and what prints. It uses a browser already on the computer and
-downloads nothing; where there is none those tests are skipped, and say so. `SITE_TEST_BROWSER` names one outright.
+button colours, a row of cards lined up, a phone's card with its picture on top, how the "Also" line wraps, the width
+of the page and of a guide's lines, which pictures and fonts a screen fetches, and what prints. It uses a browser
+already on the computer and downloads nothing; where there is none those tests are skipped, and say so.
+`SITE_TEST_BROWSER` names one outright.
 
 ## Publishing
 
 GitHub Pages serves `main` → `/docs` (Settings → Pages → Build and deployment). The site's only `robots.txt` is
 `docs/robots.txt`, which the build writes: it asks crawlers to stay away until `launched` is `true` in `site.json`.
+`LAUNCHED` in `tests/test_site.py` is what was asked for, and a test fails if `site.json` or `docs/` says otherwise.
 
 The site doesn't launch while a source still links to a home page in place of its exact page. `SOURCES-TODO.md` lists
 the ones left, and a test fails if `launched` is `true` while any remain.
@@ -39,23 +41,40 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   place is hidden while it's empty. Only ever a real photo: never a generated picture of a person.
 - `links.json`: every Etsy address, by key. Content names links by key (`[See it on Etsy](etsy:register-personal)`),
   never by a typed address.
-- `content/products.json`: one entry per live product, in the home page's sections (four to a section, so no card
-  sits alone). Adding a product is one entry here, with its kicker (the words people search for, above its name), plus
-  its two pictures in `assets/img/cards/`.
+- `content/products.json`: the product list, one entry per live product, in the order the home page shows them. A
+  section is as long as its products. Adding a product is three small steps:
+  1. its entry here: `key`, `name`, `kicker` (the words people search for, above its name, short enough for one
+     line when four cards sit side by side), `family` (its section), `colour` (the band on its card), `format` (the
+     small line under its name), `outcome` (one sentence; leave it empty until there is one), `alt` (the words for
+     its picture), `guide` (its guide's path, or empty) and `links` (the first is the card's button, with its
+     `label`; any others are the "Also:" line, each with its `short` name);
+  2. its listing numbers in `links.json`, one for each key its `links` name;
+  3. its two pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py` and run
+     `python tools/prepare_assets.py --images … --only <key>`.
+
+  Then add its link keys to `LIVE` and take its name out of `NOT_LIVE` in `tests/test_site.py`, add its card to
+  `SECTIONS` in `tests/test_design.py`, and build.
 - `content/guides/*.json`: one file per guide. `content/pages/*.json`: Home, About and the not-found page. A source
   that names a page to search for lists the pages it `needs`; one whose home page is the right address is marked
   `"home_page_is_source": true`. A source's `checked` date is when its fact was read, and the page shows it;
   `address_confirmed` is when its exact address was opened and confirmed, and isn't shown.
-- `assets/`: the stylesheet, the logo and icons, the share picture, the cards' pictures and the home page's.
-  `tools/prepare_assets.py --images … --brand … --pages …` makes the pictures (it needs Pillow; the build doesn't):
-  each card's is the preview part of its main listing image, without the headline band, cut to 4:3 at 280 px wide
-  with a second file at twice the size (`<key>.webp` and `<key>-2x.webp`); the home page's is put together in code
-  from real renders of the register and the file, with no words added.
+- `assets/`: the stylesheet, the fonts, the logo and icons, the share picture, the cards' pictures and the home
+  page's. `tools/prepare_assets.py --images … --brand … --pages …` makes the pictures (it needs Pillow; the build
+  doesn't): each card's is the preview part of its main listing image, without the headline band, cut to 4:3 at
+  280 px wide with a second file at twice the size (`<key>.webp` and `<key>-2x.webp`); the home page's is put
+  together in code from real renders of the register and the file, with no words added.
+- `assets/fonts/`: the brand's fonts, served from this site: Fraunces for headings and Atkinson Hyperlegible for
+  everything else, each cut down to Latin as WOFF2, with `font-display: swap` and each device's own fonts as the
+  fallback. Both are under the SIL Open Font License 1.1, which allows this as long as the licence goes with them:
+  `OFL-Fraunces.txt` and `OFL-AtkinsonHyperlegible.txt` sit beside them. `tools/prepare_fonts.py --brand …` makes
+  them from the brand's font files (it needs fontTools and brotli; the build doesn't) and writes `tools/fonts.json`,
+  which the tests read.
 
 ## Rules
 
-- No JavaScript, no cookies, no trackers, no requests to anyone else's server, no prices, no ratings or testimonials.
-  Links to other sites (Etsy, Instagram, Pinterest and the official sources) are plain links.
+- No JavaScript, no cookies, no trackers, no requests to anyone else's server (the fonts are our own files), no
+  prices, no ratings or testimonials. Links to other sites (Etsy, Instagram, Pinterest and the official sources) are
+  plain links.
 - The site collects nothing itself, but GitHub, as the host, logs visitors' IP addresses for security, and About says
   so. Its source is with the paragraph in `content/pages/about.json` (GitHub Docs, "What is GitHub Pages?", Data
   collection, checked 2 December 2026).
@@ -65,5 +84,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   check.
 - One look: every button is the brand's green (a family's colour is only the thin band on top of its card); the
   header, every section and the footer share one container, 1180 px at its widest; a guide's lines are 75 characters
-  or fewer; space comes from one scale (8, 16, 24, 32, 48, 64 px). Every page weighs 300 KB or less with the
-  heaviest pictures a screen could ask for.
+  or fewer; space comes from one scale (8, 16, 24, 32, 48, 64 px). Below 520 px a card is one to a row with its
+  picture on top at the card's full width; from there cards sit two across, then four.
+- Every page weighs 300 KB or less with its fonts and the heaviest pictures a screen could ask for. The home page
+  is held to that for what loads before any scrolling: it has a picture for every product, each loads only as it's
+  scrolled to, and each is held to its own size (16 KB at most), so the whole page grows by one picture a product.

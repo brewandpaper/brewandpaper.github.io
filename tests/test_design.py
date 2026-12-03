@@ -1,4 +1,5 @@
-"""Tests for the design pass (prompt 17d, section 7). Standard library only:
+"""Tests for the design pass (prompt 17d, section 7) and the phone and laptop fixes after it (17e). Standard library
+only:
 
     python -m unittest discover -s tests -v
 
@@ -24,11 +25,11 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import EW_PAGE, GUIDES, PAGES, US_PAGE, Page, build_into  # noqa: E402
+from test_site import EW_PAGE, FONTS, GUIDES, PAGES, US_PAGE, Page, build_into  # noqa: E402
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
 BUTTON_CLASSES = {"button", "button-large", "button-small", "button-outline"}
-SECTIONS = [   # 17d: three sections of four, in this order, each card with its kicker
+SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 17e: each as long as its products
     ("if-anything-happens", "If anything happens", [
         ("What Exists Register", "End of life planner · spreadsheet"),
         ("If Anything Happens File", "End of life planner · fillable PDF"),
@@ -37,14 +38,16 @@ SECTIONS = [   # 17d: three sections of four, in this order, each card with its 
     ("money", "Money", [
         ("Money Kit", "Budget spreadsheet"),
         ("Savings Challenge Tracker", "Savings challenge spreadsheet"),
-        ("2027 Savings Challenge pack", "Savings challenges to colour in · printable"),
-        ("Debt Payoff Colouring Pack", "Debt payoff tracker · printable")]),
-    ("home-and-family", "Home and family", [
-        ("Later-Life Move Planner", "Moving planner · downsizing or care home"),
-        ("Emergency Information Card", "Emergency contact card · printable"),
-        ("Medication Tracker", "Medicines list and weekly chart · printable"),
+        ("Debt Payoff Tracker", "Debt payoff tracker · spreadsheet"),
+        ("2027 Savings Challenge pack", "Savings challenges · printable"),
+        ("Debt Payoff Colouring Pack", "Debt payoff tracker · printable"),
         ("Subscription Sort-Out", "Subscription tracker · printable")]),
+    ("home-and-family", "Home and family", [
+        ("Later-Life Move Planner", "Moving planner · later life"),
+        ("Emergency Information Card", "Emergency contact card · printable"),
+        ("Medication Tracker", "Medicines list and weekly chart · printable")]),
 ]
+PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 13
 WHICH = [("Every account, pension and policy listed, with totals kept for you", "What Exists Register (spreadsheet)"),
          ("Who to call, where things are and your wishes, to type or print", "If Anything Happens File (PDF)"),
          ("Both, so the detail and the summary sit together", "Register and File set")]
@@ -174,7 +177,12 @@ class Design(unittest.TestCase):
                           ("button button-large button-outline", "/#guides", "Read the free guides")])
         picture = next(a for tag, a in Page(hero).tags if tag == "img")
         self.assertEqual(picture["srcset"], "/assets/img/hero.webp 560w, /assets/img/hero-2x.webp 1120w")
-        self.assertEqual((picture["width"], picture["height"], picture["loading"]), ("560", "440", "lazy"))
+        self.assertEqual((picture["width"], picture["height"]), ("560", "440"))
+        self.assertNotIn("loading", picture, "17e: it shows on every screen now, in the first one, so it loads at once")
+        self.assertEqual(picture["fetchpriority"], "high")
+        self.assertEqual(picture["sizes"], "(min-width: 62rem) 30rem, (min-width: 37rem) 35rem, calc(100vw - 2rem)")
+        self.assertLess(hero.index('<p class="hero-actions">'), hero.index('<img class="hero-picture"'),
+                        "under the buttons where the hero is one column")
         self.assertIn("Summary tab on a laptop", picture["alt"])
         self.assertIn("If Anything Happens File", picture["alt"])
         self.assertEqual(build.image_size(self.out / "assets/img/hero.webp"), (560, 440))
@@ -205,27 +213,32 @@ class Design(unittest.TestCase):
                           ("/#home-and-family", "Home and family"), ("/#guides", "Free guides")])
         self.assertLess(raw.index('<div class="facts">'), raw.index('<nav class="jump"'))
 
-    def test_three_sections_of_four_cards_each_with_its_kicker(self):
+    def test_the_three_sections_and_their_cards_each_with_its_kicker(self):
+        """17e: a section is as long as its products. The Subscription Sort-Out is a money tool, so it is in Money."""
         raw = self.raw["index.html"]
         sections = re.findall(r'<section class="family" id="([\w-]+)">\n<div class="wrap">\n<h2>([^<]+)</h2>\n(.*?)'
                               r'</section>', raw, re.S)
         self.assertEqual([(key, heading) for key, heading, _ in sections], [(k, h) for k, h, _ in SECTIONS])
         for (key, _, body), (_, _, want) in zip(sections, SECTIONS):
             cards = CARD.findall(body)
-            self.assertEqual(len(cards), 4, f"{key}: no card sits alone")
             self.assertIn('<div class="cards cards-4">', body, key)
             found = [(text_of(re.search(r"<h3>(.*?)</h3>", card).group(1)),
                       text_of(re.search(r'<p class="card-kicker">(.*?)</p>', card).group(1))) for _, card in cards]
             self.assertEqual(found, want, key)
-        self.assertEqual(len(self.site.products), 12)
+        money = dict(SECTIONS[1][2])
+        self.assertIn("Subscription Sort-Out", money)
+        self.assertNotIn("Subscription Sort-Out", dict(SECTIONS[2][2]))
+        self.assertEqual(len(self.site.products), PRODUCTS)
         for name, raw in self.raw.items():                       # a card anywhere has its kicker, above its name
             for _, card in CARD.findall(raw):
                 self.assertRegex(card, r'<div class="card-text">\n<p class="card-kicker">[^<]+</p>\n<h3>', name)
 
     def test_every_card_has_the_same_four_parts_in_the_same_order(self):
-        """What lines the buttons up: each card is picture, words, one button, then the small links, in that order,
-        and the cards of a row share their rows (subgrid), with the button's block pushed to the bottom where a
-        browser has no subgrid."""
+        """What lines a row of cards up: each card is picture, words, one button, then the small links, in that
+        order, and its words are kicker, name, format and sentence (a product still waiting for its sentence goes
+        without). The cards of a row share their rows (subgrid): seven of them (17e), so each part starts on the
+        same line across the row, with the button's block pushed to the bottom where a browser has no subgrid."""
+        waiting = {p["name"] for p in self.site.products.values() if not p["outcome"]}
         cards = 0
         for name, raw in self.raw.items():
             for colour, card in CARD.findall(raw):
@@ -235,23 +248,29 @@ class Design(unittest.TestCase):
                 self.assertEqual(parts, ["img", 'div class="card-text"', 'p class="card-action"',
                                          'div class="card-below"'], name)
                 words = card[card.index('<div class="card-text">'):card.index('<p class="card-action">')]
-                self.assertEqual(re.findall(r'<(?:p class="([\w-]+)"|(h3))', words),
-                                 [("card-kicker", ""), ("", "h3"), ("card-format", ""), ("card-outcome", "")], name)
+                parts = [("card-kicker", ""), ("", "h3"), ("card-format", ""), ("card-outcome", "")]
+                if text_of(re.search(r"<h3>(.*?)</h3>", card).group(1)) in waiting:
+                    parts.pop()
+                self.assertEqual(re.findall(r'<(?:p class="([\w-]+)"|(h3))', words), parts, name)
                 action = re.search(r'<p class="card-action">(.*?)</p>', card, re.S).group(1)
                 self.assertEqual(action.count("<a "), 1, f"{name}: one button")
                 self.assertIn('<a class="button" href="https://brewandpaper.etsy.com/listing/', action, name)
                 self.assertEqual(card.count('class="button"'), 1, name)
-        self.assertEqual(cards, 12 + sum(len(g["help"]["products"]) for g in self.site.guides))
-        self.assertIn("grid-template-rows: subgrid; grid-row: span 4;", self.css)
-        self.assertIn(".card-action { margin-top: auto;", self.css)
+        self.assertEqual(cards, PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides))
+        self.assertEqual(waiting, {"Debt Payoff Tracker"})
+        self.assertIn("grid-template-rows: subgrid; grid-row: span 7; }", self.css)
+        self.assertIn(".card-text { display: contents; }", self.css)
+        self.assertIn(".card-action { margin-top: auto; }", self.css)
+        for part in (".card-text .card-kicker", ".card-text h3"):                # 17e: no word left alone on a line
+            self.assertRegex(self.css, rf"{re.escape(part)} \{{[^}}]*text-wrap: balance; \}}")
 
     def test_a_cards_other_editions_are_one_small_line(self):
-        """17d: under the button, "Also: family edition · professional edition", then "Read the guide": not a stack
-        of underlined links."""
+        """17d: under the button, "Also:" and the other editions, then "Read the guide": not a stack of underlined
+        links. 17e: with commas between them, and the guide on a line of its own."""
         raw = self.raw["index.html"]
         cards = {text_of(re.search(r"<h3>(.*?)</h3>", card).group(1)): card for _, card in CARD.findall(raw)}
         want = {"What Exists Register": "Also: family licence",
-                "If Anything Happens File": "Also: family edition · professional edition",
+                "If Anything Happens File": "Also: family edition, professional edition",
                 "If Anything Happens File, US edition": "Also: family edition",
                 "Later-Life Move Planner": "Also: professional edition",
                 "Money Kit": "Also: US and Global edition", "2027 Savings Challenge pack": "Also: US edition"}
@@ -264,6 +283,70 @@ class Design(unittest.TestCase):
             for label in re.findall(r'aria-label="([^"]+)"', below):
                 self.assertRegex(label, r": .+", name)
         self.assertNotRegex(raw, r">See the (family|professional)[^<]* on Etsy<")
+
+    def test_no_also_item_starts_with_a_separator(self):
+        """17e: "Also:" and its links are one block. "Also:" is in the first item, each comma ends the item before it,
+        nothing sits between the items but a space, and an item's words never split, so however the line wraps no
+        line starts with a dot or a comma. The guide is its own paragraph, under it."""
+        items = 0
+        for name, raw in self.raw.items():
+            for _, card in CARD.findall(raw):
+                below = card[card.index('<div class="card-below">'):]
+                self.assertRegex(below, r'^<div class="card-below">\n(<p class="card-also">.*</p>\n)?'
+                                        r'(<p class="card-guide"><a [^>]*>Read the guide</a></p>\n)?</div>\n$', name)
+                also = re.search(r'<p class="card-also">(.*?)</p>', below, re.S)
+                if not also:
+                    continue
+                self.assertNotIn("aria-hidden", also.group(1), f"{name}: no drawn dot")
+                parts = re.findall(r'<span class="also-item">(.*?)</span>', also.group(1), re.S)
+                self.assertEqual(" ".join(f'<span class="also-item">{part}</span>' for part in parts), also.group(1),
+                                 f"{name}: nothing between the items but a space")
+                for i, part in enumerate(parts):
+                    items += 1
+                    words = text_of(part)
+                    self.assertNotIn(words[0], build.SEPARATORS + " ", f"{name}: {words!r}")
+                    self.assertTrue(words[0].isalpha(), f"{name}: {words!r}")
+                    self.assertEqual(words.startswith("Also: "), i == 0, f"{name}: {words!r}")
+                    self.assertEqual(words.endswith(","), i < len(parts) - 1, f"{name}: {words!r}")
+                    self.assertEqual(part.count("<a "), 1, name)
+        self.assertGreaterEqual(items, 7)
+        self.assertIn(".also-item { white-space: nowrap; }", self.css)
+        self.assertNotIn(".card-also span", self.css)
+
+    def test_the_phone_card_rule_is_at_the_breakpoint(self):
+        """17e: below 32.5rem (520 px) a card is one to a row with its picture the card's full width above its words.
+        That is the stylesheet's first rule for a card; the rule that sets cards side by side starts at 32.5rem, the
+        pictures' `sizes` say the same, and nothing draws the small picture beside the words any more."""
+        self.assertEqual(build.PHONE, "32.5rem")
+        self.assertEqual(self.css.count("@media (min-width: 32.5rem)"), 1)
+        first, wider = self.css.split("@media (min-width: 32.5rem)")
+        self.assertIn(".cards { display: grid; grid-template-columns: minmax(0, 1fr);", first)
+        self.assertRegex(first, r"\.card \{[^}]*display: flex; flex-direction: column;")
+        self.assertIn(".card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover;", first)
+        self.assertIn(".cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }", wider)
+        self.assertNotIn("36rem", self.css, "the old breakpoint")
+        self.assertNotRegex(self.css, r"(?<![\d.])6rem", "the small picture's column")
+        self.assertNotIn("grid-row: 1 / span 3", self.css)
+        self.assertEqual(build.CARD_SIZES, {
+            "home": "(min-width: 75rem) 280px, (min-width: 62rem) 23vw, (min-width: 32.5rem) 46vw, calc(100vw - 2rem)",
+            "guide": "(min-width: 32.5rem) 19rem, calc(100vw - 2rem)"})
+        for name, page in self.pages.items():
+            for tag, a in page.tags:
+                if tag == "img" and "/cards/" in a.get("src", ""):
+                    self.assertEqual(a["sizes"], build.CARD_SIZES["home" if name == "index.html" else "guide"], name)
+                    self.assertEqual(a.get("loading"), "lazy", f"{name}: a card's picture loads as it's scrolled to")
+
+    def test_the_links_down_the_page_are_a_2_by_2_grid_on_a_phone(self):
+        first, wider = self.css.split("@media (min-width: 32.5rem)")
+        self.assertIn(".jump .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", first)
+        self.assertRegex(first, r"\.jump a \{ display: flex; align-items: center; justify-content: center; "
+                                r"min-height: var\(--tap\);")
+        self.assertIn(".jump .wrap { display: flex; flex-wrap: wrap;", wider)
+
+    def test_which_one_do_i_need_is_as_wide_as_the_container(self):
+        rule = re.search(r"\.which \{([^}]*)\}", self.css).group(1)
+        self.assertNotIn("max-width", rule)
+        self.assertNotIn("52rem", self.css)
 
     def test_card_pictures_are_the_site_set_with_a_2x_file(self):
         """17d: no listing headline on a card's picture. Each comes from assets/img/cards, the preview part of its
@@ -287,7 +370,7 @@ class Design(unittest.TestCase):
                 self.assertEqual((a["width"], a["height"]), ("280", "210"), name)
                 self.assertTrue(a.get("sizes"), name)
                 self.assertNotRegex(a["alt"], r"(?i)listing picture|above the words", f"{name}: {a['alt']}")
-        self.assertGreaterEqual(seen, 12)
+        self.assertGreaterEqual(seen, PRODUCTS)
         for name, page in self.pages.items():
             for tag, a in page.tags:
                 if tag == "img" and "logo" not in a["src"]:
@@ -471,13 +554,50 @@ BUTTONS = """
 """
 ROWS = """
 [...document.querySelectorAll('.cards')].map(grid => [...grid.querySelectorAll('.card')].map(card => {
+  const down = e => e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top + scrollY) : null;
   const c = card.getBoundingClientRect(), b = card.querySelector('.card-action .button').getBoundingClientRect();
-  const i = card.querySelector('img').getBoundingClientRect(), t = card.querySelector('.card-text').getBoundingClientRect();
-  return {top: Math.round(c.top + scrollY), left: Math.round(c.left), width: Math.round(c.width),
+  const i = card.querySelector('img').getBoundingClientRect(), kicker = card.querySelector('.card-kicker');
+  const words = document.createRange();
+  words.selectNodeContents(kicker);            // one box for each line of the kicker's words
+  return {name: card.querySelector('h3').textContent, top: Math.round(c.top + scrollY), left: Math.round(c.left),
+          width: Math.round(c.width), height: Math.round(c.height),
           buttonTop: Math.round(b.top + scrollY), buttonBottom: Math.round(b.bottom + scrollY),
-          picture: Math.round(i.width), pictureLeft: Math.round(i.left), wordsLeft: Math.round(t.left),
-          buttonLeft: Math.round(b.left)};
+          buttonLeft: Math.round(b.left), picture: Math.round(i.width), pictureLeft: Math.round(i.left),
+          pictureTop: Math.round(i.top + scrollY), pictureBottom: Math.round(i.bottom + scrollY),
+          kickerTop: down(kicker), kickerLines: new Set([...words.getClientRects()].map(r => Math.round(r.top))).size,
+          titleTop: down(card.querySelector('h3')), formatTop: down(card.querySelector('.card-format')),
+          outcomeTop: down(card.querySelector('.card-outcome')), belowTop: down(card.querySelector('.card-below'))};
 }))
+"""
+ALSO = """
+[...document.querySelectorAll('.card')].map(card => {
+  // the small links under a card's button, as the lines a reader sees
+  const linesOf = el => {
+    const chars = [], range = document.createRange();
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      for (let i = 0; i < node.length; i++) {
+        range.setStart(node, i); range.setEnd(node, i + 1);
+        const box = range.getClientRects()[0];
+        if (box) chars.push({ch: node.data[i], x: box.left, y: (box.top + box.bottom) / 2});
+      }
+    }
+    chars.sort((a, b) => a.y - b.y);
+    const lines = [];
+    let last = null;
+    for (const c of chars) {
+      if (last === null || c.y - last > 8) lines.push([]);
+      lines[lines.length - 1].push(c);
+      last = c.y;
+    }
+    return lines.map(line => line.sort((a, b) => a.x - b.x).map(c => c.ch).join('').trim()).filter(line => line);
+  };
+  const also = card.querySelector('.card-also'), guide = card.querySelector('.card-guide');
+  return {name: card.querySelector('h3').textContent, lines: also ? linesOf(also) : [],
+          alsoBottom: also ? also.getBoundingClientRect().bottom : null,
+          guideTop: guide ? guide.getBoundingClientRect().top : null, guideLines: guide ? linesOf(guide) : []};
+})
 """
 WIDEST = """
 (() => {
@@ -512,6 +632,11 @@ class InABrowser(unittest.TestCase):
     def paths(self):
         return ["/"] + [g["path"] for g in self.site.guides] + ["/about/", "/404.html"]
 
+    @staticmethod
+    def rows(grid: list[dict]) -> list[list[dict]]:
+        """A grid's cards as the rows they sit in, top to bottom."""
+        return [[c for c in grid if c["top"] == top] for top in sorted({c["top"] for c in grid})]
+
     # 1 ------------------------------------------------------------------------------------------------------------
     def test_every_button_computes_to_the_brand_green(self):
         seen = 0
@@ -531,45 +656,134 @@ class InABrowser(unittest.TestCase):
     def test_the_buttons_in_each_row_of_cards_sit_on_one_line(self):
         self.browser.open("/", width=1280)
         grids = self.browser.js(ROWS)
-        self.assertEqual([len(g) for g in grids], [4, 4, 4])
+        self.assertEqual([len(g) for g in grids], [len(cards) for _, _, cards in SECTIONS])
         for grid in grids:
-            self.assertEqual(len({c["top"] for c in grid}), 1, "four across at 1280 px")
-            self.assertEqual(len({c["buttonTop"] for c in grid}), 1, f"the buttons' tops: {grid}")
-            self.assertEqual(len({c["buttonBottom"] for c in grid}), 1, f"and their bottoms: {grid}")
-            self.assertEqual({c["buttonBottom"] - c["buttonTop"] for c in grid}, {44}, "each button's words fit one line")
+            rows = self.rows(grid)
+            self.assertEqual([len(row) for row in rows], [4] * (len(grid) // 4) + [len(grid) % 4] * bool(len(grid) % 4),
+                             "four across at 1280 px, and a section is as long as its products (17e)")
+            for row in rows:
+                self.assertEqual(len({c["buttonTop"] for c in row}), 1, f"the buttons' tops: {row}")
+                self.assertEqual(len({c["buttonBottom"] for c in row}), 1, f"and their bottoms: {row}")
+                self.assertEqual({c["buttonBottom"] - c["buttonTop"] for c in row}, {44}, "each button's words fit one line")
             self.assertEqual(len({c["width"] for c in grid}), 1)
         for width in (1024, 1100, 1199):                 # four across from a tablet on its side: a long button may
             self.browser.open("/", width=width)          # take two lines, and then the row's buttons all grow
             for grid in self.browser.js(ROWS):
-                self.assertEqual(len({c["top"] for c in grid}), 1, f"four across at {width} px")
-                self.assertEqual(len({(c["buttonTop"], c["buttonBottom"]) for c in grid}), 1, f"{width} px: {grid}")
-        for width in (600, 768, 900):                                        # two by two on a tablet
+                for row in self.rows(grid):
+                    self.assertLessEqual(len(row), 4, f"four across at {width} px")
+                    self.assertEqual(len({(c["buttonTop"], c["buttonBottom"]) for c in row}), 1, f"{width} px: {row}")
+                self.assertEqual(len(self.rows(grid)[0]), min(4, len(grid)), f"{width} px")
+        for width in (520, 600, 768, 900):                                   # two across from 520 px (17e) to a tablet
             self.browser.open("/", width=width)
             for grid in self.browser.js(ROWS):
-                self.assertEqual(len({c["top"] for c in grid}), 2, f"{width} px")
-                for top in {c["top"] for c in grid}:
-                    row = [c for c in grid if c["top"] == top]
-                    self.assertEqual(len(row), 2)
+                rows = self.rows(grid)
+                self.assertEqual([len(row) for row in rows], [2] * (len(grid) // 2) + [1] * (len(grid) % 2), f"{width} px")
+                for row in rows:
                     self.assertEqual(len({(c["buttonTop"], c["buttonBottom"]) for c in row}), 1, f"{width} px: {row}")
         for g in self.site.guides:                                           # and a guide's own cards
             self.browser.open(g["path"], width=1280)
             for grid in self.browser.js(ROWS):
                 self.assertEqual(len({c["buttonTop"] for c in grid}), 1, g["path"])
 
-    def test_a_phones_card_is_the_compact_one(self):
-        """Picture about 96 px on the left, the words and the button on the right, one card to a row."""
-        self.browser.open("/", width=390, height=844, scale=2, phone=True)
+    def test_a_row_of_cards_lines_up_its_words(self):
+        """17e: a kicker or a name that takes two lines no longer pushes its own card's words down past its
+        neighbours'. Across a row every kicker starts on one line, and so does every name, format, sentence, button
+        and block of small links. The two kickers HQ shortened fit one line when four cards sit side by side."""
+        for width in (768, 1024, 1280, 1900):
+            self.browser.open("/", width=width, height=1000)
+            for grid in self.browser.js(ROWS):
+                for row in self.rows(grid):
+                    for part in ("pictureTop", "kickerTop", "titleTop", "formatTop", "buttonTop", "belowTop"):
+                        self.assertEqual(len({c[part] for c in row}), 1, f"{width} px, {part}: {[c['name'] for c in row]}")
+                    sentences = {c["outcomeTop"] for c in row if c["outcomeTop"] is not None}
+                    self.assertLessEqual(len(sentences), 1, f"{width} px: {[c['name'] for c in row]}")
+        for width in (1280, 1900):
+            self.browser.open("/", width=width, height=1000)
+            lines = {c["name"]: c["kickerLines"] for grid in self.browser.js(ROWS) for c in grid}
+            self.assertEqual((lines["2027 Savings Challenge pack"], lines["Later-Life Move Planner"]), (1, 1), width)
+            self.assertEqual(lines["Debt Payoff Tracker"], 1, width)
+
+    def test_a_phones_card_has_its_picture_on_top_the_cards_full_width(self):
+        """17e: below 520 px, one card to a row, its picture as wide as the card (inside the card's own edges) and its
+        words under it; from 520 px, two across. The same on every guide, which reuses the cards."""
+        seen = 0
+        for path in ["/"] + [g["path"] for g in self.site.guides]:
+            for width in (320, 360, 390, 519):
+                self.browser.open(path, width=width, height=844, scale=2, phone=True)
+                for grid in self.browser.js(ROWS):
+                    self.assertEqual(len(self.rows(grid)), len(grid), f"{path} at {width} px: one card to a row")
+                    for c in grid:
+                        seen += 1
+                        where = f"{path} at {width} px: {c['name']}"
+                        self.assertEqual(c["width"], width - 32, where)
+                        self.assertEqual((c["picture"], c["pictureLeft"]), (c["width"] - 2, c["left"] + 1), where)
+                        self.assertEqual(c["picture"], width - 34, f"{where}: not a small picture beside the words")
+                        self.assertGreaterEqual(c["kickerTop"], c["pictureBottom"], f"{where}: the words are under it")
+                        self.assertLess(c["pictureTop"], c["kickerTop"], where)
+                        self.assertGreater(c["buttonTop"], c["formatTop"], where)
+                        self.assertEqual(c["buttonLeft"], c["left"] + 17, f"{where}: the button is the card's width too")
+        self.assertEqual(seen, 4 * (PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides)))
+        self.browser.open("/", width=520, height=844)
         for grid in self.browser.js(ROWS):
-            self.assertEqual(len({c["top"] for c in grid}), 4)
-            for c in grid:
-                self.assertEqual(c["picture"], 96)
-                self.assertLess(c["pictureLeft"] + c["picture"], c["wordsLeft"])
-                self.assertEqual(c["wordsLeft"], c["buttonLeft"])
+            self.assertEqual(len(self.rows(grid)[0]), 2, "two across from 520 px")
+        self.browser.open("/", width=390, height=844, scale=2, phone=True)
         shown = self.browser.js("[...document.querySelectorAll('.card-outcome')].map(e => getComputedStyle(e).display)")
         self.assertEqual(set(shown), {"none"}, "the phone's card leaves the sentence out")
         self.browser.open("/", width=1280)
         shown = self.browser.js("[...document.querySelectorAll('.card-outcome')].map(e => getComputedStyle(e).display)")
         self.assertEqual(set(shown), {"block"})
+
+    def test_the_also_line_wraps_as_one_block_at_every_width(self):
+        """17e, on Dom's phone (360 px) and his laptop (1,900 px) alike: "Also:" and its links are one block, no line of
+        it starts with a separator, a line ends only after a comma, and "Read the guide" is on its own line under it."""
+        want = {p["name"]: "Also: " + ", ".join(link["short"] for link in p["links"][1:])
+                for p in self.site.products.values() if len(p["links"]) > 1}
+        seen = two_lines = 0
+        for path in ["/"] + [g["path"] for g in self.site.guides]:
+            for width, phone in ((320, True), (360, True), (390, True), (520, False), (768, False), (1024, False),
+                                 (1280, False), (1366, False), (1900, False)):
+                self.browser.open(path, width=width, height=900, scale=2 if phone else 1, phone=phone)
+                for card in self.browser.js(ALSO):
+                    where = f"{path} at {width} px: {card['name']}: {card['lines']}"
+                    self.assertEqual(bool(card["lines"]), card["name"] in want, where)
+                    if card["lines"]:
+                        seen += 1
+                        two_lines += len(card["lines"]) == 2
+                        self.assertEqual(" ".join(card["lines"]), want[card["name"]], where)
+                        self.assertLessEqual(len(card["lines"]), 2, where)
+                        for line in card["lines"]:
+                            self.assertTrue(line[0].isalpha(), f"{where}: a line starts with a separator")
+                            self.assertNotIn(line[0], build.SEPARATORS, where)
+                        for line in card["lines"][:-1]:
+                            self.assertTrue(line.endswith(","), f"{where}: a line breaks only after a comma")
+                        self.assertFalse(card["lines"][-1].endswith(","), where)
+                    if card["guideTop"] is not None:
+                        self.assertEqual(card["guideLines"], ["Read the guide"], where)
+                        if card["alsoBottom"] is not None:
+                            self.assertGreaterEqual(card["guideTop"], card["alsoBottom"] - 0.5,
+                                                    f"{where}: the guide is on its own line, under")
+        self.assertGreater(seen, 60)
+        self.assertGreater(two_lines, 0, "some width wraps the three links, and it wraps cleanly")
+
+    def test_the_links_down_the_page_are_2_by_2_on_a_phone(self):
+        js = """[...document.querySelectorAll('.jump a')].map(a => { const r = a.getBoundingClientRect();
+                return [a.textContent, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })"""
+        for width in (320, 360, 390, 519):
+            self.browser.open("/", width=width, height=844, scale=2, phone=True)
+            links = self.browser.js(js)
+            self.assertEqual([link[0] for link in links], ["If anything happens", "Money", "Home and family", "Free guides"])
+            lefts, tops = sorted({link[1] for link in links}), sorted({link[2] for link in links})
+            self.assertEqual((len(lefts), len(tops)), (2, 2), f"{width} px: {links}")
+            self.assertEqual([(link[1], link[2]) for link in links],
+                             [(lefts[0], tops[0]), (lefts[1], tops[0]), (lefts[0], tops[1]), (lefts[1], tops[1])])
+            self.assertEqual(len({link[3] for link in links}), 1, f"{width} px: the four are one width")
+            self.assertAlmostEqual(links[0][3], (width - 32 - 8) / 2, delta=1, msg=f"{width} px: each fills its half")
+            for link in links:
+                self.assertGreaterEqual(link[4], 44, f"{width} px: {link}")
+            self.assertEqual(links[0][4], links[1][4], f"{width} px: a row's two are one height")
+            self.assertEqual(links[2][4], links[3][4], f"{width} px")
+        self.browser.open("/", width=768)
+        self.assertEqual(len({link[2] for link in self.browser.js(js)}), 1, "one line from a tablet up")
 
     # 3 ------------------------------------------------------------------------------------------------------------
     def test_nothing_is_wider_than_1180_px_on_a_wide_screen(self):
@@ -599,9 +813,16 @@ class InABrowser(unittest.TestCase):
                 self.assertTrue(58 <= m["usual"] <= 72, f"{g['path']} at {width} px: a usual line is {m['usual']}")
 
     # 7 ------------------------------------------------------------------------------------------------------------
-    def test_the_home_page_on_a_phone_is_under_6000_px_tall(self):
+    def test_the_home_page_on_a_phone_is_as_tall_as_its_cards_and_no_taller(self):
+        """17d held the home page under 6,000 px at 390 px wide, with a small picture beside each card's words. 17e
+        puts each picture on top at the card's full width, so a card is about 500 px tall and the page about 9,850 px
+        with 13 of them. What's held now: a card is under 560 px, and everything that isn't a card is under 3,700 px,
+        so the page grows by a card for each new product and by nothing else."""
         self.browser.open("/", width=390, height=844, scale=2, phone=True)
-        self.assertLess(self.browser.page_height(), 6000)
+        cards = [c["height"] for grid in self.browser.js(ROWS) for c in grid]
+        self.assertEqual(len(cards), PRODUCTS)
+        self.assertLess(max(cards), 560)
+        self.assertLess(self.browser.page_height() - sum(cards), 3700)
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
@@ -636,20 +857,75 @@ class InABrowser(unittest.TestCase):
         self.assertEqual(self.browser.js(js), [["Guides", None, "none"], ["About", None, "none"]])
 
     # 3, the hero ----------------------------------------------------------------------------------------------------
-    def test_the_hero_picture_sits_beside_the_words_on_a_wide_screen_only(self):
+    def test_the_hero_picture_sits_beside_the_words_or_under_the_buttons(self):
+        """17d: beside the words on a wide screen. 17e: on a phone, under the buttons at the page's full width, where
+        it used to be hidden; never bigger than the file behind it."""
         js = """(() => { const i = document.querySelector('.hero-picture'), h = document.querySelector('.hero h1');
-                 const r = i.getBoundingClientRect();
-                 return {shown: getComputedStyle(i).display, file: i.currentSrc.split('/').pop(),
-                         left: r.left, width: r.width, wordsRight: h.getBoundingClientRect().right}; })()"""
+                 const r = i.getBoundingClientRect(), b = document.querySelector('.hero-actions').getBoundingClientRect();
+                 return {shown: getComputedStyle(i).display, file: i.currentSrc.split('/').pop(), left: r.left,
+                         top: r.top, width: r.width, wordsRight: h.getBoundingClientRect().right,
+                         buttonsBottom: b.bottom}; })()"""
         for width in (1280, 1900):
             self.browser.open("/", width=width, height=1000, scale=2)
-            self.browser.read_to_the_bottom()
             wide = self.browser.js(js)
             self.assertEqual((wide["shown"], wide["file"]), ("block", "hero-2x.webp"), "a sharp screen gets the 2x file")
             self.assertGreaterEqual(wide["left"], wide["wordsRight"], "on the right of the words")
-            self.assertLessEqual(wide["width"], 560, "never stretched past its own size")
-        self.browser.open("/", width=390, height=844, scale=2, phone=True)
-        self.assertEqual(self.browser.js(js)["shown"], "none")
+            self.assertLess(wide["top"], wide["buttonsBottom"], "beside them, not under")
+            self.assertEqual(wide["width"], 480, "30rem, so the hero is short enough for a laptop's first screen")
+        for width in (320, 360, 390):
+            self.browser.open("/", width=width, height=844, scale=2, phone=True)
+            phone = self.browser.js(js)
+            self.assertEqual((phone["shown"], phone["file"]), ("block", "hero-2x.webp"), width)
+            self.assertGreaterEqual(phone["top"], phone["buttonsBottom"], f"{width} px: under the buttons")
+            self.assertEqual((phone["left"], phone["width"]), (16, width - 32), f"{width} px: the page's full width")
+        for width in (600, 768, 900):
+            self.browser.open("/", width=width, height=1000)
+            tablet = self.browser.js(js)
+            self.assertEqual((tablet["shown"], tablet["width"]), ("block", min(560, width - 48)),
+                             f"{width} px: its own size, no bigger")
+            self.assertGreaterEqual(tablet["top"], tablet["buttonsBottom"], width)
+
+    def test_the_three_facts_show_in_a_laptops_first_screen(self):
+        """17e: the hero is short enough for the strip of three facts to show without scrolling on a 1366 by 768 and
+        a 1920 by 1080 screen. A browser's own bars and the taskbar take up to about 150 px of the screen's height."""
+        js = """(() => { const f = document.querySelector('.facts').getBoundingClientRect();
+                 return [Math.round(f.bottom), innerHeight, Math.round(document.querySelector('.hero')
+                         .getBoundingClientRect().height)]; })()"""
+        for width, height in ((1366, 768), (1920, 1080), (1900, 1080), (1280, 800)):
+            self.browser.open("/", width=width, height=height - 150)
+            bottom, view, hero = self.browser.js(js)
+            self.assertEqual(view, height - 150)
+            self.assertLessEqual(bottom, view, f"{width} by {height}: the facts end at {bottom} px")
+            self.assertLessEqual(hero, 440, f"{width} by {height}")
+
+    def test_which_one_do_i_need_fills_the_container(self):
+        js = """(() => { const w = document.querySelector('.which').getBoundingClientRect();
+                 const c = document.querySelector('.family .wrap').getBoundingClientRect();
+                 const cols = [...document.querySelectorAll('.which thead th')].map(e => e.getBoundingClientRect().width);
+                 const rows = [...document.querySelectorAll('.which tbody tr')].map(e => e.getBoundingClientRect().height);
+                 return {box: [w.left, w.right], wrap: [c.left, c.right], cols, rows}; })()"""
+        for width in (1280, 1366, 1900):
+            self.browser.open("/", width=width, height=1000)
+            m = self.browser.js(js)
+            self.assertEqual(m["box"], m["wrap"], f"{width} px: the full width of the container")
+            self.assertEqual(m["box"][1] - m["box"][0], 1180, width)
+            share = m["cols"][1] / sum(m["cols"])
+            self.assertTrue(0.35 <= share <= 0.45, f"{width} px: the two columns share the width, {share:.2f}")
+            self.assertEqual(len({round(h) for h in m["rows"]}), 1, f"{width} px: each row is one line")
+
+    def test_the_brand_fonts_load_and_set_the_words(self):
+        for path, phone in (("/", False), ("/money/", True), ("/about/", False)):
+            self.browser.open(path, width=390 if phone else 1280, height=844, scale=2 if phone else 1, phone=phone)
+            fonts = self.browser.js("[...document.fonts].map(f => [f.family.replace(/\"/g, ''), f.weight, f.display, f.status])")
+            self.assertEqual(fonts, [["Fraunces", "600", "swap", "loaded"],
+                                     ["Atkinson Hyperlegible", "400", "swap", "loaded"],
+                                     ["Atkinson Hyperlegible", "700", "swap", "loaded"]], path)
+            first = self.browser.js("['h1', 'body', '.button'].map(s => getComputedStyle(document.querySelector(s))"
+                                    ".fontFamily.split(',')[0].replace(/\"/g, ''))")
+            self.assertEqual(first, ["Fraunces", "Atkinson Hyperlegible", "Atkinson Hyperlegible"], path)
+            fallback = self.browser.js("['h1', 'body'].map(s => getComputedStyle(document.querySelector(s))"
+                                       ".fontFamily.split(',').length)")
+            self.assertTrue(all(n > 3 for n in fallback), f"{path}: the device's own fonts stay as the fallback")
 
     def test_card_pictures_are_sharp_and_never_stretched(self):
         """On a sharp screen every card's picture is its 2x file, and no picture is ever shown bigger than the file
@@ -674,29 +950,41 @@ class InABrowser(unittest.TestCase):
                         self.assertGreaterEqual(real, 1.5 * shown, f"{where}: soft on a sharp screen")
                     if scale == 2 and width >= 1024:
                         self.assertGreaterEqual(real, 2 * shown, f"{where}: two of the file's pixels to each of the page's")
-                    if phone:
-                        self.assertEqual(shown, 96, where)
+                    if phone:               # 17e: the card's full width, so a phone's sharp screen gets the 2x file
+                        self.assertEqual(shown, width - 34, where)
+                        self.assertTrue(file.endswith("-2x.webp"), where)
 
-    def test_a_first_visit_fetches_only_the_pictures_its_screen_needs(self):
-        """A browser that has just started, so nothing is kept from an earlier page. A phone fetches the twelve small
-        card pictures and never the hero's; a desktop screen fetches the small cards and the hero; a sharp desktop
-        screen fetches the 2x files, and that is the heaviest the home page gets."""
+    def test_a_first_visit_fetches_only_what_its_screen_needs(self):
+        """A browser that has just started, so nothing is kept from an earlier page. Before any scrolling it fetches
+        the page, the stylesheet, the three fonts and the pictures at the top, well inside 300 KB on a phone. Read to
+        the bottom, a desktop screen has fetched each card's small picture and the small hero; a sharp screen, and a
+        phone, whose pictures are the card's full width (17e), the 2x files. Nothing is fetched twice, and nothing
+        comes from anywhere but this site."""
         cards = sorted(self.site.products)
-        visits = {"phone": (dict(width=390, height=844, scale=2, phone=True), "", None),
+        visits = {"phone": (dict(width=390, height=844, scale=2, phone=True), "-2x", "hero-2x.webp"),
                   "desktop": (dict(width=1280, height=900), "", "hero.webp"),
                   "sharp desktop": (dict(width=1280, height=900, scale=2), "-2x", "hero-2x.webp")}
+
+        def weight(paths) -> int:
+            return sum((self.out / (p.lstrip("/") or "index.html")).stat().st_size for p in set(paths))
+
         for name, (screen, suffix, hero) in visits.items():
             with Browser(self.out) as browser:
                 browser.open("/", **screen)
+                browser.js("new Promise(r => setTimeout(r, 400)).then(() => true)")
+                first = [p for p in browser.fetched() if p != "/favicon.ico"]
+                self.assertEqual(sorted(p for p in first if p.startswith("/assets/fonts/")), sorted(FONTS), name)
+                self.assertIn(f"/assets/img/{hero}", first, f"{name}: the hero's picture is in the first screen")
+                if name == "phone":
+                    self.assertLessEqual(weight(first), 300 * 1024, f"{name}, before scrolling: {weight(first):,} bytes")
+                    self.assertLess(len([p for p in first if "/cards/" in p]), 5, "only the cards near the top")
                 browser.read_to_the_bottom()
                 pictures = sorted(p for p in browser.fetched() if p.startswith("/assets/img/"))
-                want = [f"/assets/img/cards/{key}{suffix}.webp" for key in cards] + ([f"/assets/img/{hero}"] if hero else [])
+                want = [f"/assets/img/cards/{key}{suffix}.webp" for key in cards] + [f"/assets/img/{hero}"]
                 self.assertEqual(pictures, sorted(want), name)
                 asked = [p for p in browser.fetched() if p != "/favicon.ico"]
                 self.assertEqual(len(asked), len(set(asked)), f"{name}: nothing is fetched twice")
-                weight = sum((self.out / p.lstrip("/")).stat().st_size if p != "/" else
-                             (self.out / "index.html").stat().st_size for p in set(asked))
-                self.assertLessEqual(weight, 300 * 1024, f"{name}: {weight:,} bytes")
+                self.assertLessEqual(weight(asked), weight(first) + len(cards) * 16_000, name)
 
     # 5 and 6 --------------------------------------------------------------------------------------------------------
     def test_a_tick_box_ticks_when_its_line_is_tapped(self):

@@ -1,4 +1,4 @@
-"""Build the Brew & Paper website (prompts 17a to 17d) from the templates and content files into docs/, which GitHub
+"""Build the Brew & Paper website (prompts 17a to 17e) from the templates and content files into docs/, which GitHub
 Pages serves from main. Python's standard library only.
 
     python build.py            # writes docs/ and SOURCES-TODO.md
@@ -8,8 +8,8 @@ Pages serves from main. Python's standard library only.
   door), the trader details for About and the footer, About's photo and the social links for the footer (an empty
   value hides its line, picture or link).
 - links.json: every Etsy address, by key. Pages name a link by key, never by a typed address.
-- content/products.json: one entry per live product. content/guides/*.json: one guide each. content/pages/*.json:
-  Home, About and the not-found page.
+- content/products.json: the product list, one entry per live product (its own first lines say what an entry
+  needs). content/guides/*.json: one guide each. content/pages/*.json: Home, About and the not-found page.
 - Inline links in the content: [words](/path/) for our pages, [words](etsy:key) for Etsy, [words](https://...) for an
   official source.
 - SOURCES-TODO.md: the sources that still need an exact address, written from the guides. The site doesn't launch
@@ -41,10 +41,15 @@ PRINT_TIP = "This checklist prints neatly: use Print in your browser's menu."
 NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find the documents that do."
 CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, and <key>-2x.webp at twice each way (tools/prepare_assets.py)
 HERO_SIZE = (560, 440)       # assets/img/hero.webp and hero-2x.webp
-# how wide a card's picture is shown, so a browser picks the right file: four across, two across, then the phone's
-# small picture beside the words. A guide's column is narrower, so its cards are never more than two across.
-CARD_SIZES = {"home": "(min-width: 75rem) 280px, (min-width: 62rem) 23vw, (min-width: 36rem) 46vw, 6rem",
-              "guide": "(min-width: 36rem) 19rem, 6rem"}
+# how wide a card's picture is shown, so a browser picks the right file: four across, two across, then, below PHONE,
+# one card to a row with its picture the card's full width (17e). A guide's column is narrower, so its cards are never
+# more than two across. PHONE is the same width in assets/site.css.
+PHONE = "32.5rem"            # 520 px
+CARD_SIZES = {"home": f"(min-width: 75rem) 280px, (min-width: 62rem) 23vw, (min-width: {PHONE}) 46vw, "
+                      f"calc(100vw - 2rem)",
+              "guide": f"(min-width: {PHONE}) 19rem, calc(100vw - 2rem)"}
+HERO_SIZES = "(min-width: 62rem) 30rem, (min-width: 37rem) 35rem, calc(100vw - 2rem)"
+SEPARATORS = "·,;|/-–—"       # an "Also" item never starts with one of these: each comma stays with the item before it
 ICONS = {   # the home page's three facts: small line drawings, drawn here so nothing is fetched
     "download": '<path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 20h15"/>',
     "files": '<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9.5h16M4 15h16M10 9.5v11"/>',
@@ -154,23 +159,26 @@ class Site:
     # ---- pieces ----------------------------------------------------------------------------------------------------
     def card(self, key: str, heading: str = "h3", current: str = "", eager: bool = False, sizes: str = "home") -> str:
         """A product's card (17d): its picture, a kicker saying what it is, its name, format and outcome, then one
-        button, one small line for its other editions and a link to its guide, unless that's the page it's on
-        (`current`). The four parts sit in the same order in every card, so a row of cards lines them up. Several
-        cards say "See it on Etsy", so each link's accessible name adds the product ("See it on Etsy: Money Kit").
-        `eager` is for pictures in the first screen; the rest load as they're scrolled to."""
+        button, one small line for its other editions and, on a line of its own, a link to its guide, unless that's
+        the page it's on (`current`). The parts sit in the same order in every card, so a row of cards lines them up;
+        a product with no outcome sentence yet goes without that part. Several cards say "See it on Etsy", so each
+        link's accessible name adds the product ("See it on Etsy: Money Kit"). `eager` is for pictures in the first
+        screen; the rest load as they're scrolled to."""
         p = self.products[key]
         name = esc(p["name"])
         first, *more = p["links"]
         button = (f'<a class="button" href="{esc(self.etsy(first["key"]))}" rel="noopener" '
                   f'aria-label="{esc(first["label"])}: {name}">{esc(first["label"])}</a>')
-        # each edition after the first keeps its dot with it, so a line never ends on a dot
-        also = " ".join(self.edition(p, link) if i == 0
-                        else f'<span><span aria-hidden="true">·</span> {self.edition(p, link)}</span>'
-                        for i, link in enumerate(more))
-        below = f'<p class="card-also">Also: {also}</p>\n' if also else ""
+        # the other editions, as one tidy block (17e): "Also:" stays with the first, each comma stays with the edition
+        # before it, and an edition's words stay together, so a line never starts with a separator
+        items = [("Also: " if i == 0 else "") + self.edition(p, link) + ("," if i < len(more) - 1 else "")
+                 for i, link in enumerate(more)]
+        also = " ".join(f'<span class="also-item">{item}</span>' for item in items)
+        below = f'<p class="card-also">{also}</p>\n' if also else ""
         if p["guide"] and p["guide"] != current:
             below += (f'<p class="card-guide"><a href="{esc(p["guide"])}" aria-label="Read the guide: {name}">'
                       f'Read the guide</a></p>\n')
+        outcome = f'<p class="card-outcome">{esc(p["outcome"])}</p>\n' if p["outcome"] else ""
         picture = f"/assets/img/cards/{key}"
         width, height = CARD_SIZE
         loading = "" if eager else 'loading="lazy" '
@@ -180,8 +188,7 @@ class Site:
                 f'{loading}decoding="async">\n'
                 f'<div class="card-text">\n<p class="card-kicker">{esc(p["kicker"])}</p>\n'
                 f'<{heading}>{name}</{heading}>\n'
-                f'<p class="card-format">{esc(p["format"])}</p>\n'
-                f'<p class="card-outcome">{esc(p["outcome"])}</p>\n</div>\n'
+                f'<p class="card-format">{esc(p["format"])}</p>\n{outcome}</div>\n'
                 f'<p class="card-action">{button}</p>\n'
                 f'<div class="card-below">\n{below}</div>\n</article>')
 
@@ -235,15 +242,17 @@ class Site:
     def home(self) -> str:
         c = self.pages["home"]
         width, height = HERO_SIZE
-        # the picture is for wide screens only: it loads lazily, so a phone, which never shows it, never fetches it
+        # the picture sits beside the words on a wide screen and under the buttons on a narrow one (17e). It is in
+        # the first screen either way, so it loads at once
         parts = [f'<section class="hero">\n<div class="wrap hero-grid">\n<div class="hero-text">\n'
                  f'<h1>{esc(c["h1"])}</h1>\n<p class="hero-intro">{esc(c["intro"])}</p>\n'
                  f'<p class="hero-actions"><a class="button button-large" href="{esc(self.etsy("shop"))}" '
                  f'rel="noopener">{esc(c["button"])}</a> <a class="button button-large button-outline" '
                  f'href="/#guides">{esc(c["guides_button"])}</a></p>\n</div>\n'
                  f'<img class="hero-picture" src="/assets/img/hero.webp" srcset="/assets/img/hero.webp {width}w, '
-                 f'/assets/img/hero-2x.webp {2 * width}w" sizes="(min-width: 62rem) 34rem, 1px" '
-                 f'alt="{esc(c["hero_alt"])}" width="{width}" height="{height}" loading="lazy" decoding="async">\n'
+                 f'/assets/img/hero-2x.webp {2 * width}w" sizes="{HERO_SIZES}" '
+                 f'alt="{esc(c["hero_alt"])}" width="{width}" height="{height}" fetchpriority="high" '
+                 f'decoding="async">\n'
                  f'</div>\n</section>']
         facts = "".join(f'<li>{icon(f["icon"])}<span>{esc(f["text"])}</span></li>\n' for f in c["facts"])
         parts.append(f'<div class="facts">\n<div class="wrap">\n<ul>\n{facts}</ul>\n</div>\n</div>')
@@ -256,7 +265,7 @@ class Site:
             which = self.which(c["which"]) if c["which"]["after"] == family["key"] else ""
             parts.append(f'<section class="family" id="{family["key"]}">\n<div class="wrap">\n'
                          f'<h2>{esc(family["heading"])}</h2>\n'
-                         f'{self.cards(keys, eager=4 if family is self.families[0] else 0)}\n{which}</div>\n</section>')
+                         f'{self.cards(keys)}\n{which}</div>\n</section>')
         items = "\n".join(f'<li><a href="{g["path"]}">{esc(g["h1"])}</a><br><span>{esc(g["summary"])}</span></li>'
                           for g in self.guides)
         parts.append(f'<section class="guides" id="guides">\n<div class="wrap">\n<h2>{esc(c["guides_heading"])}</h2>\n'
@@ -319,7 +328,8 @@ class Site:
         parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
                      f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}'
                      f'{self.cards(g["help"]["products"], current=g["path"], sizes="guide")}\n</section>')
-        faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{esc(q["a"])}</p>\n' for q in g["faq"])
+        # an answer's web addresses are links (17e), written [words](https://...) like any other
+        faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{self.inline(q["a"])}</p>\n' for q in g["faq"])
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
         if g.get("related"):
             titles = {x["path"]: x["h1"] for x in self.guides}
@@ -345,7 +355,8 @@ class Site:
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{self.base}/"},
             {"@type": "ListItem", "position": 2, "name": g["crumb"], "item": url}]}
         faq_ld = {"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}}
+            {"@type": "Question", "name": q["q"],
+             "acceptedAnswer": {"@type": "Answer", "text": LINK.sub(r"\1", q["a"])}}       # the words, without links
             for q in g["faq"]]}
         ld = self.jsonld({"@context": "https://schema.org", "@graph": [article, crumbs, faq_ld]})
         return self.page(g["path"], g["title"], g["description"], body, lang=g["lang"], jsonld=ld, og_type="article",
@@ -416,7 +427,8 @@ class Site:
     def llms(self) -> str:
         c = self.pages["home"]
         guides = "\n".join(f"- [{g['h1']}]({self.base}{g['path']}): {g['summary']}" for g in self.guides)
-        products = "\n".join(f"- {p['name']} ({p['format']}): {p['outcome']}" for p in self.products.values())
+        products = "\n".join(f"- {p['name']} ({p['format']})" + (f": {p['outcome']}" if p["outcome"] else "")
+                             for p in self.products.values())
         return (f"# Brew & Paper\n\n> {c['llms_summary']}\n\n## Guides\n\n{guides}\n\n## Our files\n\n{products}\n\n"
                 f"Every file is on our Etsy shop: {self.etsy('shop')}\n\n## About\n\n"
                 f"- [About Brew & Paper]({self.base}/about/): who we are, how the files work, how we use AI, and "
