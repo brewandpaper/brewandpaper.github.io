@@ -1,9 +1,11 @@
 {
   "base_url": "https://brewandpaper.co.uk",
   "launched": false,
-  "trader_name": "",
-  "address": "",
-  "contact_email": "",
+  "trader_name": "Brew & Paper",
+  "address": "Saddleworth, England",
+  "contact_email": "hello@brewandpaper.co.uk",
+  "about_photo": "",
+  "about_photo_alt": "",
   "pinterest_url": "https://uk.pinterest.com/brewandpaper/",
   "instagram_url": "https://www.instagram.com/brewandpaperuk/"
 }

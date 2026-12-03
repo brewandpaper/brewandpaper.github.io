@@ -1,15 +1,16 @@
 {
   "title": "About Brew & Paper: how our files work",
   "description": "Who we are, how our spreadsheets and fillable PDFs work, how we use AI, and how to reach us. This site sets no cookies and has no trackers.",
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "h1": "About Brew & Paper",
+  "trader_note": "For anything about an order, please [message us on Etsy](etsy:shop), where our full trader details are shown.",
   "intro": "Brew & Paper makes calm, ready-made files for life admin and money: spreadsheets for Excel and Google Sheets, and fillable PDFs to type into or print. We sell them through [our shop on Etsy](etsy:shop), and we write the free guides on this site to go with them.",
   "sections": [
     {
       "id": "who-we-are",
       "h2": "Who we are",
       "paras": [
-        "Brew & Paper is a one-person shop near Manchester, in the UK. Our tagline says how we'd like our files to feel: life admin, one brew at a time. Every file is built to get one job done in short, calm sittings, without jargon."
+        "Brew & Paper is a one-person shop run by Dominic Howarth in Saddleworth, England. Our tagline says how we'd like our files to feel: life admin, one brew at a time. Every file is built to get one job done in short, calm sittings, without jargon."
       ]
     },
     {

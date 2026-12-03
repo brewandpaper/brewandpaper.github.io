@@ -102,6 +102,7 @@
     ],
     "after": "Then once a year, grab a coffee and spend 15 minutes reading it through. Change what's changed, and check that the people who know about it still know where it is."
   },
+  "not_a_will": true,
   "help": {
     "intro": "Our If Anything Happens File, US edition, is this binder already laid out: 42 pages to type into or print on US Letter, with an “Open this first” page for your family, four short sittings and a filled-in example to follow. For your wallet and the fridge door, the Emergency Information Card holds who to call in a hurry.",
     "products": ["if-anything-happens-file-us", "emergency-information-card"]

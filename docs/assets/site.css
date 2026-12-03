@@ -1,6 +1,11 @@
 /* Brew & Paper: one stylesheet, the brand's colours (brand/README and CLAUDE.md "Brand tokens"), system fonts (no
    requests to anyone else), large readable type, lots of space and nothing that moves. The test suite checks every
-   text and background pair below against WCAG AA. */
+   text and background pair below against WCAG AA, and measures the layout in a real browser.
+
+   Prompt 17d's rails: one container for the header, every section and the footer (--page, never wider than 1180 px),
+   one column for a guide's words (--words, about 68 characters a line) and one scale for space (--s1 to --s6: 8, 16,
+   24, 32, 48 and 64 px at the usual text size). Every button is the brand's green; a card's own colour is only the
+   thin band along its top. */
 
 :root {
   --paper: #F6F1E7;
@@ -13,11 +18,20 @@
   --slate: #4A6B8A;
   --milky: #E8D9C4;
   --marmalade: #E0862F;
-  --marmalade-text: #A65A1C;
   --teal: #2E6068;
   --line: #DCD3C3;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --page: 1180px;
+  --words: 34rem;
+  --gutter: 1rem;
+  --s1: 0.5rem;
+  --s2: 1rem;
+  --s3: 1.5rem;
+  --s4: 2rem;
+  --s5: 3rem;
+  --s6: 4rem;
+  --tap: 2.75rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -40,112 +54,242 @@ a:hover { text-decoration-thickness: 2px; }
 a:focus-visible, .button:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
 
 h1, h2, h3 { font-family: var(--serif); color: var(--green); line-height: 1.2; font-weight: 600; }
-h1 { font-size: clamp(2rem, 5vw, 2.9rem); margin: 0.4rem 0 1rem; }
-h2 { font-size: clamp(1.5rem, 3.4vw, 1.9rem); margin: 2.6rem 0 0.8rem; }
-h3 { font-size: 1.3rem; margin: 1.6rem 0 0.4rem; }
+h1 { font-size: clamp(2rem, 5vw, 2.75rem); margin: var(--s1) 0 var(--s2); }
+h2 { font-size: clamp(1.5rem, 3.4vw, 1.9rem); margin: var(--s5) 0 var(--s2); }
+h3 { font-size: 1.3rem; margin: var(--s3) 0 var(--s1); }
+p, ul, ol { margin: 0 0 var(--s2); }
 
-.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
-.narrow { width: min(46rem, 100% - 2.5rem); }
+/* the rails */
+.wrap { width: min(var(--page), 100% - 2 * var(--gutter)); margin-inline: auto; }
+.narrow { width: min(var(--words), 100% - 2 * var(--gutter)); }
 
-.skip { position: absolute; left: -999px; top: 0; background: var(--white); padding: 0.5rem 1rem; z-index: 2; }
-.skip:focus { left: 1rem; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--white); padding: var(--s1) var(--s2); z-index: 2; }
+.skip:focus { left: var(--s2); }
+
+/* buttons: one colour. The outline button is the same green, for the second choice beside a first */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap);
+  background: var(--green); color: var(--white); border: 2px solid var(--green); text-decoration: none;
+  font-weight: 600; padding: var(--s1) var(--s3); border-radius: 0.5rem; line-height: 1.3; text-align: center; }
+.button:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.button-large { font-size: 1.15rem; padding: 0.75rem var(--s4); }
+.button-small { font-size: 1rem; padding: 0 var(--s2); }
+.button-outline { background: var(--white); color: var(--green); }
 
 /* header and footer */
 .site-header { background: var(--white); border-bottom: 1px solid var(--line); }
-.header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem;
-  padding: 0.9rem 0; }
+.header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--s1) var(--s3); padding: var(--s2) 0; }
+.logo { display: inline-flex; align-items: center; min-height: var(--tap); }
 .logo img { width: 190px; height: auto; }
-.site-nav { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; font-size: 1rem; }
-.site-nav a { color: var(--ink); text-decoration: none; padding: 0.3rem 0; }
-.site-nav a:hover { text-decoration: underline; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); font-size: 1rem; }
+.site-nav a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.site-nav a:not(.button) { color: var(--ink); text-decoration: none; font-weight: 600; }
+.site-nav a:not(.button):hover { text-decoration: underline; }
+.site-nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--green);
+  text-decoration-thickness: 3px; text-underline-offset: 0.45em; }
 
-.site-footer { margin-top: 4rem; background: var(--white); border-top: 1px solid var(--line); padding: 2rem 0;
-  font-size: 1rem; color: var(--muted); }
-.site-footer p { margin: 0.4rem 0; }
+.site-footer { margin-top: var(--s6); background: var(--white); border-top: 1px solid var(--line);
+  padding: var(--s4) 0; font-size: 1rem; color: var(--muted); }
+.site-footer p { margin: var(--s1) 0; }
+.footer-links a { display: inline-block; padding: 0.35rem 0; }
 .small { font-size: 0.9rem; }
 
-/* buttons */
-.button { display: inline-block; background: var(--green); color: var(--white); text-decoration: none;
-  font-weight: 600; padding: 0.7rem 1.2rem; border-radius: 0.5rem; line-height: 1.3; }
-.button:hover { text-decoration: underline; }
-.button-large { font-size: 1.2rem; padding: 0.95rem 1.6rem; }
-.button-quiet { background: var(--white); color: var(--green); border: 2px solid var(--green); }
+/* home: the hero, the three facts and the links down the page */
+.hero { padding: var(--s4) 0; }
+.hero-grid { display: grid; gap: var(--s4); align-items: center; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); margin: 0 0 var(--s2); }
+.hero-intro { line-height: 1.55; max-width: 34rem; margin: 0 0 var(--s3); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; }
+/* the picture has a clear background, so its shadow is drawn here, round its own shape */
+.hero-picture { display: none; width: 100%; filter: drop-shadow(0 0.5rem 0.9rem rgba(34, 48, 58, 0.22)); }
 
-/* home */
-.hero { background: var(--white); padding: 2.2rem 0 2.6rem; border-bottom: 1px solid var(--line); }
-.hero h1 { margin-top: 0; }
-.tagline { font-family: var(--serif); font-size: clamp(1.3rem, 3.5vw, 1.7rem); margin: -0.4rem 0 1.4rem; }
-.lead { max-width: 44rem; }
-.family, .guides { padding: 0.5rem 0 1rem; }
-.guide-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
-.guide-list li { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem 1.2rem; }
-.guide-list a { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
-.guide-list span { color: var(--muted); font-size: 1rem; }
+.facts { background: var(--white); border-block: 1px solid var(--line); }
+.facts ul { list-style: none; margin: 0; padding: var(--s2) 0; display: grid; gap: 0.25rem var(--s4); }
+.facts li { display: flex; align-items: center; gap: 0.75rem; font-size: 1rem; font-weight: 600; }
+.icon { flex: none; width: 1.5rem; height: 1.5rem; color: var(--green); }
 
-/* product cards */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1.3rem; margin: 1.2rem 0; }
-.card { background: var(--white); border: 1px solid var(--line); border-top: 6px solid var(--green); border-radius: 0.6rem;
-  overflow: hidden; display: flex; flex-direction: column; }
-.card img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.card-body { padding: 0.9rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.1rem; flex: 1; }
-.card-body h3 { margin: 0.2rem 0 0.1rem; font-size: 1.25rem; }
-.card-body p { margin: 0.3rem 0; font-size: 1rem; }
-.card-body .card-format { color: var(--muted); font-size: 0.92rem; }
-.card-body .card-action { margin-top: auto; padding-top: 0.5rem; }
-.card-more { list-style: none; padding: 0; margin: 0.3rem 0 0; font-size: 0.95rem; }
-.card-body .card-guide { font-size: 0.95rem; margin: 0; }
-/* links that stand alone in a list get room for a thumb */
-.card-more a, .card-guide a, .footer-links a { display: inline-block; padding: 0.25rem 0; }
-.toc li, .related li { padding: 0.2rem 0; }
+/* the dots between these links, and the footer's, are for screens wide enough to hold them on one line: on a phone
+   the links wrap, and a line would end on a dot */
+.jump { padding: var(--s2) 0 0; font-size: 1rem; }
+.jump .wrap, .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
+.jump a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
+.jump span, .footer-links span { display: none; color: var(--muted); }
+
+.family, .guides { padding: var(--s4) 0 0; }
+.family h2, .guides h2 { margin: 0 0 var(--s2); }
+.lead { max-width: var(--words); }
+.guide-list { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; gap: var(--s2); }
+.guide-list li { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
+  padding: 0.75rem var(--s2); line-height: 1.45; }
+.guide-list a { display: inline-block; font-family: var(--serif); font-size: 1.15rem; font-weight: 600;
+  line-height: 1.3; padding-bottom: 0.25rem; }
+.guide-list span { color: var(--muted); font-size: 0.95rem; }
+
+/* "Which one do I need?" */
+.which { max-width: 52rem; margin-top: var(--s3); background: var(--white); border: 1px solid var(--line);
+  border-radius: 0.6rem; padding: var(--s2); }
+.which h3 { margin: 0 0 var(--s1); }
+.which table { width: 100%; border-collapse: collapse; font-size: 0.95rem; line-height: 1.45;
+  margin-bottom: var(--s1); }
+.which th, .which td { text-align: left; vertical-align: top; padding: var(--s1) var(--s2) var(--s1) 0;
+  border-top: 1px solid var(--line); font-weight: 400; }
+.which thead th { border-top: 0; padding-top: 0; color: var(--muted); font-weight: 600; }
+.which td { width: 42%; font-weight: 600; padding-right: 0; }
+.which p { margin: 0; font-size: 0.95rem; line-height: 1.45; }
+
+/* product cards. On a phone a card is compact: a small picture on the left, the words and the button on the right.
+   From a tablet up it stands as a column: picture, words, button, then the small links. The cards of a row share
+   their rows (subgrid), so every button in the row sits on one line whatever the length of the words above it, and
+   where one button's words take two lines the row's other buttons grow to match. */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin: var(--s2) 0 0; }
+.card { background: var(--white); border: 1px solid var(--line); border-top: 6px solid var(--green);
+  border-radius: 0.6rem; overflow: hidden; display: grid; grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: 0.75rem; align-content: start; padding: 0.75rem; }
+.card img { grid-column: 1; grid-row: 1 / span 3; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border: 1px solid var(--line); border-radius: 0.3rem; }
+.card-text, .card-action, .card-below { grid-column: 2; margin: 0; }
+.card-text p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.card-text h3 { margin: 0.125rem 0; font-size: 1.15rem; }
+.card-text .card-kicker { color: var(--brew-dark); font-size: 0.85rem; font-weight: 600; line-height: 1.35; }
+.card-text .card-format { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+.card-outcome { display: none; }          /* a phone's card is the short one; the sentence is for wider screens */
+.card-action { display: flex; padding-top: var(--s1); }
+.card-action .button { flex: 1; font-size: 1rem; padding: 0.25rem var(--s1); }
+.card-below { display: flex; flex-wrap: wrap; column-gap: 0.75rem; font-size: 0.9rem; line-height: 2;
+  color: var(--muted); padding-top: 0.25rem; }
+.card-below p { margin: 0; }
+.card-also span, .card-guide { white-space: nowrap; }
 .card-green { border-top-color: var(--green); }
-.card-green .button { background: var(--green); }
 .card-brown { border-top-color: var(--brew); }
-.card-brown .button { background: var(--brew-dark); }
 .card-slate { border-top-color: var(--slate); }
-.card-slate .button { background: var(--slate); }
 .card-marmalade { border-top-color: var(--marmalade); }
-.card-marmalade .button { background: var(--marmalade-text); }
 .card-teal { border-top-color: var(--teal); }
-.card-teal .button { background: var(--teal); }
 
 /* guides */
-.guide { padding-top: 1.2rem; }
+.guide { padding-top: var(--s3); }
 .crumbs { font-size: 0.95rem; color: var(--muted); }
-.eyebrow { margin: 1.4rem 0 0; color: var(--brew-dark); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.04em;
-  text-transform: uppercase; }
-.answer { font-size: 1.25rem; line-height: 1.6; }
-.toc { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.4rem 1.3rem 0.8rem;
-  margin: 1.6rem 0; }
-.toc .toc-heading { font-size: 1.1rem; margin: 0.8rem 0 0.3rem; }
+.eyebrow { margin: var(--s3) 0 0; color: var(--brew-dark); font-weight: 600; font-size: 0.95rem;
+  letter-spacing: 0.04em; text-transform: uppercase; }
+.answer { font-size: 1.2rem; line-height: 1.6; }
+.print-tip { color: var(--muted); font-size: 1rem; }
+.toc { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
+  padding: var(--s1) var(--s3) var(--s2); margin: var(--s3) 0; }
+.toc .toc-heading { font-size: 1.1rem; margin: var(--s1) 0; }
 .toc ul { margin: 0; padding-left: 1.2rem; }
+.toc li, .related li { padding: 0.2rem 0; }
+.callout, .not-a-will { background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--green);
+  border-radius: 0.6rem; padding: var(--s2) var(--s3); font-size: 1rem; }
+.not-a-will { border-left-color: var(--brew); }
+
+/* a checklist's tick boxes: real ones. The whole line is the label, so it is all there to tap, 44 px tall or more */
 .checklist { list-style: none; padding-left: 0; }
-.checklist li { position: relative; padding-left: 2rem; margin: 0.6rem 0; }
-.checklist li::before { content: ""; position: absolute; left: 0.1rem; top: 0.35em; width: 1rem; height: 1rem;
-  border: 2px solid var(--green); border-radius: 0.2rem; background: var(--white); }
+.checklist label { display: flex; align-items: flex-start; gap: 0.75rem; min-height: var(--tap); padding: 0.45rem 0;
+  cursor: pointer; }
+.checklist input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center;
+  width: 1.5rem; height: 1.5rem; margin: 0.15rem 0 0; background: var(--white); border: 2px solid var(--green);
+  border-radius: 0.25rem; cursor: pointer; }
+.checklist input::before { content: ""; width: 0.9rem; height: 0.9rem; background: var(--white); transform: scale(0);
+  clip-path: polygon(13% 50%, 0 64%, 39% 100%, 100% 20%, 86% 8%, 37% 71%); }
+.checklist input:checked { background: var(--green); }
+.checklist input:checked::before { transform: scale(1); }
+.checklist input:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
+
 .ritual { background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--brew);
-  border-radius: 0.6rem; padding: 0.2rem 1.4rem 0.6rem; margin-top: 2.6rem; }
-.ritual h2 { margin-top: 1.2rem; }
-.ritual li { margin: 0.4rem 0; }
+  border-radius: 0.6rem; padding: var(--s1) var(--s3); margin-top: var(--s5); }
+.ritual h2 { margin-top: var(--s2); }
+.ritual li { margin: var(--s1) 0; }
 .faq h3 { color: var(--ink); }
-.faq p { margin-top: 0.2rem; }
+.faq p { margin-top: 0; }
 .sources { font-size: 1rem; }
+.sources p, .sources ul { max-width: 30rem; }      /* smaller words, so a shorter line: still 75 characters or fewer */
 .sources li { margin: 0.35rem 0; overflow-wrap: anywhere; }
 .reviewed { color: var(--muted); }
-.guidance { margin-top: 2rem; padding: 0.9rem 1.2rem; background: var(--milky); border-radius: 0.5rem; }
+.guidance { margin-top: var(--s4); padding: var(--s2) var(--s3); background: var(--milky); border-radius: 0.5rem; }
 
 /* about and the not-found page */
-.about, .not-found { padding-top: 1.6rem; }
-.ai-statement { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem 1.2rem; }
-.trader dt { font-weight: 600; margin-top: 0.6rem; }
-.trader dd { margin: 0; }
-.not-found .button { margin: 0.3rem 0.4rem 0.3rem 0; }
+.about, .not-found { padding-top: var(--s4); }
+.about-photo { width: min(100%, 16rem); border-radius: 0.6rem; margin: 0 0 var(--s2); }
+.ai-statement { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
+  padding: var(--s2) var(--s3); }
+.trader a { overflow-wrap: anywhere; }
+.not-found .button { margin: var(--s1) var(--s1) var(--s1) 0; }
 
-@media (min-width: 48rem) {
-  .hero { padding: 3.2rem 0 3.4rem; }
-  .logo img { width: 227px; }
+@media (forced-colors: active) {
+  .checklist input { -webkit-appearance: auto; appearance: auto; }
+  .checklist input::before { content: none; }
 }
 
+/* tablets and up: two cards across, each a column */
+@media (min-width: 36rem) {
+  :root { --gutter: 1.5rem; }
+  .hero { padding: var(--s5) 0; }
+  .hero-intro { font-size: 1.25rem; margin-bottom: var(--s4); }
+  .family, .guides { padding-top: var(--s5); }
+  .which { padding: var(--s3); }
+  .which table, .which p { font-size: 1rem; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s3); }
+  .card { display: flex; flex-direction: column; padding: 0; }
+  .card img { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .card-text { padding: var(--s2) var(--s2) 0; }
+  .card-text h3 { font-size: 1.2rem; margin: 0.25rem 0; }
+  .card-text .card-kicker, .card-text .card-format { font-size: 0.9rem; }
+  .card-outcome { display: block; padding-top: 0.25rem; }
+  .card-action { margin-top: auto; padding: var(--s2) var(--s2) 0; }
+  .card-below { display: block; padding: var(--s1) var(--s2) var(--s2); min-height: var(--s3); font-size: 0.95rem;
+    line-height: 1.5; }
+  .card-below a { display: inline-block; padding: 0.3rem 0; }
+  .jump span, .footer-links span { display: inline; }
+  .guide-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-list li { padding: var(--s2) var(--s3); }
+  .about-photo { float: right; margin: 0 0 var(--s2) var(--s3); }
+  @supports (grid-template-rows: subgrid) {
+    .card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 4;
+      row-gap: 0; }
+    .card img, .card-text, .card-action, .card-below { grid-column: 1; grid-row: auto; }
+    .card-action { margin-top: 0; }       /* fills its row, so the row's buttons are one height */
+  }
+}
+
+@media (min-width: 48rem) {
+  .logo img { width: 227px; }
+  .facts ul { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+}
+
+/* wide screens: the hero's picture beside its words, and four cards across. Up to 75rem a card is narrow, so the
+   gap is the smaller one and a long button ("See the UK edition on Etsy") may take two lines */
+@media (min-width: 62rem) {
+  .cards-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  .hero { padding: var(--s6) 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--s5); }
+  .hero-picture { display: block; }
+  .guide-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* desktops: the cards are wide enough for each button's words to stay on one line */
+@media (min-width: 75rem) {
+  .cards-4 { gap: var(--s3); }
+}
+
+/* print: a guide prints as its checklist, black on white, on A4 or US Letter. The header, every nav, the cards and
+   the footer stay on the screen; the tick boxes go to the paper. */
 @media print {
-  .site-header nav, .toc, .skip { display: none; }
-  body { background: var(--white); }
+  @page { margin: 16mm; }
+  body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
+  .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .facts,
+  .hero-actions, .hero-picture { display: none; }
+  .wrap, .narrow { width: auto; }
+  h1, h2, h3, a, .eyebrow, .reviewed, .card-kicker { color: #000; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 14pt; margin-top: 14pt; }
+  h2, h3 { break-after: avoid; }
+  .answer { font-size: 12pt; }
+  .checklist li { break-inside: avoid; }
+  .checklist label { min-height: 0; padding: 2pt 0; }
+  .checklist input { width: 12pt; height: 12pt; margin-top: 2pt; border: 1pt solid #000; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .checklist input::before { width: 8pt; height: 8pt; }
+  .checklist input:checked { background: #000; }
+  .ritual, .guidance, .which, .guide-list li, .ai-statement, .not-a-will { background: #fff; border: 1pt solid #000; }
+  .sources a { text-decoration: none; }
+  .sources a::after { content: " (" attr(href) ")"; font-size: 9pt; }
 }

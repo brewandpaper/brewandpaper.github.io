@@ -1,9 +1,9 @@
-"""Tests for the Brew & Paper website (prompt 17a, section 6, and prompts 17b and 17c). Standard library only:
+"""Tests for the Brew & Paper website (prompt 17a, section 6, and prompts 17b to 17d). Standard library only:
 
     python -m unittest discover -s tests -v
 
 Each test builds the site into a temporary folder, so it checks what the build makes now, and one test checks docs/
-matches it, so what's committed is what was tested.
+matches it, so what's committed is what was tested. The design pass's own tests (17d) are in test_design.py.
 """
 
 import json
@@ -35,6 +35,8 @@ PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html",
          "404.html"]
 GUIDES = PAGES[1:6]
 US_PAGE = "us/emergency-binder/index.html"
+EMAIL = "hello@brewandpaper.co.uk"                # 17d: the only email address anywhere in the site or the repo
+OWNER = "Dominic Howarth"                         # 17d: the only personal name, and only in About's "Who we are"
 
 
 class Page(HTMLParser):
@@ -102,6 +104,25 @@ class Page(HTMLParser):
 
     def link(self, rel: str):
         return next((a.get("href") for tag, a in self.tags if tag == "link" and a.get("rel") == rel), None)
+
+
+def page_weight(out: Path, name: str) -> int:
+    """A page's weight in bytes: itself, its stylesheet and its pictures, taking the heaviest file of each srcset."""
+    page = Page((out / name).read_text(encoding="utf-8"))
+    total = (out / name).stat().st_size
+    seen = set()
+    for tag, a in page.tags:
+        if tag == "link" and a.get("rel") == "stylesheet":
+            choices = [a["href"]]
+        elif tag == "img":
+            choices = [a["src"]] + [part.split()[0] for part in a.get("srcset", "").split(",") if part.strip()]
+        else:
+            continue
+        heaviest = max(choices, key=lambda ref: (out / ref.lstrip("/")).stat().st_size)
+        if heaviest not in seen:
+            seen.add(heaviest)
+            total += (out / heaviest.lstrip("/")).stat().st_size
+    return total
 
 
 def build_into(folder: Path, config: dict | None = None) -> Path:
@@ -185,7 +206,8 @@ class Built(unittest.TestCase):
         for key, p in self.site.products.items():
             self.assertIn(p["name"], home.headings["h3"], key)
             self.assertIn(p["outcome"], home.visible, key)
-            self.assertTrue((self.out / "assets/img/products" / p["image"]).is_file(), key)
+            for name in (f"{key}.webp", f"{key}-2x.webp"):
+                self.assertTrue((self.out / "assets/img/cards" / name).is_file(), name)
             self.assertTrue(p["alt"], key)
             for link in p["links"]:
                 self.assertIn(link["key"], LIVE, key)
@@ -415,6 +437,9 @@ class Built(unittest.TestCase):
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
             self.assertNotIn("<blockquote", self.raw[name], name)
             self.assertNotIn("<q>", self.raw[name], name)
+            # 17d: HQ's kicker for the colouring pack, "Debt payoff tracker · printable", is what people search for.
+            # It is the one place those words may appear: the Debt Payoff Tracker itself isn't live
+            text = text.replace("Debt payoff tracker · printable Debt Payoff Colouring Pack", "Debt Payoff Colouring Pack")
             for product in NOT_LIVE:
                 self.assertNotIn(product.lower(), text.lower(), f"{name}: {product} isn't live")
 
@@ -478,7 +503,9 @@ class Built(unittest.TestCase):
         self.assertIn("This site sets no cookies and has no trackers or analytics, and it loads nothing from other "
                       "websites. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for "
                       "security. When you follow a link to Etsy, Etsy's own privacy policy applies.", about)
-        self.assertIn("Brew & Paper is a one-person shop near Manchester, in the UK.", about)
+        self.assertIn("Brew & Paper is a one-person shop run by Dominic Howarth in Saddleworth, England. Our tagline "
+                      "says how we'd like our files to feel: life admin, one brew at a time. Every file is built to get "
+                      "one job done in short, calm sittings, without jargon.", about)
         for path, text in self.all_text_files():
             self.assertNotRegex(text.lower(), r"collects? nothing", path.name)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -489,8 +516,19 @@ class Built(unittest.TestCase):
 
     # 5. nothing private ------------------------------------------------------------------------------------------
     def test_nothing_private_is_in_the_built_site(self):
+        """17d allows exactly one email address and one personal name: the shop's address, and the owner's name once,
+        in About's "Who we are"."""
         allowed_email = self.site.config["contact_email"]
+        self.assertEqual(allowed_email, EMAIL)
+        named = 0
         for path, text in self.all_text_files():
+            named += text.count(OWNER)
+            if path.relative_to(self.out).as_posix() != "about/index.html":
+                self.assertNotIn(OWNER, text, path.name)
+                self.assertNotIn(OWNER.split()[1], text, path.name)
+            self.assertEqual(text.count(OWNER.split()[1]), text.count(OWNER), f"{path.name}: the surname on its own")
+            for word in ("gmail", "hotmail", "outlook.com", "yahoo"):
+                self.assertNotIn(word, text.lower(), f"{path.name}: a personal email service")
             for pattern in (r"docs\.google\.com", r"drive\.google\.com", r"sheets\.google\.com", r"/copy\b",
                             r"OneDrive", r"C:\\", r"Users[\\/]", r"\.etsy\.com/your/", r"masters?[- ]link"):
                 self.assertNotRegex(text, pattern, f"{path.relative_to(self.out)}: {pattern}")
@@ -498,30 +536,36 @@ class Built(unittest.TestCase):
                 if path.suffix == ".svg" and email.startswith("w3.org"):
                     continue
                 self.assertEqual(email, allowed_email, f"{path.relative_to(self.out)}: {email}")
+        self.assertEqual(named, 1, "the owner's name appears once, in About")
+        self.assertIn(f"a one-person shop run by {OWNER} in Saddleworth, England", self.pages["about/index.html"].visible)
 
     def test_nothing_private_is_in_the_repo_either(self):
-        """The public repo's own files: no master or copy links, no private paths, no email but site.json's."""
+        """The public repo's own files: no master or copy links, no private paths, no email but site.json's, and the
+        owner's name only in About's words (and the tests that check them)."""
         for path in ROOT.rglob("*"):
             if not path.is_file() or ".git" in path.parts or path.suffix not in (".py", ".json", ".html", ".css",
                                                                                 ".md", ".txt", ".xml", ".svg"):
                 continue
             text = path.read_text(encoding="utf-8")
-            if path.name == "test_site.py":
+            if path.name in ("test_site.py", "test_design.py"):
                 continue
             for pattern in (r"docs\.google\.com", r"drive\.google\.com", r"/copy\b", r"OneDrive", r"C:\\",
                             r"Users[\\/]"):
                 self.assertNotRegex(text, pattern, f"{path.relative_to(ROOT)}: {pattern}")
+            where = path.relative_to(ROOT).as_posix()
+            for email in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text):
+                if path.suffix == ".svg" and email.startswith("w3.org"):
+                    continue
+                self.assertEqual(email, EMAIL, f"{where}: {email}")
+            if where not in ("content/pages/about.json", "docs/about/index.html"):
+                self.assertNotIn(OWNER.split()[1], text, where)
 
     # 7. weight and US spelling ---------------------------------------------------------------------------------
     def test_every_page_weighs_300_kb_or_less_with_its_pictures(self):
-        for name, page in self.pages.items():
-            files = {self.out / name}
-            for tag, a in page.tags:
-                ref = a.get("src") if tag == "img" else a.get("href") if tag == "link" and a.get("rel") == "stylesheet" \
-                    else None
-                if ref and ref.startswith("/"):
-                    files.add(self.out / ref.lstrip("/"))
-            total = sum(f.stat().st_size for f in files)
+        """The page, its stylesheet and every picture, each picture at the heaviest file its srcset offers: what a
+        sharp desktop screen fetches (17d). No screen fetches more."""
+        for name in self.pages:
+            total = page_weight(self.out, name)
             self.assertLessEqual(total, 300 * 1024, f"{name}: {total:,} bytes")
 
     def test_the_us_page_uses_us_spelling(self):
@@ -551,15 +595,12 @@ class Built(unittest.TestCase):
             return (hi + 0.05) / (lo + 0.05)
 
         pairs = [("ink", "paper"), ("ink", "white"), ("ink", "milky"), ("muted", "paper"), ("muted", "white"),
-                 ("green", "paper"), ("green", "white"), ("brew-dark", "paper"),
-                 ("white", "green"), ("white", "brew-dark"), ("white", "slate"), ("white", "marmalade-text"),
-                 ("white", "teal")]
+                 ("green", "paper"), ("green", "white"), ("brew-dark", "paper"), ("brew-dark", "white"),
+                 ("white", "green")]
         for text, background in pairs:
             self.assertGreaterEqual(ratio(text, background), 4.5, f"{text} on {background}")
-        for rule, colour in (("card-brown .button", "brew-dark"), ("card-slate .button", "slate"),
-                             ("card-marmalade .button", "marmalade-text"), ("card-green .button", "green"),
-                             ("card-teal .button", "teal")):
-            self.assertRegex(css, rf"\.{re.escape(rule)} \{{ background: var\(--{colour}\); \}}", rule)
+        for edge, background in (("green", "white"), ("green", "paper"), ("slate", "paper"), ("slate", "white")):
+            self.assertGreaterEqual(ratio(edge, background), 3, f"a {edge} box or outline on {background}")
 
 
 class NotYetLaunched(unittest.TestCase):
@@ -581,17 +622,19 @@ class NotYetLaunched(unittest.TestCase):
                     self.assertNotIn("Sitemap", robots)
         self.assertFalse(build.Site(ROOT).config["launched"], "17a: not launched until HQ flips it")
 
-    def test_an_empty_trader_detail_hides_its_line_and_a_full_one_shows(self):
+    def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:
-            about = (build_into(Path(tmp)) / "about/index.html").read_text(encoding="utf-8")
-            self.assertNotIn("Trader details", about)
-        with tempfile.TemporaryDirectory() as tmp:
-            out = build_into(Path(tmp), {"trader_name": "Test Name", "address": ""})
+            out = build_into(Path(tmp), {"trader_name": "", "address": "", "contact_email": ""})
             about = (out / "about/index.html").read_text(encoding="utf-8")
-            self.assertIn("Trader details", about)
-            self.assertIn("Test Name", about)
-            self.assertNotIn("<dt>Address</dt>", about)
-            self.assertNotIn("<dt>Instagram</dt>", about, "the social links are in the footer, not this block")
+            self.assertNotIn("Trader details", about)
+            self.assertNotIn("Saddleworth, England</p>", about, "and the footer's line goes with them")
+            self.assertNotIn("mailto:", about)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = build_into(Path(tmp), {"trader_name": "Test Name", "address": "", "contact_email": ""})
+            about = (out / "about/index.html").read_text(encoding="utf-8")
+            self.assertIn('<p class="trader">Test Name. For anything about an order', about)
+            self.assertIn('<p class="small">Test Name</p>', about)
+            self.assertNotIn("Instagram</a>.", about, "the social links are in the footer's row, not this block")
 
 
 class Cname(unittest.TestCase):
@@ -605,11 +648,11 @@ class Cname(unittest.TestCase):
             self.assertEqual((out / "CNAME").read_text(encoding="utf-8"), "brewandpaper.co.uk\n")
             self.assertFalse((out / "stale.html").exists())
 
-    def test_the_repo_has_no_cname_of_its_own(self):
-        """17a: GitHub adds docs/CNAME when HQ sets the domain; we never create one."""
+    def test_docs_cname_is_the_one_github_wrote(self):
+        """17a: GitHub adds docs/CNAME when HQ sets the domain, and we never create one. 17d: HQ has set it, so it's
+        there, it names the site's own address, and nothing here has changed it."""
         self.assertFalse((ROOT / "CNAME").exists())
-        if (ROOT / "docs" / "CNAME").exists():
-            self.skipTest("docs/CNAME exists: GitHub wrote it, and the build keeps it")
+        self.assertEqual((ROOT / "docs" / "CNAME").read_bytes(), b"brewandpaper.co.uk")
 
 
 class Sources(unittest.TestCase):

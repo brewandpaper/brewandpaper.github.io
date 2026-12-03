@@ -1,10 +1,28 @@
 {
   "title": "Brew & Paper: life admin, one brew at a time",
   "description": "Calm, ready-made spreadsheets and fillable PDFs for life admin and money, with free guides to go with them. Our files are on Etsy.",
-  "updated": "2026-12-02",
-  "tagline": "Life admin, one brew at a time.",
+  "updated": "2026-12-03",
+  "h1": "Life admin, one brew at a time.",
+  "intro": "Calm, ready-made spreadsheets and fillable PDFs for the jobs that are easy to put off: what you have, where it is, what you'd want, and where your money goes.",
   "button": "Visit the shop on Etsy",
-  "lead": "Calm, ready-made spreadsheets and fillable PDFs for the jobs that are easy to put off: what you have, where it is, what you'd want, and where your money goes. Our [free guides](/#guides) show you how to do each job, with or without our files.",
+  "guides_button": "Read the free guides",
+  "hero_alt": "The What Exists Register's Summary tab on a laptop, with two pages of the If Anything Happens File behind it.",
+  "facts": [
+    {"icon": "download", "text": "Instant download from Etsy"},
+    {"icon": "files", "text": "Works in Excel, Google Sheets or any PDF app"},
+    {"icon": "lock", "text": "Never asks for passwords"}
+  ],
+  "which": {
+    "after": "if-anything-happens",
+    "heading": "Which one do I need?",
+    "columns": ["If you want…", "Choose"],
+    "rows": [
+      ["Every account, pension and policy listed, with totals kept for you", "What Exists Register (spreadsheet)"],
+      ["Who to call, where things are and your wishes, to type or print", "If Anything Happens File (PDF)"],
+      ["Both, so the detail and the summary sit together", "Register and File set"]
+    ],
+    "line": "In the US? The US edition of the file is written for US paperwork and prints on US Letter."
+  },
   "guides_heading": "Free guides",
   "guides_line": "Each guide is a checklist you can use with a notebook, plus a short routine to keep it up to date.",
   "files_line": "Our spreadsheets work in Excel and Google Sheets, and our PDFs print on A4 or US Letter. [How our files work](/about/#how-our-files-work).",
