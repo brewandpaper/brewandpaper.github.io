@@ -17,14 +17,16 @@
 - Register and File set (Spreadsheet and fillable PDF · UK): The What Exists Register and the If Anything Happens File together: the detail in one, the summary in the other.
 - If Anything Happens File, US edition (Fillable PDF · US edition · US Letter): A calm record of what exists and what you'd want, written for life in the US.
 - Money Kit (Spreadsheet for Excel and Google Sheets · UK edition, and US and Global edition): Know what's left to spend each week, with a 15-minute check-in on a Sunday.
+- Simple Budget (Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € edition): One page that shows what's left to spend this month, with no jargon.
 - Savings Challenge Tracker (Spreadsheet for Excel and Google Sheets): Six savings challenges that fill themselves in as you save.
-- Debt Payoff Tracker (Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own order)
+- Debt Payoff Tracker (Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own order): See your debt-free date, and keep it true with each month's statement.
 - 2027 Savings Challenge pack (Printable PDF · A4, US Letter and A6 cards): Eight savings challenges for 2027 to colour in as you save.
 - Debt Payoff Colouring Pack (Printable PDF · A4, US Letter and A6 cards): Four trackers to colour in and a payments log, for paying your debts down.
 - Subscription Sort-Out (Printable PDF · A4, US Letter and A6 cards): Find every subscription, list them and cancel one, in about 30 minutes with a brew.
 - Later-Life Move Planner (Fillable PDF · UK · A4): A move broken into small pieces: one room, and one brew, at a time.
 - Emergency Information Card (Printable, fillable PDF · A4 and US Letter): Who to call and what to know, for your wallet, the fridge door and anyone looking after the house.
 - Medication Tracker (Printable, fillable PDF · A4 and US Letter): Your medicines, your week and your repeats in one place, to type in or write on.
+- Book Tracker (Spreadsheet for Excel and Google Sheets): Your reading year at a glance, with a bookshelf that fills itself as you finish each book.
 
 Every file is on our Etsy shop: https://brewandpaper.etsy.com
 

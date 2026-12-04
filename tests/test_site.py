@@ -28,9 +28,10 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "later-life-move-planner-professional", "emergency-information-card", "medication-tracker", "money-kit-uk",
     "money-kit-us-global", "savings-challenge-tracker", "savings-challenge-pack-uk", "savings-challenge-pack-us",
     "debt-payoff-colouring-pack", "subscription-tracker",
-    "debt-payoff-tracker"}                             # 17e
-NOT_LIVE = ["Simple Budget", "dark edition", "dark mode", "Book Tracker", "money bundle",
-            "Symptom Tracker", "Habit Tracker", "Wedding Planner", "Paycheck Budget"]
+    "debt-payoff-tracker",                             # 17e
+    "simple-budget-uk", "simple-budget-standard", "book-tracker"}                     # 17f
+NOT_LIVE = ["dark edition", "dark mode", "money bundle", "Symptom Tracker", "Habit Tracker", "Wedding Planner",
+            "Paycheck Budget"]
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
@@ -665,11 +666,13 @@ class Built(unittest.TestCase):
         self.assertEqual(self.site.etsy("debt-payoff-tracker"), link)
         self.assertEqual(re.findall(r'href="([^"]*etsy[^"]*)"', card), [link], "one link to Etsy, the Share & Save one")
         self.assertIn('src="/assets/img/cards/debt-payoff-tracker.webp"', card)
-        self.assertNotIn("card-outcome", card, "HQ hasn't given its sentence, and none is made up")
+        self.assertIn('<p class="card-outcome">See your debt-free date, and keep it true with each month&#x27;s '
+                      'statement.</p>', card, "17f: HQ's sentence")
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
         self.assertIn('"debt-payoff-tracker": "debt-tracker/listing/bp_debt_img1_hero_v1.png"', tool)
         self.assertIn("- Debt Payoff Tracker (Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own "
-                      "order)\n", (self.out / "llms.txt").read_text(encoding="utf-8"))
+                      "order): See your debt-free date, and keep it true with each month's statement.\n",
+                      (self.out / "llms.txt").read_text(encoding="utf-8"))
 
     def test_the_product_list_is_one_file_and_an_entry_is_a_few_lines(self):
         catalogue = json.loads((ROOT / "content" / "products.json").read_text(encoding="utf-8"))
@@ -694,6 +697,67 @@ class Built(unittest.TestCase):
                          "A calm record of what exists and what you'd want, written for life in the US.")
         self.assertEqual(self.site.products["debt-payoff-colouring-pack"]["outcome"],
                          "Four trackers to colour in and a payments log, for paying your debts down.")
+
+    # 17f: every product complete, the two new cards ----------------------------------------------------------------
+    def test_every_product_has_its_listing_numbers_two_pictures_and_alt_text(self):
+        """17f: each product in content/products.json has a listing number for every link it names, its two card
+        pictures (4:3, 280 and 560 px wide), and words for its picture."""
+        listings = self.site.links["listings"]
+        cards = self.out / "assets" / "img" / "cards"
+        for key, p in self.site.products.items():
+            for link in p["links"]:
+                self.assertRegex(listings.get(link["key"], ""), r"^\d{10}$", f"{key}: {link['key']}")
+            self.assertEqual(build.image_size(cards / f"{key}.webp"), (280, 210), key)
+            self.assertEqual(build.image_size(cards / f"{key}-2x.webp"), (560, 420), key)
+            self.assertRegex(p["alt"], r"^[A-Z].{30,}\.$", f"{key}: its picture's words")
+        alts = [p["alt"] for p in self.site.products.values()]
+        self.assertEqual(len(alts), len(set(alts)), "each picture has its own words")
+        self.assertEqual(sorted(path.name for path in cards.iterdir()),
+                         sorted(f"{key}{size}.webp" for key in self.site.products for size in ("", "-2x")),
+                         "and no picture for a product that isn't on the site")
+
+    def test_the_simple_budget_and_the_book_tracker_have_their_cards(self):
+        """17f sections 2 and 3: the Simple Budget straight after the Money Kit, with its UK edition's button and its
+        other edition in the "Also:" line; the Book Tracker last in Home and family, with the listing's mulberry band
+        and no guide. Their pictures are cut from screenshots of the products themselves."""
+        raw = self.raw["index.html"]
+        order = [key for key, p in self.site.products.items() if p["family"] == "money"]
+        self.assertEqual(order[:2], ["money-kit", "simple-budget"])
+        family = [key for key, p in self.site.products.items() if p["family"] == "home-and-family"]
+        self.assertEqual(family[-2:], ["medication-tracker", "book-tracker"])
+        cards = {re.search(r"<h3>(.*?)</h3>", c).group(1): c
+                 for c in re.findall(r'<article class="card card-\w+">\n.*?</article>', raw, re.S)}
+        budget, books = cards["Simple Budget"], cards["Book Tracker"]
+        self.assertTrue(budget.startswith('<article class="card card-slate">'))
+        self.assertIn('<p class="card-kicker">Budget spreadsheet · beginners</p>', budget)
+        self.assertIn('<p class="card-format">Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € '
+                      'edition</p>', budget)
+        self.assertIn('<p class="card-outcome">One page that shows what&#x27;s left to spend this month, with no '
+                      'jargon.</p>', budget)
+        uk, other = (f"https://brewandpaper.etsy.com/listing/{n}" for n in ("4631734994", "4631736840"))
+        self.assertIn(f'<a class="button" href="{uk}" rel="noopener" aria-label="See the UK edition on Etsy: Simple '
+                      f'Budget">See the UK edition on Etsy</a>', budget)
+        self.assertIn(f'<span class="also-item">Also: <a href="{other}" rel="noopener" aria-label="$, £ or € edition: '
+                      f'Simple Budget, on Etsy">$, £ or € edition</a></span>', budget)
+        self.assertIn('<a href="/money/" aria-label="Read the guide: Simple Budget">Read the guide</a>', budget)
+        self.assertTrue(books.startswith('<article class="card card-mulberry">'))
+        self.assertIn("--mulberry: #6E3E54;", (self.out / "assets" / "site.css").read_text(encoding="utf-8"))
+        self.assertIn('<p class="card-kicker">Book tracker · spreadsheet</p>', books)
+        self.assertIn('<p class="card-outcome">Your reading year at a glance, with a bookshelf that fills itself as '
+                      'you finish each book.</p>', books)
+        self.assertEqual(re.findall(r'href="([^"]*etsy[^"]*)"', books),
+                         ["https://brewandpaper.etsy.com/listing/4631738662"])
+        self.assertNotIn("card-guide", books, "no guide, like the Emergency Information Card")
+        tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
+        self.assertIn('"simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (40, 0, 1493))', tool)
+        self.assertIn('"book-tracker": ("book-tracker/screens/excel_dashboard.png", (40, 0, 1173))', tool)
+
+    def test_the_money_guide_says_what_the_colouring_pack_holds(self):
+        """The fact HQ corrected on the pack's card in 17e: four trackers and a payments log, not five trackers."""
+        text = self.pages["money/index.html"].visible
+        self.assertIn("Debt Payoff Colouring Pack has four trackers to colour in and a payments log.", text)
+        for name, page in self.pages.items():
+            self.assertNotIn("five trackers", page.visible.lower(), name)
 
     def test_a_web_address_in_questions_and_answers_is_a_link(self):
         """17e: "gov.uk/make-will" in an answer is a link, as it is in Sources, and the page it goes to is one of
@@ -788,6 +852,23 @@ class Launch(unittest.TestCase):
         else:
             self.assertEqual(robots, "# Not launched yet: please don't index this site.\nUser-agent: *\nDisallow: /\n")
         self.assertEqual(build.launch_problems(build.Site(ROOT)), [], "nothing stops the launch")
+
+    def test_the_sitemap_lists_every_page_that_returns_200_and_no_page_with_noindex(self):
+        """17f: in docs/, as GitHub Pages serves it. Every HTML page there returns 200 but 404.html, which Pages sends
+        with a 404 for any address it hasn't got. The sitemap lists exactly the pages that return 200, and none of
+        them has noindex; the not-found page has it, and isn't listed."""
+        import xml.etree.ElementTree as ET
+
+        docs, base = ROOT / "docs", "https://brewandpaper.co.uk"
+        pages = sorted(p.relative_to(docs).as_posix() for p in docs.rglob("*.html"))
+        served = [p for p in pages if p != "404.html"]
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        listed = [u.text for u in ET.parse(docs / "sitemap.xml").getroot().findall("s:url/s:loc", ns)]
+        self.assertEqual(sorted(listed), sorted(f"{base}/{p.removesuffix('index.html')}" for p in served))
+        self.assertEqual(len(listed), len(set(listed)), "each once")
+        noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
+        self.assertEqual(noindex, ["404.html"])
+        self.assertEqual(len(served), 7)
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,5 +1,5 @@
 {
-  "_about": "Every live product, in the order the home page shows them, each in its family's section; a section is as long as its products (prompt 17e). Adding a product is one entry here, plus its listing numbers in links.json and its two pictures, assets/img/cards/<key>.webp and <key>-2x.webp (tools/prepare_assets.py makes them: add its listing picture to PICTURES there and run it with --only <key>). An entry needs: key; name; kicker, what the thing is in the words people search for, short enough for one line when four cards sit side by side; family, one of the keys under families; colour, the thin band along the top of its card, matching its listings (green, brown, slate, marmalade or teal); format, the small line under its name; outcome, one sentence saying what it does for you (leave it empty until there is one, and the card goes without); alt, the words that describe its picture; guide, the path of its guide, or empty; and links, each a key in links.json. The first link is the card's button, with its label; any others are the small 'Also:' line, each with its short name. Products that aren't live get no entry.",
+  "_about": "Every live product, in the order the home page shows them, each in its family's section; a section is as long as its products (prompt 17e). Adding a product is one entry here, plus its listing numbers in links.json and its two pictures, assets/img/cards/<key>.webp and <key>-2x.webp (tools/prepare_assets.py makes them: add its main listing image to PICTURES there, or a screenshot and the part to cut to SCREENS, and run it with --only <key>). An entry needs: key; name; kicker, what the thing is in the words people search for, short enough for one line when four cards sit side by side; family, one of the keys under families; colour, the thin band along the top of its card, matching its listings (green, brown, slate, marmalade, teal or mulberry); format, the small line under its name; outcome, one sentence saying what it does for you (leave it empty until there is one, and the card goes without); alt, the words that describe its picture; guide, the path of its guide, or empty; and links, each a key in links.json. The first link is the card's button, with its label; any others are the small 'Also:' line, each with its short name. Products that aren't live get no entry.",
   "families": [
     {"key": "if-anything-happens", "heading": "If anything happens"},
     {"key": "money", "heading": "Money"},
@@ -82,6 +82,21 @@
       ]
     },
     {
+      "key": "simple-budget",
+      "name": "Simple Budget",
+      "kicker": "Budget spreadsheet · beginners",
+      "family": "money",
+      "colour": "slate",
+      "outcome": "One page that shows what's left to spend this month, with no jargon.",
+      "format": "Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € edition",
+      "alt": "The Simple Budget's This month page, with money in, bills and what's left to spend.",
+      "guide": "/money/",
+      "links": [
+        {"key": "simple-budget-uk", "label": "See the UK edition on Etsy"},
+        {"key": "simple-budget-standard", "short": "$, £ or € edition"}
+      ]
+    },
+    {
       "key": "savings-challenge-tracker",
       "name": "Savings Challenge Tracker",
       "kicker": "Savings challenge spreadsheet",
@@ -101,7 +116,7 @@
       "kicker": "Debt payoff tracker · spreadsheet",
       "family": "money",
       "colour": "slate",
-      "outcome": "",
+      "outcome": "See your debt-free date, and keep it true with each month's statement.",
       "format": "Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own order",
       "alt": "The Debt Payoff Tracker's Debts tab on a tablet, with its Log on a phone beside it.",
       "guide": "/money/",
@@ -184,7 +199,7 @@
     {
       "key": "medication-tracker",
       "name": "Medication Tracker",
-      "kicker": "Medicines list and weekly chart · printable",
+      "kicker": "Medication tracker · printable",
       "family": "home-and-family",
       "colour": "marmalade",
       "outcome": "Your medicines, your week and your repeats in one place, to type in or write on.",
@@ -193,6 +208,20 @@
       "guide": "",
       "links": [
         {"key": "medication-tracker", "label": "See it on Etsy"}
+      ]
+    },
+    {
+      "key": "book-tracker",
+      "name": "Book Tracker",
+      "kicker": "Book tracker · spreadsheet",
+      "family": "home-and-family",
+      "colour": "mulberry",
+      "outcome": "Your reading year at a glance, with a bookshelf that fills itself as you finish each book.",
+      "format": "Spreadsheet for Excel and Google Sheets",
+      "alt": "The Book Tracker's Dashboard, with books read, pages read and a chart of books by month.",
+      "guide": "",
+      "links": [
+        {"key": "book-tracker", "label": "See it on Etsy"}
       ]
     }
   ]

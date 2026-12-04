@@ -7,13 +7,15 @@ standard library.
 
     python tools/prepare_assets.py --images "<the Brew & Paper images folder>" --only debt-payoff-tracker
 
-The second form (prompt 17e) is for a new product: add its main listing image to PICTURES below, and `--only` makes
-that card's two pictures and leaves every other file as it is.
+The second form (prompt 17e) is for a new product: add its main listing image to PICTURES below, or a screenshot of
+it and the part to cut to SCREENS (17f), and `--only` makes that card's two pictures and leaves every other file as it
+is.
 
 Writes into assets/:
 - img/cards/<key>.webp and <key>-2x.webp: each product's card picture (prompt 17d). It is the preview part of the
   product's main listing image, the pages or screens, without the coloured band and its headline, as a 4:3 picture
-  280 px wide and again at 560 px for sharp screens;
+  280 px wide and again at 560 px for sharp screens. A product in SCREENS (17f) has a screenshot of the product
+  itself in place of a listing image, cut to the part HQ named;
 - img/hero.webp and hero-2x.webp: the home page's picture, drawn here from real renders: the What Exists Register's
   Summary tab in Excel on a drawn laptop, with two pages of the If Anything Happens File fanned behind. No scene, no
   words added, and a clear background so it sits on the page's own colour (the page draws its shadow);
@@ -55,6 +57,12 @@ PICTURES = {
     "debt-payoff-colouring-pack": "debt-pack/listing/bp_debtpack_img1_hero_v1.png",
     "subscription-sort-out": "subscription-sort-out/listing/bp_sub_img1_hero_v1.png",
 }
+# products whose card is cut from a screenshot of the product in Excel (17f): (screenshot, (left, top, width)), a
+# 4:3 part from that corner, Excel's column letters along its top as on the home page's laptop
+SCREENS = {
+    "simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (40, 0, 1493)),     # the four tiles, Money in
+    "book-tracker": ("book-tracker/screens/excel_dashboard.png", (40, 0, 1173)),           # the tiles, Books by month
+}
 CARD = (280, 210)                    # 4:3, the width of a card when four sit side by side; the 2x file is twice each way
 CARD_BYTES, CARD_2X_BYTES = 7_000, 16_000
 SUMMARY = "register/screens/excel_summary.png"          # the register's Summary tab, as Excel shows it
@@ -94,6 +102,20 @@ def card(source: Path, folder: Path, key: str) -> tuple[int, int]:
     width = round(top * CARD[0] / CARD[1])
     left = (image.width - width) // 2
     preview = image.crop((left, 0, left + width, top))
+    return card_files(preview, folder, key)
+
+
+def screen_card(source: Path, part: tuple[int, int, int], folder: Path, key: str) -> tuple[int, int]:
+    """A 4:3 part of a screenshot, from its left and top, `width` wide (17f)."""
+    image = Image.open(source).convert("RGB")
+    left, top, width = part
+    height = round(width * CARD[1] / CARD[0])
+    if left + width > image.width or top + height > image.height:
+        raise ValueError(f"{source.name}: a {width} by {height} part from ({left}, {top}) runs off the picture")
+    return card_files(image.crop((left, top, left + width, top + height)), folder, key)
+
+
+def card_files(preview: Image.Image, folder: Path, key: str) -> tuple[int, int]:
     small = squeeze(preview.resize(CARD, Image.LANCZOS), folder / f"{key}.webp", CARD_BYTES)
     large = squeeze(preview.resize((CARD[0] * 2, CARD[1] * 2), Image.LANCZOS), folder / f"{key}-2x.webp", CARD_2X_BYTES)
     return small, large
@@ -178,23 +200,30 @@ def main() -> None:
     parser.add_argument("--brand", type=Path)
     parser.add_argument("--pages", type=Path,
                         help="the folder of the If Anything Happens File's page previews (file_p01.png, file_p02.png)")
-    parser.add_argument("--only", nargs="+", metavar="KEY", choices=sorted(PICTURES),
+    parser.add_argument("--only", nargs="+", metavar="KEY", choices=sorted(PICTURES | SCREENS),
                         help="make these products' card pictures and nothing else")
     args = parser.parse_args()
     cards = ASSETS / "img" / "cards"
+
+    def make(key: str) -> None:
+        if key in SCREENS:
+            relative, part = SCREENS[key]
+            small, large = screen_card(args.images / relative, part, cards, key)
+        else:
+            small, large = card(args.images / PICTURES[key], cards, key)
+        print(f"{key}: {small:,} and {large:,} bytes")
+
     if args.only:
         for key in args.only:
-            small, large = card(args.images / PICTURES[key], cards, key)
-            print(f"{key}: {small:,} and {large:,} bytes")
+            make(key)
         return
     if not (args.brand and args.pages):
         parser.error("--brand and --pages are needed unless --only names the cards to make")
     if cards.exists():
         shutil.rmtree(cards)
     cards.mkdir(parents=True)
-    for key, relative in PICTURES.items():
-        small, large = card(args.images / relative, cards, key)
-        print(f"{key}: {small:,} and {large:,} bytes")
+    for key in [*PICTURES, *SCREENS]:
+        make(key)
     for k, name, limit in ((1, "hero.webp", HERO_BYTES), (2, "hero-2x.webp", HERO_2X_BYTES)):
         size = squeeze(hero(args.images, args.pages, k), ASSETS / "img" / name, limit)
         print(f"{name}: {size:,} bytes")

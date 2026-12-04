@@ -47,12 +47,15 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 - `content/products.json`: the product list, one entry per live product, in the order the home page shows them. A
   section is as long as its products. Adding a product is three small steps:
   1. its entry here: `key`, `name`, `kicker` (the words people search for, above its name, short enough for one
-     line when four cards sit side by side), `family` (its section), `colour` (the band on its card), `format` (the
+     line when four cards sit side by side: no longer than 34 characters, `KICKER_MAX` in `tests/test_design.py`),
+     `family` (its section), `colour` (the band on its card: green, brown, slate, marmalade, teal or mulberry, each a
+     `--colour` and a `.card-colour` rule in `assets/site.css`), `format` (the
      small line under its name), `outcome` (one sentence; leave it empty until there is one), `alt` (the words for
      its picture), `guide` (its guide's path, or empty) and `links` (the first is the card's button, with its
      `label`; any others are the "Also:" line, each with its `short` name);
   2. its listing numbers in `links.json`, one for each key its `links` name;
-  3. its two pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py` and run
+  3. its two pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py`, or a screenshot of the
+     product and the 4:3 part to cut to `SCREENS` (17f: the Simple Budget and the Book Tracker), and run
      `python tools/prepare_assets.py --images … --only <key>`.
 
   Then add its link keys to `LIVE` and take its name out of `NOT_LIVE` in `tests/test_site.py`, add its card to
@@ -63,9 +66,10 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `address_confirmed` is when its exact address was opened and confirmed, and isn't shown.
 - `assets/`: the stylesheet, the fonts, the logo and icons, the share picture, the cards' pictures and the home
   page's. `tools/prepare_assets.py --images … --brand … --pages …` makes the pictures (it needs Pillow; the build
-  doesn't): each card's is the preview part of its main listing image, without the headline band, cut to 4:3 at
-  280 px wide with a second file at twice the size (`<key>.webp` and `<key>-2x.webp`); the home page's is put
-  together in code from real renders of the register and the file, with no words added.
+  doesn't): each card's is the preview part of its main listing image, without the headline band (or, for a product
+  in `SCREENS`, a part of a screenshot of it), cut to 4:3 at 280 px wide with a second file at twice the size
+  (`<key>.webp` and `<key>-2x.webp`); the home page's is put together in code from real renders of the register and
+  the file, with no words added.
 - `assets/fonts/`: the brand's fonts, served from this site: Fraunces for headings and Atkinson Hyperlegible for
   everything else, each cut down to Latin as WOFF2, with `font-display: swap` and each device's own fonts as the
   fallback. Both are under the SIL Open Font License 1.1, which allows this as long as the licence goes with them:
@@ -88,7 +92,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 - One look: every button is the brand's green (a family's colour is only the thin band on top of its card); the
   header, every section and the footer share one container, 1180 px at its widest; a guide's lines are 75 characters
   or fewer; space comes from one scale (8, 16, 24, 32, 48, 64 px). Below 520 px a card is one to a row with its
-  picture on top at the card's full width; from there cards sit two across, then four.
+  picture on top at the card's full width; from there cards sit two across, then four. Under 600 px a card's picture
+  is a 2:1 strip from its top-left corner (17f), so a phone's page is shorter; wider, it's the whole 4:3 picture.
 - Every page weighs 300 KB or less with its fonts and the heaviest pictures a screen could ask for. The home page
   is held to that for what loads before any scrolling: it has a picture for every product, each loads only as it's
   scrolled to, and each is held to its own size (16 KB at most), so the whole page grows by one picture a product.

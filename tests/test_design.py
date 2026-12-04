@@ -37,6 +37,7 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
         ("If Anything Happens File, US edition", "End of life planner · US edition")]),
     ("money", "Money", [
         ("Money Kit", "Budget spreadsheet"),
+        ("Simple Budget", "Budget spreadsheet · beginners"),                    # 17f
         ("Savings Challenge Tracker", "Savings challenge spreadsheet"),
         ("Debt Payoff Tracker", "Debt payoff tracker · spreadsheet"),
         ("2027 Savings Challenge pack", "Savings challenges · printable"),
@@ -45,9 +46,13 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
     ("home-and-family", "Home and family", [
         ("Later-Life Move Planner", "Moving planner · later life"),
         ("Emergency Information Card", "Emergency contact card · printable"),
-        ("Medication Tracker", "Medicines list and weekly chart · printable")]),
+        ("Medication Tracker", "Medication tracker · printable"),               # 17f: was two lines at four across
+        ("Book Tracker", "Book tracker · spreadsheet")]),                        # 17f
 ]
-PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 13
+PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
+# 17f: the longest kicker that fits on one line at four across on a 1366 px screen ("End of life planner · fillable
+# PDF", "Emergency contact card · printable"); no kicker may be longer. The browser test keeps the number honest
+KICKER_MAX = 34
 WHICH = [("Every account, pension and policy listed, with totals kept for you", "What Exists Register (spreadsheet)"),
          ("Who to call, where things are and your wishes, to type or print", "If Anything Happens File (PDF)"),
          ("Both, so the detail and the summary sit together", "Register and File set")]
@@ -144,7 +149,8 @@ class Design(unittest.TestCase):
                     self.assertLessEqual(classes, BUTTON_CLASSES, f"{name}: {classes}")
                     buttons += 1
         self.assertGreater(buttons, 30)
-        for colour in ("green", "brown", "slate", "marmalade", "teal"):       # the family colour is the thin band only
+        for colour in ("green", "brown", "slate", "marmalade", "teal", "mulberry"):   # the family colour is the thin
+                                                                                          # band only
             self.assertRegex(self.css, rf"\.card-{colour} \{{ border-top-color: var\(--[\w-]+\); \}}")
 
     # 3. the header ------------------------------------------------------------------------------------------------
@@ -233,6 +239,14 @@ class Design(unittest.TestCase):
             for _, card in CARD.findall(raw):
                 self.assertRegex(card, r'<div class="card-text">\n<p class="card-kicker">[^<]+</p>\n<h3>', name)
 
+    def test_no_kicker_is_longer_than_the_longest_that_fits_on_one_line_at_four_across(self):
+        """17f: a kicker longer than the longest one that fits on one line at four across (KICKER_MAX characters,
+        measured on a 1366 px screen) would take two lines there. The Medication Tracker's took two, and is now
+        "Medication tracker · printable"."""
+        long = {p["name"]: p["kicker"] for p in self.site.products.values() if len(p["kicker"]) > KICKER_MAX}
+        self.assertEqual(long, {})
+        self.assertEqual(self.site.products["medication-tracker"]["kicker"], "Medication tracker · printable")
+
     def test_every_card_has_the_same_four_parts_in_the_same_order(self):
         """What lines a row of cards up: each card is picture, words, one button, then the small links, in that
         order, and its words are kicker, name, format and sentence (a product still waiting for its sentence goes
@@ -257,7 +271,7 @@ class Design(unittest.TestCase):
                 self.assertIn('<a class="button" href="https://brewandpaper.etsy.com/listing/', action, name)
                 self.assertEqual(card.count('class="button"'), 1, name)
         self.assertEqual(cards, PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides))
-        self.assertEqual(waiting, {"Debt Payoff Tracker"})
+        self.assertEqual(waiting, set(), "17f: HQ gave the Debt Payoff Tracker's sentence")
         self.assertIn("grid-template-rows: subgrid; grid-row: span 7; }", self.css)
         self.assertIn(".card-text { display: contents; }", self.css)
         self.assertIn(".card-action { margin-top: auto; }", self.css)
@@ -273,7 +287,8 @@ class Design(unittest.TestCase):
                 "If Anything Happens File": "Also: family edition, professional edition",
                 "If Anything Happens File, US edition": "Also: family edition",
                 "Later-Life Move Planner": "Also: professional edition",
-                "Money Kit": "Also: US and Global edition", "2027 Savings Challenge pack": "Also: US edition"}
+                "Money Kit": "Also: US and Global edition", "2027 Savings Challenge pack": "Also: US edition",
+                "Simple Budget": "Also: $, £ or € edition"}                              # 17f
         for name, card in cards.items():
             also = re.search(r'<p class="card-also">(.*?)</p>', card, re.S)
             self.assertEqual(text_of(also.group(1)) if also else None, want.get(name), name)
@@ -703,6 +718,42 @@ class InABrowser(unittest.TestCase):
             self.assertEqual((lines["2027 Savings Challenge pack"], lines["Later-Life Move Planner"]), (1, 1), width)
             self.assertEqual(lines["Debt Payoff Tracker"], 1, width)
 
+    def test_every_kicker_is_one_line_at_four_across_on_a_1366_px_screen(self):
+        """17f: HQ's check, every kicker at four across on a 1366 px wide screen. None wraps, and the longest is
+        KICKER_MAX characters, the limit the static test holds every kicker to."""
+        self.browser.open("/", width=1366, height=768)
+        grids = self.browser.js(ROWS)
+        cards = {c["name"]: c["kickerLines"] for grid in grids for c in grid}
+        self.assertEqual(len(cards), PRODUCTS)
+        self.assertEqual({name: lines for name, lines in cards.items() if lines != 1}, {})
+        self.assertTrue(all(len(self.rows(grid)[0]) == min(4, len(grid)) for grid in grids), "four across")
+        kickers = [kicker for _, _, section in SECTIONS for _, kicker in section]
+        self.assertEqual(max(len(k) for k in kickers), KICKER_MAX)
+
+    def test_under_600_px_a_cards_picture_is_a_2_by_1_strip_from_its_top_left(self):
+        """17f: on screens under 600 px wide each card's picture shows as a 2:1 crop from its top-left corner, where
+        the page's or the tab's heading is, so a phone's page is shorter; from 600 px it's the whole 4:3 picture. The
+        files don't change: the same 4:3 picture, cut by the page (object-fit: cover)."""
+        js = """[...document.querySelectorAll('main .card img')].map(i => {
+                  const r = i.getBoundingClientRect(), s = getComputedStyle(i);
+                  return [r.width, r.height, s.objectFit, s.objectPosition, i.getAttribute('width') /
+                          i.getAttribute('height')];      // the file's own size, which a lazy picture may not have yet
+                })"""
+        for path in ("/", "/money/"):
+            for width in (320, 360, 390, 519, 520, 599, 600, 768, 1366):
+                self.browser.open(path, width=width, height=844, scale=2 if width < 600 else 1, phone=width < 520)
+                pictures = self.browser.js(js)
+                self.assertTrue(pictures, f"{path} at {width} px")
+                for w, h, fit, position, natural in pictures:
+                    where = f"{path} at {width} px: {w:.1f} by {h:.1f}"
+                    self.assertEqual(fit, "cover", where)
+                    self.assertAlmostEqual(natural, 4 / 3, delta=0.01, msg=where)
+                    if width < 600:
+                        self.assertAlmostEqual(h, w / 2, delta=1, msg=where)
+                        self.assertEqual(position, "0% 0%", f"{where}: from the top-left corner")
+                    else:
+                        self.assertAlmostEqual(h, w * 3 / 4, delta=1, msg=where)
+
     def test_a_phones_card_has_its_picture_on_top_the_cards_full_width(self):
         """17e: below 520 px, one card to a row, its picture as wide as the card (inside the card's own edges) and its
         words under it; from 520 px, two across. The same on every guide, which reuses the cards."""
@@ -814,15 +865,18 @@ class InABrowser(unittest.TestCase):
 
     # 7 ------------------------------------------------------------------------------------------------------------
     def test_the_home_page_on_a_phone_is_as_tall_as_its_cards_and_no_taller(self):
-        """17d held the home page under 6,000 px at 390 px wide, with a small picture beside each card's words. 17e
-        puts each picture on top at the card's full width, so a card is about 500 px tall and the page about 9,850 px
-        with 13 of them. What's held now: a card is under 560 px, and everything that isn't a card is under 3,700 px,
-        so the page grows by a card for each new product and by nothing else."""
-        self.browser.open("/", width=390, height=844, scale=2, phone=True)
-        cards = [c["height"] for grid in self.browser.js(ROWS) for c in grid]
-        self.assertEqual(len(cards), PRODUCTS)
-        self.assertLess(max(cards), 560)
-        self.assertLess(self.browser.page_height() - sum(cards), 3700)
+        """17d held the home page under 6,000 px at 390 px wide, with a small picture beside each card's words; 17e put
+        each picture on top at the card's full width (a card about 530 px, the page 9,845 px with 13). HQ dropped the
+        6,000 px target in 17f and made the pictures 2:1 strips under 600 px: at 360 px a card is now at most 428 px
+        (it was 510) and the page 9,336 px with 15 cards (it was 9,597 with 13). What's held: a card is under 460 px
+        at 360 and 390 px, and everything that isn't a card is under 3,700 px, so the page grows by a card for each new
+        product and by nothing else."""
+        for width in (360, 390):
+            self.browser.open("/", width=width, height=844, scale=2, phone=True)
+            cards = [c["height"] for grid in self.browser.js(ROWS) for c in grid]
+            self.assertEqual(len(cards), PRODUCTS)
+            self.assertLess(max(cards), 460, f"{width} px")
+            self.assertLess(self.browser.page_height() - sum(cards), 3700, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
