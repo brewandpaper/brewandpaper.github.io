@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import EW_PAGE, FONTS, GUIDES, PAGES, US_PAGE, Page, build_into  # noqa: E402
+from test_site import DEBT_PAGE, EW_PAGE, FONTS, GUIDES, PAGES, SAVINGS_PAGE, US_PAGE, Page, build_into  # noqa: E402
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
 BUTTON_CLASSES = {"button", "button-large", "button-small", "button-outline"}
@@ -50,6 +50,8 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
         ("Book Tracker", "Book tracker · spreadsheet")]),                        # 17f
 ]
 PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
+# 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, with fewer lists
+CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE)]
 # 17f: the longest kicker that fits on one line at four across on a 1366 px screen ("End of life planner · fillable
 # PDF", "Emergency contact card · printable"); no kicker may be longer. The browser test keeps the number honest
 KICKER_MAX = 34
@@ -413,7 +415,7 @@ class Design(unittest.TestCase):
             name = g["path"].lstrip("/") + "index.html"
             raw = self.raw[name]
             items = sum(len(s.get("list", [])) for s in g["sections"])
-            self.assertGreater(items, 10, name)
+            self.assertGreater(items, 10 if name in CHECKLISTS else 0, name)
             lists = re.findall(r'<ul class="checklist">\n(.*?)</ul>', raw, re.S)
             lines = [line for block in lists for line in block.strip().split("\n")]
             self.assertEqual(len(lines), items, name)
@@ -871,14 +873,20 @@ class InABrowser(unittest.TestCase):
         each picture on top at the card's full width (a card about 530 px, the page 9,845 px with 13). HQ dropped the
         6,000 px target in 17f and made the pictures 2:1 strips under 600 px: at 360 px a card is now at most 428 px
         (it was 510) and the page 9,336 px with 15 cards (it was 9,597 with 13). What's held: a card is under 460 px
-        at 360 and 390 px, and everything that isn't a card is under 3,700 px, so the page grows by a card for each new
-        product and by nothing else."""
+        at 360 and 390 px, a guide in the list under 200 px, and everything else under 2,800 px (17h: it was 2,660 px at
+        360 px with seven guides), so the page grows by a card for each new product, a line for each new guide and by
+        nothing else."""
+        guide_list = "[...document.querySelectorAll('.guide-list li')].map(e => e.getBoundingClientRect().height)"
         for width in (360, 390):
             self.browser.open("/", width=width, height=844, scale=2, phone=True)
             cards = [c["height"] for grid in self.browser.js(ROWS) for c in grid]
             self.assertEqual(len(cards), PRODUCTS)
             self.assertLess(max(cards), 460, f"{width} px")
-            self.assertLess(self.browser.page_height() - sum(cards), 3700, f"{width} px")
+            guides = self.browser.js(guide_list)
+            self.assertEqual(len(guides), len(GUIDES))
+            self.assertLess(max(guides), 200, f"{width} px")
+            whole = self.browser.js("document.querySelector('.guide-list').getBoundingClientRect().height")
+            self.assertLess(self.browser.page_height() - sum(cards) - whole, 2800, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
@@ -1063,7 +1071,8 @@ class InABrowser(unittest.TestCase):
                 self.assertTrue(found, f"{g['path']}: {selector}")
                 self.assertEqual(set(found), {0}, f"{g['path']}: {selector} prints")
             ticks = self.browser.js(f"{boxes}('.checklist input')")
-            self.assertGreater(len(ticks), 10)
+            self.assertEqual(len(ticks), sum(len(s.get("list", [])) for s in g["sections"]), g["path"])
+            self.assertGreater(len(ticks), 10 if g["path"].lstrip("/") + "index.html" in CHECKLISTS else 0, g["path"])
             self.assertNotIn(0, ticks, "the tick boxes print")
             for selector in ("h1", ".answer", ".guide section:not(.help):not(.related) > h2", ".checklist span", ".sources li"):
                 self.assertNotIn(0, self.browser.js(f"{boxes}({selector!r})"), f"{g['path']}: {selector} is missing")

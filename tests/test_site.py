@@ -16,6 +16,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -37,15 +38,37 @@ FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegibl
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
 PICTURE_BYTES = {"card": 7_000, "card-2x": 16_000, "hero": 22_000, "hero-2x": 47_000}   # tools/prepare_assets.py
 EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-happens-file/
+SAVINGS_PAGE = "savings-challenges/index.html"          # 17h
+DEBT_PAGE = "debt-snowball-vs-avalanche/index.html"      # 17h
 PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html",
-         "moving-in-later-life/index.html", "money/index.html", "us/emergency-binder/index.html", "about/index.html",
-         "404.html"]
-GUIDES = PAGES[1:6]
+         "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, DEBT_PAGE,
+         "us/emergency-binder/index.html", "about/index.html", "404.html"]
+GUIDES = PAGES[1:8]
 US_PAGE = "us/emergency-binder/index.html"
 EMAIL = "hello@brewandpaper.co.uk"                # 17d: the only email address anywhere in the site or the repo
 OWNER = "Dominic Howarth"                         # 17d: the only personal name, and only in About's "Who we are"
 GOOGLE_FILE = "googlef54aa29df9fcb142.html"       # 17g: Google Search Console's verification file, at the site's root
 GOOGLE_LINE = b"google-site-verification: googlef54aa29df9fcb142.html"
+CLAIMS = ("the first", "the only", "#1", "best-selling", "bestseller", "best seller")
+PRICES = (r"[£$€]\s?\d", r"\d[\d,.]*\s?(dollars|pounds|USD|GBP|EUR)\b")
+# 17h: a guide's own explanations on its page: the answer, its sections, the routine and the questions and answers
+GUIDE_WORDS = re.compile(r'<p class="answer">.*?</p>|<section (?:class="(?:ritual|faq)" )?id="[^"]+">.*?</section>', re.S)
+
+
+def guide_words(g: dict) -> list[str]:
+    """A guide's own explanations, as its file has them, each link as its words."""
+    parts = [g["answer"]]
+    for s in g["sections"]:
+        parts += s.get("paras", []) + s.get("list", []) + s.get("after", [])
+    r = g["ritual"]
+    parts += [r["intro"], *r["steps"], r["after"]]
+    for q in g["faq"]:
+        parts += [q["q"], q["a"]]
+    return [build.LINK.sub(r"\1", part) for part in parts]
+
+
+def sentences(text: str) -> list[str]:
+    return re.split(r"(?<=[.?!:])\s+", text)
 
 
 class Page(HTMLParser):
@@ -360,7 +383,8 @@ class Built(unittest.TestCase):
         for name in ("what-exists-register/index.html", "moving-in-later-life/index.html"):
             self.assertIn(f'href="{new}"', self.raw[name], f"{name}: its link in the text and under More guides")
         self.assertEqual([g["path"] for g in self.site.guides],
-                         [new, "/what-exists-register/", "/moving-in-later-life/", "/money/", "/us/emergency-binder/"],
+                         [new, "/what-exists-register/", "/moving-in-later-life/", "/money/", "/savings-challenges/",
+                          "/debt-snowball-vs-avalanche/", "/us/emergency-binder/"],
                          "the other guides keep their addresses")
 
     def test_the_excel_year_is_only_claimed_for_the_files_that_state_it(self):
@@ -445,18 +469,41 @@ class Built(unittest.TestCase):
             self.assertIn(p["name"], llms)
 
     # 3. words we never use --------------------------------------------------------------------------------------
+    def assert_no_claims_or_prices(self, text: str, where: str):
+        for phrase in CLAIMS:
+            self.assertNotIn(phrase, text.lower(), f"{where}: {phrase}")
+        for price in PRICES:
+            self.assertNotRegex(text, price, f"{where}: a price")
+
     def test_no_claims_prices_ratings_testimonials_or_products_that_arent_live(self):
+        """No claims and no prices anywhere we talk about our files. A guide's own explanations are the exception
+        (17h): there, amounts and "the first" are arithmetic ("£10 across the first four weeks", "the first debt
+        clears in month 13"), so they're checked sentence by sentence, and a sentence that names one of our files, the
+        shop or Etsy is held to the rule."""
         for name, page in self.pages.items():
             text = page.visible
-            for phrase in ("the first", "the only", "#1", "best-selling", "bestseller", "best seller"):
-                self.assertNotIn(phrase, text.lower(), f"{name}: {phrase}")
-            self.assertNotRegex(text, r"[£$€]\s?\d", f"{name}: a price")
-            self.assertNotRegex(text, r"\d[\d,.]*\s?(dollars|pounds|USD|GBP|EUR)\b", f"{name}: a price")
+            if name in GUIDES:
+                rest = GUIDE_WORDS.sub("", self.raw[name])
+                self.assertIn("How Brew &amp; Paper can help", rest, name)
+                self.assertNotIn('class="answer"', rest, name)
+                self.assertNotIn('class="ritual"', rest, name)
+                self.assertNotIn('id="questions"', rest, name)
+                self.assert_no_claims_or_prices(Page(rest).visible, name)
+            else:
+                self.assert_no_claims_or_prices(text, name)
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
             self.assertNotIn("<blockquote", self.raw[name], name)
             self.assertNotIn("<q>", self.raw[name], name)
             for product in NOT_LIVE:
                 self.assertNotIn(product.lower(), text.lower(), f"{name}: {product} isn't live")
+        ours = [p["name"].lower() for p in self.site.products.values()] + ["brew & paper", "etsy"]
+        named = 0
+        for g in self.site.guides:
+            for sentence in (s for part in guide_words(g) for s in sentences(part)):
+                if any(word in sentence.lower() for word in ours):
+                    named += 1
+                    self.assert_no_claims_or_prices(sentence, g["path"])
+        self.assertGreater(named, 0, "the sentences that name our files are found, and checked")
 
     def test_life_admin_pages_avoid_will_as_a_verb_where_it_could_mean_the_document(self):
         for name in (EW_PAGE, "what-exists-register/index.html", US_PAGE,
@@ -765,10 +812,10 @@ class Built(unittest.TestCase):
         self.assertEqual((self.out / GOOGLE_FILE).read_bytes(), (ROOT / build.AS_THEY_ARE / GOOGLE_FILE).read_bytes())
 
     def test_the_verification_file_is_in_no_sitemap_llms_txt_or_page(self):
-        """17g section 1: it isn't a page, so the sitemap still lists exactly the seven pages, and neither the sitemap,
-        llms.txt nor any page names it."""
+        """17g section 1: it isn't a page, so the sitemap lists exactly the pages (seven then, nine since 17h), and
+        neither the sitemap, llms.txt nor any page names it."""
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertEqual(sitemap.count("<loc>"), 7)
+        self.assertEqual(sitemap.count("<loc>"), 9)
         for path, text in self.all_text_files():
             if path.name != GOOGLE_FILE:
                 for word in (GOOGLE_FILE, GOOGLE_FILE.removesuffix(".html"), "google-site-verification"):
@@ -849,6 +896,137 @@ class Built(unittest.TestCase):
             found = [m.group(0) for m in re.finditer(pattern, text)]
             self.assertEqual(found, [], f"UK wording on the US page: {found}")
 
+    # 17h: two new guides, savings challenges and snowball vs avalanche ---------------------------------------
+    NEW_GUIDES = {SAVINGS_PAGE: "/savings-challenges/", DEBT_PAGE: "/debt-snowball-vs-avalanche/"}
+
+    def new_guide(self, path: str) -> dict:
+        return next(g for g in self.site.guides if g["path"] == path)
+
+    def test_both_new_guides_build_with_one_canonical_address_and_no_noindex(self):
+        """17h: each has an h1, a description, an answer and one canonical URL, and neither has noindex."""
+        for name, path in self.NEW_GUIDES.items():
+            page, raw = self.pages[name], self.raw[name]
+            self.assertEqual(page.headings["h1"], [self.new_guide(path)["h1"]], name)
+            self.assertTrue(page.meta("description"), name)
+            self.assertEqual(raw.count('<p class="answer">'), 1, name)
+            canonical = [a["href"] for tag, a in page.tags if tag == "link" and a.get("rel") == "canonical"]
+            self.assertEqual(canonical, ["https://brewandpaper.co.uk" + path], name)
+            self.assertNotIn("noindex", raw, name)
+            self.assertEqual(self.new_guide(path)["published"], "2026-12-04", name)
+            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-04", name)
+
+    def test_the_new_guides_come_straight_after_the_money_guide_everywhere(self):
+        """17h: in the sitemap, llms.txt, the home page's guide list and About's, and among the money guide's related
+        links."""
+        want = ["/money/", "/savings-challenges/", "/debt-snowball-vs-avalanche/", "/us/emergency-binder/"]
+        base = "https://brewandpaper.co.uk"
+
+        def in_order(found):
+            return [p for p in found if p in want]
+
+        sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertEqual(in_order(re.findall(rf"<loc>{base}(/[^<]*)</loc>", sitemap)), want)
+        llms = (self.out / "llms.txt").read_text(encoding="utf-8")
+        self.assertEqual(in_order(re.findall(rf"\]\({base}(/[^)]*)\)", llms)), want)
+        home = self.raw["index.html"]
+        guide_list = home[home.index('<ul class="guide-list">'):]
+        self.assertEqual(in_order(re.findall(r'<a href="(/[^"#]*)"', guide_list[:guide_list.index("</ul>")])), want)
+        about = self.raw["about/index.html"]
+        self.assertEqual(in_order(re.findall(r'<a href="(/[^"#]*)"', about[about.index('<section id="guides">'):])), want)
+        money = self.new_guide("/money/")
+        self.assertEqual(money["related"], ["/what-exists-register/", "/savings-challenges/",
+                                            "/debt-snowball-vs-avalanche/"])
+        more = self.raw["money/index.html"]
+        more = more[more.index('id="more-guides"'):]
+        for path in ("/savings-challenges/", "/debt-snowball-vs-avalanche/"):
+            self.assertIn(f'<li><a href="{path}">{build.esc(self.new_guide(path)["h1"])}</a></li>', more, path)
+
+    def test_every_source_in_the_debt_guide_is_an_absolute_https_address(self):
+        """17h: five sources, each https with a host, checked by HQ on 4 December 2026; the two advice links in the
+        text go to two of them."""
+        g = self.new_guide("/debt-snowball-vs-avalanche/")
+        self.assertEqual(len(g["sources"]), 5)
+        urls = [s["url"] for s in g["sources"]]
+        for s in g["sources"]:
+            parts = urlsplit(s["url"])
+            self.assertEqual((parts.scheme, bool(parts.netloc)), ("https", True), s["text"])
+            self.assertEqual(s["checked"], "2026-12-04", s["text"])
+        raw = self.raw[DEBT_PAGE]
+        for words, url in (("GOV.UK", urls[2]), ("MoneyHelper&#x27;s debt advice locator", urls[3])):
+            self.assertIn(f'<a href="{url}" rel="noopener">{words}</a>', raw)
+        self.assertIn("This guide is arithmetic and a routine", self.pages[SAVINGS_PAGE].visible)
+        self.assertEqual(self.new_guide("/savings-challenges/")["sources"], [])
+
+    def test_each_new_guides_files_are_in_products_json(self):
+        """17h: the Savings Challenge Tracker and the 2027 pack (UK first, the US edition as its "Also" link), and the
+        Debt Payoff Tracker and the colouring pack, each card as on the home page."""
+        for path, keys in (("/savings-challenges/", ["savings-challenge-tracker", "savings-challenge-pack"]),
+                           ("/debt-snowball-vs-avalanche/", ["debt-payoff-tracker", "debt-payoff-colouring-pack"])):
+            self.assertEqual(self.new_guide(path)["help"]["products"], keys, path)
+            for key in keys:
+                self.assertIn(key, self.site.products, path)
+        pack = self.site.products["savings-challenge-pack"]["links"]
+        self.assertEqual([link["key"] for link in pack], ["savings-challenge-pack-uk", "savings-challenge-pack-us"])
+        listings = self.site.links["listings"]
+        raw = self.raw[SAVINGS_PAGE]
+        self.assertLess(raw.index(f'/listing/{listings["savings-challenge-pack-uk"]}"'),
+                        raw.index(f'Also: <a href="https://brewandpaper.etsy.com/listing/'
+                                  f'{listings["savings-challenge-pack-us"]}"'))
+
+    def test_the_worked_example_is_hqs_to_the_month_and_the_pound(self):
+        """17h: three debts and 300 a month; interest each month at the APR divided by 12, minimums fixed, the rest on
+        one debt at a time. The guide's months and interest are what this works out."""
+        debts = {"store card": (500, 0.199, 20), "card A": (2000, 0.299, 60), "card B": (3500, 0.249, 90)}
+
+        def pay_off(order):
+            owed = {k: float(d[0]) for k, d in debts.items()}
+            interest, month, first = 0.0, 0, None
+            while any(v > 0.005 for v in owed.values()):
+                month += 1
+                for k in owed:                              # a month's interest
+                    added = owed[k] * debts[k][1] / 12
+                    owed[k] += added
+                    interest += added
+                left = 300.0
+                for k in owed:                              # every minimum
+                    pay = min(owed[k], debts[k][2])
+                    owed[k] -= pay
+                    left -= pay
+                for k in order:                             # the rest, one debt at a time
+                    pay = min(owed[k], left)
+                    owed[k] -= pay
+                    left -= pay
+                if first is None and any(v <= 0.005 for v in owed.values()):
+                    first = month
+            return month, interest, first
+
+        avalanche = pay_off(["card A", "card B", "store card"])
+        snowball = pay_off(["store card", "card A", "card B"])
+        self.assertEqual((avalanche[0], round(avalanche[1]), avalanche[2]), (27, 1873, 13))
+        self.assertEqual((snowball[0], round(snowball[1]), snowball[2]), (27, 1946, 4))
+        text = self.pages[DEBT_PAGE].visible
+        self.assertIn("debt-free in 27 months, with about £1,873 in interest. The first debt clears in month 13.", text)
+        self.assertIn("debt-free in 27 months, with about £1,946 in interest. The first debt clears in month 4.", text)
+        self.assertEqual(round(snowball[1] - avalanche[1]), 73)
+        self.assertIn("The avalanche saved about £73. The snowball cleared its first debt nine months sooner.", text)
+        self.assertEqual(avalanche[2] - snowball[2], 9)
+
+    def test_the_savings_totals_are_the_arithmetic(self):
+        """17h: "We worked out every total ourselves": each figure the savings guide gives, worked out here."""
+        weeks = range(1, 53)
+        days_2027 = 365
+        figures = {"£1,378": sum(weeks), "£10 across the first four weeks": sum(weeks[:4]),
+                   "£202 across the last four": sum(weeks[-4:]), "£5,050": sum(range(1, 101)),
+                   "saves £1,275": sum(range(1, 51)), "up to £3.65 on 31 December": days_2027 / 100,
+                   "£667.95": days_2027 * (days_2027 + 1) / 2 / 100, "about £101 a week": sum(range(1, 101)) / 50,
+                   "about £12.80 a week": round(days_2027 * (days_2027 + 1) / 2 / 100 / (days_2027 / 7), 1),
+                   "which saves £689": sum(weeks) / 2}
+        text = self.pages[SAVINGS_PAGE].visible
+        for words, value in figures.items():
+            self.assertIn(words, text)
+            shown = float(re.search(r"£([\d,.]+)", words).group(1).replace(",", ""))
+            self.assertAlmostEqual(shown, value, places=2, msg=words)
+
     # 8. contrast -----------------------------------------------------------------------------------------------
     def test_body_text_and_buttons_meet_wcag_aa(self):
         css = (ROOT / "assets" / "site.css").read_text(encoding="utf-8")
@@ -923,7 +1101,7 @@ class Launch(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "each once")
         noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
         self.assertEqual(noindex, ["404.html"])
-        self.assertEqual(len(served), 7)
+        self.assertEqual(len(served), 9, "17h: home, seven guides and About")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:

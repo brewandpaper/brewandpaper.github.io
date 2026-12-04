@@ -1,0 +1,76 @@
+{
+  "order": 5,
+  "path": "/savings-challenges/",
+  "lang": "en-GB",
+  "title": "2027 savings challenges: 52-week, 100 envelope and 1p a day",
+  "description": "How the 52-week, 100 envelope and 1p a day savings challenges work, what each one saves by the end of 2027, and how to pick one you'll finish.",
+  "summary": "Three popular savings challenges, what each one saves, and how to choose.",
+  "eyebrow": "A guide for anywhere, written in the UK",
+  "crumb": "2027 savings challenges",
+  "h1": "Which 2027 savings challenge should you do?",
+  "answer": "Pick the challenge that fits your pay. The 52-week challenge saves £1,378 by putting away £1 more each week. The 100 envelope challenge saves £5,050 but needs bigger amounts. The 1p a day challenge saves £667.95 over 2027 in small daily steps. If December is tight, do the 52-week challenge in reverse.",
+  "sections": [
+    {
+      "h2": "The three challenges, side by side",
+      "list": [
+        "52-week challenge: save £1 in week 1, £2 in week 2, and so on up to £52 in week 52. Total: £1,378.",
+        "100 envelope challenge: number 100 envelopes from 1 to 100. Pick one at random, save that amount, and keep going until all 100 are done. Total: £5,050.",
+        "1p a day challenge: save 1p on 1 January, 2p on 2 January, and so on up to £3.65 on 31 December. Total over 2027's 365 days: £667.95."
+      ]
+    },
+    {
+      "h2": "The catch with the 52-week challenge",
+      "paras": [
+        "It saves the least at the start and the most at the end: £10 across the first four weeks, and £202 across the last four, just as Christmas costs arrive. If that would be hard, do it in reverse: start with £52 in January and finish with £1 in December. The total is the same."
+      ]
+    },
+    {
+      "h2": "Making the 100 envelope challenge fit",
+      "list": [
+        "One envelope a day finishes in 100 days, but some days need up to £100.",
+        "Two envelopes a week finishes in 50 weeks, at about £101 a week on average.",
+        "Half the challenge, envelopes 1 to 50, saves £1,275."
+      ]
+    },
+    {
+      "h2": "Which one to pick",
+      "list": [
+        "Paid weekly, and you like a routine: the 52-week challenge, or its reverse.",
+        "Paid monthly: add up that month's weeks of the 52-week challenge, and save it all on payday.",
+        "Money's tight: the 1p a day challenge. It starts at pennies and averages about £12.80 a week.",
+        "Want a bigger total, and can afford it: the 100 envelope challenge, or half of it."
+      ]
+    },
+    {
+      "h2": "Where to keep the money",
+      "paras": [
+        "Keep it in a separate savings account, so it's out of sight of your day-to-day spending. If you use real envelopes, move the cash to the bank every few weeks rather than keeping a lot at home."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a five-minute Sunday save",
+    "intro": "A challenge only works if it's regular, so make it part of your week:",
+    "steps": [
+      "Choose the same day each week, such as Sunday.",
+      "Make a brew, and move this week's amount to your savings account.",
+      "Colour in or tick off this week's box.",
+      "Look at your total so far."
+    ],
+    "after": "Missed a week? Save both amounts next week, or skip it and carry on. Finishing most of a challenge still beats not starting."
+  },
+  "help": {
+    "intro": "Our Savings Challenge Tracker is a spreadsheet for Excel and Google Sheets. It has six challenges that colour themselves in as you log each saving, including the 52-week, 100 envelope and penny a day. Prefer paper? The 2027 Savings Challenge pack has 12 trackers to colour in.",
+    "products": ["savings-challenge-tracker", "savings-challenge-pack"]
+  },
+  "faq": [
+    {"q": "When should I start?", "a": "Any week. Count by week or day number rather than the date, and a challenge started in March simply ends the next March."},
+    {"q": "Does it work in dollars or euros?", "a": "Yes. The numbers are the same in any currency: $1,378 for the 52-week challenge."},
+    {"q": "What if I can't keep up?", "a": "Do a smaller version: half the 100 envelopes, or the 52-week challenge in 50p steps, which saves £689."}
+  ],
+  "related": ["/money/", "/debt-snowball-vs-avalanche/"],
+  "sources": [],
+  "no_sources": "This guide is arithmetic and a routine, so it doesn't rely on any official facts. We worked out every total ourselves.",
+  "published": "2026-12-04",
+  "reviewed": "2026-12-04"
+}

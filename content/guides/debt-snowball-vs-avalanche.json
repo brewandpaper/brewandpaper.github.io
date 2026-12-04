@@ -1,0 +1,85 @@
+{
+  "order": 6,
+  "path": "/debt-snowball-vs-avalanche/",
+  "lang": "en-GB",
+  "title": "Debt snowball vs avalanche: which pays off debt faster?",
+  "description": "How the debt snowball and debt avalanche methods work, a worked example with three cards, and how to choose the one you'll stick with.",
+  "summary": "Two ways to order your debts, a worked example, and how to choose.",
+  "eyebrow": "A guide for anywhere, written in the UK",
+  "crumb": "Debt snowball vs avalanche",
+  "h1": "Debt snowball or debt avalanche: which should you use?",
+  "answer": "Both methods have you pay the minimum on every debt and put everything extra on one debt at a time. The avalanche goes for the highest interest rate first, so it costs least. The snowball goes for the smallest balance first, so you clear a debt sooner. In our example the avalanche saved about £73 in interest, and the snowball cleared its first debt nine months earlier.",
+  "sections": [
+    {
+      "h2": "How each method works",
+      "list": [
+        "Debt avalanche: list your debts from the highest interest rate (APR) to the lowest. Pay the minimum on all of them, and put every spare pound on the top one. When it's cleared, move what you were paying it onto the next.",
+        "Debt snowball: the same, but list your debts from the smallest balance to the largest.",
+        "Both: keep paying the same total each month. As each debt clears, its payment rolls on to the next one, which is what makes the snowball grow."
+      ]
+    },
+    {
+      "h2": "A worked example",
+      "paras": [
+        "Three debts, and £300 a month to pay them: a store card with £500 at 19.9% APR (minimum £20), card A with £2,000 at 29.9% (minimum £60) and card B with £3,500 at 24.9% (minimum £90)."
+      ],
+      "list": [
+        "Avalanche, card A first: debt-free in 27 months, with about £1,873 in interest. The first debt clears in month 13.",
+        "Snowball, store card first: debt-free in 27 months, with about £1,946 in interest. The first debt clears in month 4."
+      ],
+      "after": [
+        "The avalanche saved about £73. The snowball cleared its first debt nine months sooner. We worked this out with interest added monthly at the APR divided by 12, and with fixed minimum payments. Real cards usually work out interest daily, and their minimums change, so your own figures will differ."
+      ]
+    },
+    {
+      "h2": "Which one should you choose?",
+      "paras": [
+        "When the gap is small, as it often is, choose the one you'll keep going with. A US study of people in a debt settlement programme found that those who closed whole accounts were more likely to clear all their debt, whatever the size of those accounts (Gal and McShane, 2012). That backs the snowball's quick wins.",
+        "If one debt has a much higher rate than the rest, or the balances are large, the avalanche can save a lot more. Try both with your own numbers and compare."
+      ]
+    },
+    {
+      "h2": "In the UK, priority debts come first",
+      "paras": [
+        "Some bills have more serious consequences if you fall behind: for example rent or mortgage, council tax, gas and electricity, court fines, and money owed to HMRC. MoneyHelper and Citizens Advice say to deal with these priority debts first. Then use a snowball or avalanche on the rest, such as credit and store cards, overdrafts and personal loans.",
+        "If you're struggling to make your minimum payments, get free debt advice before you choose a method. You can find free, confidential advice through [GOV.UK](https://www.gov.uk/debt-advice) or [MoneyHelper's debt advice locator](https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator)."
+      ]
+    },
+    {
+      "h2": "0% offers",
+      "paras": [
+        "A 0% balance transfer or purchase offer has no interest for now, so the avalanche puts it last. Note the date the offer ends, and change its rate then, because your order may change."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a monthly statement check",
+    "intro": "A plan only stays true if you keep it up to date. Once a month, when your statements arrive:",
+    "steps": [
+      "Make a brew, and open each statement.",
+      "Write down each debt's new balance and what you paid.",
+      "Check your order still makes sense, for example when a 0% offer ends.",
+      "Look at your debt-free date and how many debts are left."
+    ],
+    "after": "If a month goes wrong, pay the minimums and pick it up next month. The plan bends; it doesn't break."
+  },
+  "help": {
+    "intro": "Our Debt Payoff Tracker is a spreadsheet for Excel and Google Sheets. Type in your debts and what you can pay, then pick snowball, avalanche or your own order. It shows your debt-free date, and updates it each month from your statements. Prefer paper? The Debt Payoff Colouring Pack has four trackers to colour in.",
+    "products": ["debt-payoff-tracker", "debt-payoff-colouring-pack"]
+  },
+  "faq": [
+    {"q": "Which is faster, snowball or avalanche?", "a": "The avalanche usually costs less interest and is rarely slower, because it clears the most expensive debt first. In many real cases the difference is small: in our example, both took 27 months."},
+    {"q": "What if I can't afford the minimum payments?", "a": "Don't pick a method yet. Get free debt advice first, through GOV.UK or MoneyHelper."},
+    {"q": "Does this work outside the UK?", "a": "Yes, the methods work the same anywhere. The advice about priority debts is for the UK. Elsewhere, check your own country's free debt advice service."}
+  ],
+  "related": ["/money/", "/savings-challenges/"],
+  "sources": [
+    {"text": "MoneyHelper: How to prioritise your debts", "url": "https://www.moneyhelper.org.uk/en/everyday-money/credit/how-to-prioritise-your-debts", "checked": "2026-12-04"},
+    {"text": "Citizens Advice: Work out which debts to deal with first", "url": "https://www.citizensadvice.org.uk/debt-and-money/help-with-debt/dealing-with-your-debts/work-out-which-debts-to-deal-with-first/", "checked": "2026-12-04"},
+    {"text": "GOV.UK: Get free debt advice", "url": "https://www.gov.uk/debt-advice", "checked": "2026-12-04"},
+    {"text": "MoneyHelper: Debt advice locator", "url": "https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator", "checked": "2026-12-04"},
+    {"text": "Gal, D. and McShane, B. (2012), “Can Fighting Small Battles Help Win the War? Evidence from Consumer Debt Management”, Journal of Marketing Research, pages 487 to 501", "url": "https://www.kellogg.northwestern.edu/academics-research/research/detail/2012/can-fighting-small-battles-help-win-the-war-evidence", "checked": "2026-12-04"}
+  ],
+  "published": "2026-12-04",
+  "reviewed": "2026-12-04"
+}
