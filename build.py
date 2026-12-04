@@ -40,7 +40,14 @@ AI_LINE = ("We use AI tools to help draft and build our files and this website. 
            "hand before it goes on sale.")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 SOCIAL = (("instagram_url", "Instagram"), ("pinterest_url", "Pinterest"))     # the footer's links, in this order
-PRINT_TIP = "This checklist prints neatly: use Print in your browser's menu."
+# a guide's kind (17i): a checklist guide, the default, is mostly tick boxes; an explainer is mostly explanation, so its
+# print line and its "Short of time?" line say what it is
+KINDS = ("checklist", "explainer")
+PRINT_TIP = {"checklist": "This checklist prints neatly: use Print in your browser's menu.",
+             "explainer": "This guide prints neatly: use Print in your browser's menu."}
+CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "does the working out for you."}
+# a section's list style (17i): tick boxes, the default, or plain bullets for a list that explains rather than asks
+STYLES = ("checklist", "bullets")
 NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find the documents that do."
 CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, and <key>-2x.webp at twice each way (tools/prepare_assets.py)
 HERO_SIZE = (560, 440)       # assets/img/hero.webp and hero-2x.webp
@@ -297,8 +304,15 @@ class Site:
                 f'aria-label="{esc(first["label"])}: {esc(p["name"])}">{esc(first["label"])}</a>')
         if first["label"] != "See it on Etsy":
             link += "".join(f", or the {self.edition(p, other)}" for other in more)
-        return (f'<p class="callout"><strong>Short of time?</strong> Our {name} has this checklist already laid out. '
+        return (f'<p class="callout"><strong>Short of time?</strong> Our {name} {CALLOUT[self.kind(g)]} '
                 f'{link}.</p>')
+
+    @staticmethod
+    def kind(g: dict) -> str:
+        kind = g.get("kind", "checklist")
+        if kind not in KINDS:
+            raise ValueError(f"{g['path']}: kind {kind!r} isn't one of {KINDS}")
+        return kind
 
     def guide(self, g: dict) -> str:
         us = g["lang"] == "en-US"
@@ -309,13 +323,19 @@ class Site:
                  f'</span> {esc(g["crumb"])}</nav>',
                  f'<p class="eyebrow">{esc(g["eyebrow"])}</p>', f'<h1>{esc(g["h1"])}</h1>',
                  f'<p class="answer">{self.inline(g["answer"])}</p>',
-                 f'<p class="print-tip">{esc(PRINT_TIP)}</p>',
+                 f'<p class="print-tip">{esc(PRINT_TIP[self.kind(g)])}</p>',
                  f'<nav class="toc" aria-label="On this page">\n<h2 class="toc-heading">On this page</h2>\n<ul>\n{toc}\n'
                  f'<li><a href="#questions">Questions and answers</a></li>\n</ul>\n</nav>',
                  self.callout(g)]
         for s in g["sections"]:
             body = "".join(f"<p>{self.inline(p)}</p>\n" for p in s.get("paras", []))
-            if s.get("list"):
+            style = s.get("style", "checklist")
+            if style not in STYLES:
+                raise ValueError(f"{g['path']}: {s['h2']!r} has style {style!r}, not one of {STYLES}")
+            if s.get("list") and style == "bullets":
+                items = "".join(f"<li>{self.inline(i)}</li>\n" for i in s["list"])
+                body += f'<ul class="bullets">\n{items}</ul>\n'
+            elif s.get("list"):
                 # real tick boxes (17d): each item is its own label, so the whole line is the place to tap. Nothing
                 # is saved, and nothing needs JavaScript
                 body += '<ul class="checklist">\n' + "".join(

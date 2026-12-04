@@ -226,6 +226,10 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .checklist input:checked::before { transform: scale(1); }
 .checklist input:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
 
+/* plain bullets (17i), for a list that explains rather than one to tick off */
+.bullets { padding-left: 1.4rem; }
+.bullets li { margin: var(--s1) 0; }
+
 .ritual { background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--brew);
   border-radius: 0.6rem; padding: var(--s1) var(--s3); margin-top: var(--s5); }
 .ritual h2 { margin-top: var(--s2); }
@@ -319,7 +323,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
   h2 { font-size: 14pt; margin-top: 14pt; }
   h2, h3 { break-after: avoid; }
   .answer { font-size: 12pt; }
-  .checklist li { break-inside: avoid; }
+  .checklist li, .bullets li { break-inside: avoid; }
   .checklist label { min-height: 0; padding: 2pt 0; }
   .checklist input { width: 12pt; height: 12pt; margin-top: 2pt; border: 1pt solid #000; background: #fff;
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }

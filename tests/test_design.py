@@ -50,7 +50,8 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
         ("Book Tracker", "Book tracker · spreadsheet")]),                        # 17f
 ]
 PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
-# 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, with fewer lists
+# 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, and since 17i their
+# lists are plain bullets
 CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE)]
 # 17f: the longest kicker that fits on one line at four across on a 1366 px screen ("End of life planner · fillable
 # PDF", "Emergency contact card · printable"); no kicker may be longer. The browser test keeps the number honest
@@ -60,6 +61,11 @@ WHICH = [("Every account, pension and policy listed, with totals kept for you", 
          ("Both, so the detail and the summary sit together", "Register and File set")]
 FACTS = ["Instant download from Etsy", "Works in Excel, Google Sheets or any PDF app", "Never asks for passwords"]
 CARD = re.compile(r'<article class="card card-(\w+)">\n(.*?)</article>', re.S)
+
+
+def ticked(g: dict) -> int:
+    """How many tick boxes a guide has: the items of its lists, less those shown as plain bullets (17i)."""
+    return sum(len(s.get("list", [])) for s in g["sections"] if s.get("style", "checklist") == "checklist")
 
 
 def text_of(fragment: str) -> str:
@@ -414,8 +420,11 @@ class Design(unittest.TestCase):
         for g in self.site.guides:
             name = g["path"].lstrip("/") + "index.html"
             raw = self.raw[name]
-            items = sum(len(s.get("list", [])) for s in g["sections"])
-            self.assertGreater(items, 10 if name in CHECKLISTS else 0, name)
+            items = ticked(g)
+            if name in CHECKLISTS:
+                self.assertGreater(items, 10, name)
+            else:
+                self.assertEqual(items, 0, f"{name}: 17i, an explainer's lists are plain bullets")
             lists = re.findall(r'<ul class="checklist">\n(.*?)</ul>', raw, re.S)
             lines = [line for block in lists for line in block.strip().split("\n")]
             self.assertEqual(len(lines), items, name)
@@ -434,7 +443,8 @@ class Design(unittest.TestCase):
         for g in self.site.guides:
             name = g["path"].lstrip("/") + "index.html"
             raw, page = self.raw[name], self.pages[name]
-            tip = "<p class=\"print-tip\">This checklist prints neatly: use Print in your browser&#x27;s menu.</p>"
+            what = "checklist" if name in CHECKLISTS else "guide"        # 17i
+            tip = f"<p class=\"print-tip\">This {what} prints neatly: use Print in your browser&#x27;s menu.</p>"
             self.assertEqual(raw.count(tip), 1, name)
             self.assertLess(raw.index('<p class="answer">'), raw.index(tip), name)
             self.assertLess(raw.index(tip), raw.index('<nav class="toc"'), name)
@@ -445,8 +455,9 @@ class Design(unittest.TestCase):
             self.assertLess(callout.start(), raw.index("<section "), f"{name}: before the first section")
             said = text_of(callout.group(1))
             comma = "," if "," in product["name"] else ""
-            self.assertTrue(said.startswith(f"Short of time? Our {product['name']}{comma} has this checklist already "
-                                            f"laid out. {product['links'][0]['label']}"), said)
+            offer = "has this checklist already laid out" if name in CHECKLISTS else "does the working out for you"
+            self.assertTrue(said.startswith(f"Short of time? Our {product['name']}{comma} {offer}. "
+                                            f"{product['links'][0]['label']}"), said)
             self.assertIn(f'href="{self.site.etsy(product["links"][0]["key"])}"', callout.group(1), name)
             self.assertIn('<section class="help" id="help">', raw, f"{name}: the full card stays at the bottom")
             self.assertNotIn("<button", raw, f"{name}: a print button would need JavaScript")
@@ -1071,14 +1082,21 @@ class InABrowser(unittest.TestCase):
                 self.assertTrue(found, f"{g['path']}: {selector}")
                 self.assertEqual(set(found), {0}, f"{g['path']}: {selector} prints")
             ticks = self.browser.js(f"{boxes}('.checklist input')")
-            self.assertEqual(len(ticks), sum(len(s.get("list", [])) for s in g["sections"]), g["path"])
-            self.assertGreater(len(ticks), 10 if g["path"].lstrip("/") + "index.html" in CHECKLISTS else 0, g["path"])
+            self.assertEqual(len(ticks), ticked(g), g["path"])
+            checklist = g["path"].lstrip("/") + "index.html" in CHECKLISTS
+            if checklist:
+                self.assertGreater(len(ticks), 10, g["path"])
+            else:
+                self.assertEqual(ticks, [], g["path"])
             self.assertNotIn(0, ticks, "the tick boxes print")
-            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related) > h2", ".checklist span", ".sources li"):
+            item = ".checklist span" if checklist else ".bullets li"            # 17i: an explainer's plain bullets
+            self.assertTrue(self.browser.js(f"{boxes}({item!r})"), f"{g['path']}: {item}")
+            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related) > h2", item, ".sources li"):
                 self.assertNotIn(0, self.browser.js(f"{boxes}({selector!r})"), f"{g['path']}: {selector} is missing")
-            colours = self.browser.js("""(() => { const c = s => getComputedStyle(document.querySelector(s));
+            box = "'.checklist input').borderTopColor" if checklist else "'.bullets li').color"
+            colours = self.browser.js(f"""(() => {{ const c = s => getComputedStyle(document.querySelector(s));
                 return [c('body').backgroundColor, c('body').color, c('h1').color, c('.guide section > h2').color,
-                        c('.checklist input').borderTopColor, c('.checklist span').color] })()""")
+                        c({box}, c({item!r}).color] }})()""")
             self.assertEqual(colours, [WHITE, BLACK, BLACK, BLACK, BLACK, BLACK], g["path"])
             self.assertEqual(self.browser.js("document.documentElement.scrollWidth"), 794, g["path"])
         self.browser.ws.call("Emulation.setEmulatedMedia", media="")

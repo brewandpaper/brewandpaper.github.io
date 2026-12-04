@@ -105,7 +105,7 @@
       "outcome": "Six savings challenges that fill themselves in as you save.",
       "format": "Spreadsheet for Excel and Google Sheets",
       "alt": "The Savings Challenge Tracker's Challenges tab on a tablet and a phone.",
-      "guide": "/money/",
+      "guide": "/savings-challenges/",
       "links": [
         {"key": "savings-challenge-tracker", "label": "See it on Etsy"}
       ]
@@ -119,7 +119,7 @@
       "outcome": "See your debt-free date, and keep it true with each month's statement.",
       "format": "Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own order",
       "alt": "The Debt Payoff Tracker's Debts tab on a tablet, with its Log on a phone beside it.",
-      "guide": "/money/",
+      "guide": "/debt-snowball-vs-avalanche/",
       "links": [
         {"key": "debt-payoff-tracker", "label": "See it on Etsy"}
       ]
@@ -133,7 +133,7 @@
       "outcome": "Eight savings challenges for 2027 to colour in as you save.",
       "format": "Printable PDF · A4, US Letter and A6 cards",
       "alt": "Three pages of the 2027 Savings Challenge pack, with a teacup and a coffee jar drawn as grids to colour in.",
-      "guide": "/money/",
+      "guide": "/savings-challenges/",
       "links": [
         {"key": "savings-challenge-pack-uk", "label": "See the UK edition on Etsy"},
         {"key": "savings-challenge-pack-us", "short": "US edition"}
@@ -148,7 +148,7 @@
       "outcome": "Four trackers to colour in and a payments log, for paying your debts down.",
       "format": "Printable PDF · A4, US Letter and A6 cards",
       "alt": "Three pages of the Debt Payoff Colouring Pack, with a teapot and a cafetière drawn as grids to colour in.",
-      "guide": "/money/",
+      "guide": "/debt-snowball-vs-avalanche/",
       "links": [
         {"key": "debt-payoff-colouring-pack", "label": "See it on Etsy"}
       ]

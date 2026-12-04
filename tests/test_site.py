@@ -839,7 +839,10 @@ class Built(unittest.TestCase):
             self.assertEqual(p["family"], "money", name)
             want = [f"https://brewandpaper.etsy.com/listing/{listings[link['key']]}" for link in p["links"]]
             self.assertEqual(re.findall(r'href="(https://brewandpaper\.etsy\.com[^"]*)"', card), want, name)
-            self.assertNotIn("card-guide", card, f"{name}: no link to the page it's on")
+            if p["guide"] == "/money/":
+                self.assertNotIn("card-guide", card, f"{name}: no link to the page it's on")
+            else:       # 17i: the Savings Challenge Tracker reads the savings guide
+                self.assertIn(f'<p class="card-guide"><a href="{p["guide"]}" ', card, name)
 
             def words(c):     # its picture's words, kicker, name, format, sentence, button and "Also" line
                 return (re.search(r'alt="[^"]*"', c).group(0), c[c.index('<div class="card-text">'):c.index(
@@ -1026,6 +1029,94 @@ class Built(unittest.TestCase):
             self.assertIn(words, text)
             shown = float(re.search(r"£([\d,.]+)", words).group(1).replace(",", ""))
             self.assertAlmostEqual(shown, value, places=2, msg=words)
+
+    # 17i: HQ's answers on the two new guides -----------------------------------------------------------------
+    BULLETS = {SAVINGS_PAGE: ["The three challenges, side by side", "Making the 100 envelope challenge fit",
+                              "Which one to pick"],
+               DEBT_PAGE: ["How each method works", "A worked example"]}
+
+    def test_hqs_explainer_lists_are_plain_bullets_and_nothing_else_changes(self):
+        """17i: a section's `style` may be "bullets" (tick boxes stay the default). HQ named five lists, the worked
+        example's two results among them; every other list on every guide keeps its tick boxes, and the routines stay
+        numbered steps."""
+        for g in self.site.guides:
+            name = g["path"].lstrip("/") + "index.html"
+            raw = self.raw[name]
+            bullets = [s["h2"] for s in g["sections"] if s.get("style") == "bullets"]
+            self.assertEqual(bullets, self.BULLETS.get(name, []), name)
+            self.assertEqual({s.get("style", "checklist") for s in g["sections"]} - {"checklist", "bullets"}, set())
+            blocks = re.findall(r'<ul class="bullets">\n(.*?)</ul>', raw, re.S)
+            self.assertEqual(len(blocks), len(bullets), name)
+            for block, h2 in zip(blocks, bullets):
+                items = next(s["list"] for s in g["sections"] if s["h2"] == h2)
+                self.assertEqual(block, "".join(f"<li>{self.site.inline(i)}</li>\n" for i in items), h2)
+            ritual = raw[raw.index('<section class="ritual"'):]
+            ritual = ritual[:ritual.index("</section>")]
+            self.assertEqual(ritual.count("<li>"), len(g["ritual"]["steps"]), name)
+            self.assertIn("<ol>", ritual, name)
+            self.assertNotIn("<input", ritual, name)
+        debt = self.raw[DEBT_PAGE]
+        for result in ("<li>Avalanche, card A first: debt-free in 27 months", "<li>Snowball, store card first: "):
+            self.assertIn(result, debt)
+        for name in self.BULLETS:
+            self.assertNotIn("<input", self.raw[name], f"{name}: every list on it is bullets")
+        g = json.loads(json.dumps(self.new_guide("/savings-challenges/")))
+        g["sections"][0]["style"] = "stars"
+        with self.assertRaises(ValueError):
+            self.site.guide(g)
+
+    def test_the_explainer_guides_print_and_short_of_time_lines(self):
+        """17i: on the two explainer guides only, "This guide prints neatly" and "… does the working out for you";
+        the five checklist guides keep their lines."""
+        explainers = {SAVINGS_PAGE: "Savings Challenge Tracker", DEBT_PAGE: "Debt Payoff Tracker"}
+        for g in self.site.guides:
+            name = g["path"].lstrip("/") + "index.html"
+            text = self.pages[name].visible
+            if name in explainers:
+                self.assertEqual(g["kind"], "explainer", name)
+                self.assertIn("This guide prints neatly: use Print in your browser's menu.", text)
+                self.assertIn(f"Short of time? Our {explainers[name]} does the working out for you. See it on Etsy",
+                              text)
+                self.assertNotIn("this checklist", text.lower(), name)
+            else:
+                self.assertNotIn("kind", g, name)
+                self.assertIn("This checklist prints neatly: use Print in your browser's menu.", text)
+                self.assertIn("has this checklist already laid out.", text)
+                self.assertNotIn("does the working out for you", text)
+        self.assertEqual(len(explainers) + 5, len(self.site.guides))
+        g = json.loads(json.dumps(self.new_guide("/savings-challenges/")))
+        g["kind"] = "essay"
+        with self.assertRaises(ValueError):
+            self.site.guide(g)
+
+    def test_the_savings_guide_counts_the_packs_challenges_as_its_card_does(self):
+        """17i: eight savings challenges on 12 pages, as the pack's card and listing say; never "12 trackers"."""
+        intro = self.new_guide("/savings-challenges/")["help"]["intro"]
+        self.assertTrue(intro.endswith("Prefer paper? The 2027 Savings Challenge pack has eight savings challenges to "
+                                       "colour in, on 12 pages."), intro)
+        self.assertIn("Eight savings challenges", self.site.products["savings-challenge-pack"]["outcome"])
+        self.assertNotIn("12 trackers", self.raw[SAVINGS_PAGE])
+
+    def test_four_cards_read_the_guide_that_fits_them(self):
+        """17i: the Savings Challenge Tracker and the 2027 pack link to the savings guide, the Debt Payoff Tracker and
+        the colouring pack to snowball vs avalanche; every other card is as it was. A card on its own guide's page
+        has no "Read the guide" line."""
+        want = {"savings-challenge-tracker": "/savings-challenges/", "savings-challenge-pack": "/savings-challenges/",
+                "debt-payoff-tracker": "/debt-snowball-vs-avalanche/",
+                "debt-payoff-colouring-pack": "/debt-snowball-vs-avalanche/"}
+        was = {"what-exists-register": "/what-exists-register/", "if-anything-happens-file":
+               "/getting-your-affairs-in-order/", "register-and-file-set": "/getting-your-affairs-in-order/",
+               "if-anything-happens-file-us": "/us/emergency-binder/", "money-kit": "/money/", "simple-budget": "/money/",
+               "subscription-sort-out": "/money/", "later-life-move-planner": "/moving-in-later-life/",
+               "emergency-information-card": "", "medication-tracker": "", "book-tracker": ""}
+        self.assertEqual({k: p["guide"] for k, p in self.site.products.items()}, want | was)
+        home = self.raw["index.html"]
+        for key, path in want.items():
+            name = build.esc(self.site.products[key]["name"])
+            line = f'<a href="{path}" aria-label="Read the guide: {name}">Read the guide</a>'
+            self.assertEqual(home.count(line), 1, key)
+            own = self.raw[path.lstrip("/") + "index.html"]
+            self.assertNotIn(f'aria-label="Read the guide: {name}"', own, f"{key} on its own guide")
 
     # 8. contrast -----------------------------------------------------------------------------------------------
     def test_body_text_and_buttons_meet_wcag_aa(self):

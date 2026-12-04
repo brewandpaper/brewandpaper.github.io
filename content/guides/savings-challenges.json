@@ -7,11 +7,13 @@
   "summary": "Three popular savings challenges, what each one saves, and how to choose.",
   "eyebrow": "A guide for anywhere, written in the UK",
   "crumb": "2027 savings challenges",
+  "kind": "explainer",
   "h1": "Which 2027 savings challenge should you do?",
   "answer": "Pick the challenge that fits your pay. The 52-week challenge saves £1,378 by putting away £1 more each week. The 100 envelope challenge saves £5,050 but needs bigger amounts. The 1p a day challenge saves £667.95 over 2027 in small daily steps. If December is tight, do the 52-week challenge in reverse.",
   "sections": [
     {
       "h2": "The three challenges, side by side",
+      "style": "bullets",
       "list": [
         "52-week challenge: save £1 in week 1, £2 in week 2, and so on up to £52 in week 52. Total: £1,378.",
         "100 envelope challenge: number 100 envelopes from 1 to 100. Pick one at random, save that amount, and keep going until all 100 are done. Total: £5,050.",
@@ -26,6 +28,7 @@
     },
     {
       "h2": "Making the 100 envelope challenge fit",
+      "style": "bullets",
       "list": [
         "One envelope a day finishes in 100 days, but some days need up to £100.",
         "Two envelopes a week finishes in 50 weeks, at about £101 a week on average.",
@@ -34,6 +37,7 @@
     },
     {
       "h2": "Which one to pick",
+      "style": "bullets",
       "list": [
         "Paid weekly, and you like a routine: the 52-week challenge, or its reverse.",
         "Paid monthly: add up that month's weeks of the 52-week challenge, and save it all on payday.",
@@ -60,7 +64,7 @@
     "after": "Missed a week? Save both amounts next week, or skip it and carry on. Finishing most of a challenge still beats not starting."
   },
   "help": {
-    "intro": "Our Savings Challenge Tracker is a spreadsheet for Excel and Google Sheets. It has six challenges that colour themselves in as you log each saving, including the 52-week, 100 envelope and penny a day. Prefer paper? The 2027 Savings Challenge pack has 12 trackers to colour in.",
+    "intro": "Our Savings Challenge Tracker is a spreadsheet for Excel and Google Sheets. It has six challenges that colour themselves in as you log each saving, including the 52-week, 100 envelope and penny a day. Prefer paper? The 2027 Savings Challenge pack has eight savings challenges to colour in, on 12 pages.",
     "products": ["savings-challenge-tracker", "savings-challenge-pack"]
   },
   "faq": [

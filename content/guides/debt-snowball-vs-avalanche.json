@@ -7,11 +7,13 @@
   "summary": "Two ways to order your debts, a worked example, and how to choose.",
   "eyebrow": "A guide for anywhere, written in the UK",
   "crumb": "Debt snowball vs avalanche",
+  "kind": "explainer",
   "h1": "Debt snowball or debt avalanche: which should you use?",
   "answer": "Both methods have you pay the minimum on every debt and put everything extra on one debt at a time. The avalanche goes for the highest interest rate first, so it costs least. The snowball goes for the smallest balance first, so you clear a debt sooner. In our example the avalanche saved about £73 in interest, and the snowball cleared its first debt nine months earlier.",
   "sections": [
     {
       "h2": "How each method works",
+      "style": "bullets",
       "list": [
         "Debt avalanche: list your debts from the highest interest rate (APR) to the lowest. Pay the minimum on all of them, and put every spare pound on the top one. When it's cleared, move what you were paying it onto the next.",
         "Debt snowball: the same, but list your debts from the smallest balance to the largest.",
@@ -20,6 +22,7 @@
     },
     {
       "h2": "A worked example",
+      "style": "bullets",
       "paras": [
         "Three debts, and £300 a month to pay them: a store card with £500 at 19.9% APR (minimum £20), card A with £2,000 at 29.9% (minimum £60) and card B with £3,500 at 24.9% (minimum £90)."
       ],
