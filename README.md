@@ -64,6 +64,9 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   that names a page to search for lists the pages it `needs`; one whose home page is the right address is marked
   `"home_page_is_source": true`. A source's `checked` date is when its fact was read, and the page shows it;
   `address_confirmed` is when its exact address was opened and confirmed, and isn't shown.
+- `site-root/`: files served at the site's root exactly as they are: the build copies them byte for byte, with no
+  template, and leaves them out of the sitemap and `llms.txt`. `googlef54aa29df9fcb142.html` is Google's verification
+  file for the site (17g). Google Search Console checks that this file stays, so don't delete it.
 - `assets/`: the stylesheet, the fonts, the logo and icons, the share picture, the cards' pictures and the home
   page's. `tools/prepare_assets.py --images … --brand … --pages …` makes the pictures (it needs Pillow; the build
   doesn't): each card's is the preview part of its main listing image, without the headline band (or, for a product

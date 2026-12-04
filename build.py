@@ -14,6 +14,8 @@ Pages serves from main. Python's standard library only.
   official source.
 - SOURCES-TODO.md: the sources that still need an exact address, written from the guides. The site doesn't launch
   until it's empty (`launch_problems`).
+- site-root/: files served at the site's root exactly as they are, copied byte for byte (17g: Google Search Console's
+  verification file). They aren't pages, so the sitemap, llms.txt and the page lists leave them out.
 
 The build never touches docs/CNAME: GitHub writes it when the custom domain is set.
 """
@@ -32,6 +34,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
 KEEP = {"CNAME"}                   # written by GitHub Pages for the custom domain: never deleted or changed
+AS_THEY_ARE = "site-root"          # files copied to the site's root byte for byte, with nothing added (17g)
 GUIDANCE = "This is general guidance, not financial, legal, tax or medical advice."
 AI_LINE = ("We use AI tools to help draft and build our files and this website. Dom checks and tests everything by "
            "hand before it goes on sale.")
@@ -536,6 +539,8 @@ def build(out: Path = DOCS, root: Path = ROOT) -> Path:
     (out / ".nojekyll").write_text("", encoding="utf-8")
     shutil.copytree(root / "assets", out / "assets")
     shutil.copyfile(root / "assets" / "favicon.ico", out / "favicon.ico")
+    for path in sorted((root / AS_THEY_ARE).iterdir()):
+        shutil.copyfile(path, out / path.name)
     return out
 
 

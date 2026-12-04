@@ -75,7 +75,7 @@
   },
   "help": {
     "intro": "Our Money Kit is this routine built into a spreadsheet for Excel and Google Sheets: a Sunday Sort-Out tab that fills in the week's numbers, a monthly plan, bills that repeat themselves and savings challenges that colour themselves in. The UK edition has council tax, MOT and four-weekly pay built in, and the US and Global edition works in dollars, pounds or euros. Just want the challenges? The Savings Challenge Tracker has six.",
-    "products": ["money-kit", "savings-challenge-tracker"]
+    "products": ["money-kit", "simple-budget", "savings-challenge-tracker"]
   },
   "faq": [
     {"q": "Do I need a spreadsheet for a money check-in?", "a": "No. A notebook and your banking app are enough. A spreadsheet just does the adding up for you and keeps a running picture of the month."},

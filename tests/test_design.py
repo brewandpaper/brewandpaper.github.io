@@ -501,7 +501,7 @@ class Design(unittest.TestCase):
             src = Path(tmp) / "src"
             src.mkdir()
             shutil.copy(ROOT / "links.json", src / "links.json")
-            for name in ("content", "templates", "assets"):
+            for name in ("content", "templates", "assets", build.AS_THEY_ARE):
                 shutil.copytree(ROOT / name, src / name)
             (src / "assets" / "img" / "dom.png").write_bytes(png(48, 60))
             config = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
@@ -695,10 +695,12 @@ class InABrowser(unittest.TestCase):
                 self.assertEqual([len(row) for row in rows], [2] * (len(grid) // 2) + [1] * (len(grid) % 2), f"{width} px")
                 for row in rows:
                     self.assertEqual(len({(c["buttonTop"], c["buttonBottom"]) for c in row}), 1, f"{width} px: {row}")
-        for g in self.site.guides:                                           # and a guide's own cards
+        for g in self.site.guides:                     # and a guide's own cards, two across (/money/ has three: 17g)
             self.browser.open(g["path"], width=1280)
             for grid in self.browser.js(ROWS):
-                self.assertEqual(len({c["buttonTop"] for c in grid}), 1, g["path"])
+                for row in self.rows(grid):
+                    self.assertLessEqual(len(row), 2, g["path"])
+                    self.assertEqual(len({c["buttonTop"] for c in row}), 1, g["path"])
 
     def test_a_row_of_cards_lines_up_its_words(self):
         """17e: a kicker or a name that takes two lines no longer pushes its own card's words down past its

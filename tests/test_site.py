@@ -44,6 +44,8 @@ GUIDES = PAGES[1:6]
 US_PAGE = "us/emergency-binder/index.html"
 EMAIL = "hello@brewandpaper.co.uk"                # 17d: the only email address anywhere in the site or the repo
 OWNER = "Dominic Howarth"                         # 17d: the only personal name, and only in About's "Who we are"
+GOOGLE_FILE = "googlef54aa29df9fcb142.html"       # 17g: Google Search Console's verification file, at the site's root
+GOOGLE_LINE = b"google-site-verification: googlef54aa29df9fcb142.html"
 
 
 class Page(HTMLParser):
@@ -145,7 +147,7 @@ def build_into(folder: Path, config: dict | None = None) -> Path:
     src.mkdir()
     for name in ("site.json", "links.json"):
         shutil.copy(ROOT / name, src / name)
-    for name in ("content", "templates", "assets"):
+    for name in ("content", "templates", "assets", build.AS_THEY_ARE):
         shutil.copytree(ROOT / name, src / name)
     if config:
         site = json.loads((src / "site.json").read_text(encoding="utf-8")) | config
@@ -296,7 +298,8 @@ class Built(unittest.TestCase):
             self.assertGreaterEqual(len(g["sections"]), 3, name)
             self.assertTrue(g["ritual"]["steps"], name)
             self.assertIn("How Brew & Paper can help", page.headings["h2"], name)
-            self.assertTrue(1 <= len(g["help"]["products"]) <= 2, name)
+            most = 3 if g["path"] == "/money/" else 2      # 17a: one card or two; 17g adds the Simple Budget to /money/
+            self.assertTrue(1 <= len(g["help"]["products"]) <= most, name)
             self.assertIn("Questions and answers", page.headings["h2"], name)
             self.assertIn("Sources", page.headings["h2"], name)
             self.assertIn("Last reviewed:", page.visible, name)
@@ -752,6 +755,57 @@ class Built(unittest.TestCase):
         self.assertIn('"simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (56, 24, 1461))', tool)
         self.assertIn('"book-tracker": ("book-tracker/screens/excel_dashboard.png", (52, 24, 1237))', tool)
 
+    # 17g: Google's verification file, and the Simple Budget on the money guide -----------------------------------
+    def test_googles_verification_file_is_served_exactly_as_written(self):
+        """17g section 1: one line, copied byte for byte, with nothing added but an optional final newline: no
+        template, head, header, footer, fonts or scripts. The built file and the one in docs/ are both checked."""
+        for where in (self.out, ROOT / "docs"):
+            data = (where / GOOGLE_FILE).read_bytes()
+            self.assertIn(data, (GOOGLE_LINE, GOOGLE_LINE + b"\n"), where)
+        self.assertEqual((self.out / GOOGLE_FILE).read_bytes(), (ROOT / build.AS_THEY_ARE / GOOGLE_FILE).read_bytes())
+
+    def test_the_verification_file_is_in_no_sitemap_llms_txt_or_page(self):
+        """17g section 1: it isn't a page, so the sitemap still lists exactly the seven pages, and neither the sitemap,
+        llms.txt nor any page names it."""
+        sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertEqual(sitemap.count("<loc>"), 7)
+        for path, text in self.all_text_files():
+            if path.name != GOOGLE_FILE:
+                for word in (GOOGLE_FILE, GOOGLE_FILE.removesuffix(".html"), "google-site-verification"):
+                    self.assertNotIn(word, text, path.relative_to(self.out))
+
+    def test_every_money_product_card_on_the_money_guide_has_its_listing_numbers(self):
+        """17g section 2: the money guide's cards, the Simple Budget straight after the Money Kit, each with the
+        listing numbers products.json and links.json give it, in the same order, and the same sentence, button and
+        "Also" line as on the home page. The guide's Last reviewed date stays: nothing in its sources changed."""
+        listings = self.site.links["listings"]
+        by_name = {p["name"]: key for key, p in self.site.products.items()}
+
+        def cards(name):
+            return {re.search(r"<h3>(.*?)</h3>", c).group(1): c
+                    for c in re.findall(r'<article class="card card-\w+">\n.*?</article>', self.raw[name], re.S)}
+
+        guide, home = cards("money/index.html"), cards("index.html")
+        self.assertEqual(list(guide), ["Money Kit", "Simple Budget", "Savings Challenge Tracker"])
+        for name, card in guide.items():
+            p = self.site.products[by_name[name]]
+            self.assertEqual(p["family"], "money", name)
+            want = [f"https://brewandpaper.etsy.com/listing/{listings[link['key']]}" for link in p["links"]]
+            self.assertEqual(re.findall(r'href="(https://brewandpaper\.etsy\.com[^"]*)"', card), want, name)
+            self.assertNotIn("card-guide", card, f"{name}: no link to the page it's on")
+
+            def words(c):     # its picture's words, kicker, name, format, sentence, button and "Also" line
+                return (re.search(r'alt="[^"]*"', c).group(0), c[c.index('<div class="card-text">'):c.index(
+                    '<div class="card-below">')], re.findall(r'<p class="card-also">.*?</p>', c))
+
+            self.assertEqual(words(card), words(home[name]), f"{name}: the same card as on the home page")
+        budget = guide["Simple Budget"]
+        self.assertIn("https://brewandpaper.etsy.com/listing/4631734994", budget.split("card-also")[0])
+        self.assertIn('Also: <a href="https://brewandpaper.etsy.com/listing/4631736840"', budget)
+        self.assertNotRegex(self.pages["money/index.html"].visible, r"[£$€]\s?\d", "no prices")
+        money = next(g for g in self.site.guides if g["path"] == "/money/")
+        self.assertEqual(money["reviewed"], "2026-12-02")
+
     def test_the_money_guide_says_what_the_colouring_pack_holds(self):
         """The fact HQ corrected on the pack's card in 17e: four trackers and a payments log, not five trackers."""
         text = self.pages["money/index.html"].visible
@@ -860,7 +914,8 @@ class Launch(unittest.TestCase):
         import xml.etree.ElementTree as ET
 
         docs, base = ROOT / "docs", "https://brewandpaper.co.uk"
-        pages = sorted(p.relative_to(docs).as_posix() for p in docs.rglob("*.html"))
+        pages = sorted(p.relative_to(docs).as_posix() for p in docs.rglob("*.html") if p.name != GOOGLE_FILE)
+        self.assertTrue((docs / GOOGLE_FILE).is_file(), "17g: Google's file is served, but isn't a page")
         served = [p for p in pages if p != "404.html"]
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         listed = [u.text for u in ET.parse(docs / "sitemap.xml").getroot().findall("s:url/s:loc", ns)]
