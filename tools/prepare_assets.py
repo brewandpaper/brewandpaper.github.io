@@ -58,10 +58,11 @@ PICTURES = {
     "subscription-sort-out": "subscription-sort-out/listing/bp_sub_img1_hero_v1.png",
 }
 # products whose card is cut from a screenshot of the product in Excel (17f): (screenshot, (left, top, width)), a
-# 4:3 part from that corner, Excel's column letters along its top as on the home page's laptop
+# 4:3 part from that corner. It starts under Excel's column letters (row 24), so the card's colour band sits on the
+# sheet, not on a dark strip; the tiles' borders are inside it, and its foot falls where no words are cut
 SCREENS = {
-    "simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (40, 0, 1493)),     # the four tiles, Money in
-    "book-tracker": ("book-tracker/screens/excel_dashboard.png", (40, 0, 1173)),           # the tiles, Books by month
+    "simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (56, 24, 1461)),    # the four tiles, Money in
+    "book-tracker": ("book-tracker/screens/excel_dashboard.png", (52, 24, 1237)),          # the tiles, Books by month
 }
 CARD = (280, 210)                    # 4:3, the width of a card when four sit side by side; the 2x file is twice each way
 CARD_BYTES, CARD_2X_BYTES = 7_000, 16_000

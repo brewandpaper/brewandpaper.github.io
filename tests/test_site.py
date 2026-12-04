@@ -749,8 +749,8 @@ class Built(unittest.TestCase):
                          ["https://brewandpaper.etsy.com/listing/4631738662"])
         self.assertNotIn("card-guide", books, "no guide, like the Emergency Information Card")
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
-        self.assertIn('"simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (40, 0, 1493))', tool)
-        self.assertIn('"book-tracker": ("book-tracker/screens/excel_dashboard.png", (40, 0, 1173))', tool)
+        self.assertIn('"simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (56, 24, 1461))', tool)
+        self.assertIn('"book-tracker": ("book-tracker/screens/excel_dashboard.png", (52, 24, 1237))', tool)
 
     def test_the_money_guide_says_what_the_colouring_pack_holds(self):
         """The fact HQ corrected on the pack's card in 17e: four trackers and a payments log, not five trackers."""
