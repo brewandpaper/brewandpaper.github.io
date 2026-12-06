@@ -230,6 +230,32 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .bullets { padding-left: 1.4rem; }
 .bullets li { margin: var(--s1) 0; }
 
+/* the debt calculator (17j). Each debt is a white panel of four fields, two by two at every width, so a phone's is as
+   short as it can be; a field's words sit above its box, and boxes line up whatever the length of the words. A box is
+   white with the Slate Blue edge, 44 px tall, in the body's size (so a phone doesn't zoom). The answers go in a live
+   region that's always on the page, so a screen reader hears them; it's a panel only once there's something in it */
+.calc { margin-top: var(--s3); }
+.calc[hidden] { display: none; }
+.calc fieldset { min-width: 0; margin: 0 0 var(--s2); padding: var(--s1) var(--s2) var(--s2); background: var(--white);
+  border: 1px solid var(--line); border-radius: 0.6rem; }
+.calc legend { padding: 0 0.35rem; font-weight: 700; }
+.calc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s2); }
+.calc-field { display: flex; flex-direction: column; justify-content: flex-end; margin: 0; }
+.calc label { font-size: 1rem; line-height: 1.35; padding-bottom: 0.25rem; }
+.calc input { width: 100%; min-height: var(--tap); padding: 0.35rem 0.6rem; font: inherit; color: var(--ink);
+  background: var(--white); border: 2px solid var(--slate); border-radius: 0.4rem; }
+.calc input:focus-visible { outline: 3px solid var(--slate); outline-offset: 2px; }
+.calc button { font: inherit; font-weight: 600; cursor: pointer; }
+.calc-more, .calc-go { margin: 0 0 var(--s2); }
+.calc-extra { max-width: 16rem; margin-bottom: var(--s2); }
+.calc-results:not(:empty) { margin-bottom: var(--s2); background: var(--white); border: 1px solid var(--line);
+  border-left: 6px solid var(--green); border-radius: 0.6rem; padding: var(--s2) var(--s3); }
+.calc-results p:last-child { margin-bottom: 0; }
+.calc-results .calc-warning { font-weight: 700; }
+.calc-note { max-width: 30rem; color: var(--muted); font-size: 1rem; }   /* smaller words, a shorter line */
+.calc-no-script { background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--brew);
+  border-radius: 0.6rem; padding: var(--s2) var(--s3); font-size: 1rem; }
+
 .ritual { background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--brew);
   border-radius: 0.6rem; padding: var(--s1) var(--s3); margin-top: var(--s5); }
 .ritual h2 { margin-top: var(--s2); }
@@ -316,7 +342,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
   @page { margin: 16mm; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
   .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .facts,
-  .hero-actions, .hero-picture { display: none; }
+  .hero-actions, .hero-picture, .calculator { display: none; }
   .wrap, .narrow { width: auto; }
   h1, h2, h3, a, .eyebrow, .reviewed, .card-kicker { color: #000; }
   h1 { font-size: 20pt; }

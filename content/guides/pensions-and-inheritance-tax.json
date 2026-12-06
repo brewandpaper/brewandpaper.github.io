@@ -1,0 +1,81 @@
+{
+  "order": 3,
+  "path": "/pensions-and-inheritance-tax/",
+  "lang": "en-GB",
+  "title": "Pensions and inheritance tax from April 2027: what your family will need",
+  "description": "From 6 April 2027 most unused pensions count towards inheritance tax, and executors must find every one. What changes, and the list to make now.",
+  "summary": "What changes for pensions in April 2027, and the simple list that will help your family.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "Pensions and inheritance tax",
+  "h1": "Pensions and inheritance tax from April 2027: what will your family need?",
+  "answer": "From 6 April 2027, most pensions left unused when someone dies will count towards their estate for inheritance tax, and the executor will need to find every pension and report it. The most useful thing you can do now is keep a list of every pension you have, with the provider and policy number, and tell someone where it is.",
+  "callout": "has this list already laid out.",
+  "sections": [
+    {
+      "h2": "What changes on 6 April 2027",
+      "style": "bullets",
+      "list": [
+        "For deaths on or after 6 April 2027, most unused pension pots and pension death benefits will count towards the value of an estate for inheritance tax.",
+        "Executors, not pension schemes, will be responsible for reporting and paying any inheritance tax due on them. They can ask a pension scheme to pay the tax directly from the pension.",
+        "Death in service benefits paid from a registered pension scheme stay outside inheritance tax.",
+        "Inheritance tax only applies where an estate is worth more than the tax-free allowances. Fewer than 5% of estates pay it now, and the government expects that to rise to around 8%."
+      ]
+    },
+    {
+      "h2": "Why a list of your pensions matters",
+      "paras": [
+        "Executors will need to track down every pension, ask each scheme for its value and find out who it goes to. Pensions are easy to lose: an old workplace scheme from years ago, a small personal pension, or a pot that moved when a company was bought. AJ Bell expects executors not to be allowed to use the first version of the government's pensions dashboard, so they may be relying on paperwork. The government says executors will be released from liability for pensions found after the tax is settled, if HMRC is satisfied they made every effort to find them. A clear list makes that effort much easier."
+      ]
+    },
+    {
+      "h2": "What to write down for each pension",
+      "list": [
+        "The provider and the name of the scheme",
+        "Your policy or membership number",
+        "What kind it is: workplace, personal, a self-invested pension (SIPP) or a final salary scheme",
+        "The employer it came from, if any",
+        "How to contact the scheme",
+        "Who you've named on its nomination form, and when you last updated it",
+        "Where the latest statement is kept"
+      ]
+    },
+    {
+      "h2": "Check your nomination forms",
+      "paras": [
+        "Pensions usually sit outside your will, so the nomination form you gave each scheme matters. It's often called an expression of wish. If yours is out of date, for example from before a marriage, a separation or a new child, ask the scheme how to update it."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a 20-minute pension round-up",
+    "intro": "Once a year is enough, and annual statements are a good reminder:",
+    "steps": [
+      "Make a brew and gather any pension letters or statements.",
+      "Write each pension on one line of your list.",
+      "Check each nomination form is up to date.",
+      "Tell your executor or next of kin where the list is."
+    ],
+    "after": "Found a pension you'd forgotten? Add it now, while the details are in front of you."
+  },
+  "help": {
+    "intro": "Our What Exists Register is a spreadsheet for listing every account, pension and policy in one place, so your family knows what exists. Our If Anything Happens File adds your wishes and the practical details someone would need.",
+    "products": ["what-exists-register", "if-anything-happens-file"]
+  },
+  "faq": [
+    {"q": "Will my family pay tax on my pension?", "a": "Only if your whole estate, including pensions, is worth more than the tax-free allowances. Pensions left to a husband, wife or civil partner aren't included. For your own situation, speak to a regulated financial adviser or a solicitor."},
+    {"q": "Does this apply in Scotland and Northern Ireland?", "a": "Yes. Inheritance tax is a UK-wide tax."},
+    {"q": "Is there anything to do before April 2027?", "a": "Make your list, check your nomination forms, and tell someone where to find them."},
+    {"q": "Where can I read the official rules?", "a": "The government's policy paper is listed in the sources below. HMRC says it will publish tools to help executors by April 2027."}
+  ],
+  "related": ["/what-exists-register/", "/getting-your-affairs-in-order/"],
+  "sources": [
+    {"text": "GOV.UK, Inheritance Tax: unused pension funds and death benefits (policy paper)", "url": "https://www.gov.uk/government/publications/inheritance-tax-unused-pension-funds-and-death-benefits/inheritance-tax-unused-pension-funds-and-death-benefits", "checked": "2026-12-06"},
+    {"text": "GOV.UK, Inheritance Tax on pensions: liability, reporting and payment, summary of responses (death in service benefits)", "url": "https://www.gov.uk/government/consultations/inheritance-tax-on-pensions-liability-reporting-and-payment/outcome/inheritance-tax-on-pensions-liability-reporting-and-payment-summary-of-responses", "checked": "2026-12-06"},
+    {"text": "GOV.UK, Technical note: Inheritance Tax on pensions (HMRC tools by April 2027)", "url": "https://www.gov.uk/government/publications/inheritance-tax-on-pensions-technical-note/technical-note-inheritance-tax-on-pensions", "checked": "2026-12-06"},
+    {"text": "The Gazette, What to know about inheritance tax changes and pensions from April 2027", "url": "https://www.thegazette.co.uk/all-notices/content/inheritance-tax-changes-pensions-april-2027", "checked": "2026-12-06"},
+    {"text": "AJ Bell, Six pension inheritance tax issues families should plan for now (pensions dashboard, nominations)", "url": "https://www.ajbell.co.uk/news/six-pension-inheritance-tax-issues-families-should-plan-now", "checked": "2026-12-06"},
+    {"text": "AJ Bell, Inheritance tax on pensions (share of estates, spouse or civil partner)", "url": "https://www.ajbell.co.uk/pensions/inheritance-tax", "checked": "2026-12-06"}
+  ],
+  "published": "2026-12-06",
+  "reviewed": "2026-12-06"
+}

@@ -23,6 +23,11 @@ of the page and of a guide's lines, which pictures and fonts a screen fetches, a
 already on the computer and downloads nothing; where there is none those tests are skipped, and say so.
 `SITE_TEST_BROWSER` names one outright.
 
+The debt calculator's sums (17j, `assets/debt-calculator.js`) are tested with Node's own test runner, with nothing to
+install: `node --test tests/js/debt-calculator.test.js`. `tests/test_calculator.py` runs that file as part of the
+unittest run (and is skipped, and says so, where there's no Node), checks the guide's worked example a second way, and
+drives the calculator itself in the headless browser.
+
 ## Publishing
 
 GitHub Pages serves `main` → `/docs` (Settings → Pages → Build and deployment). The site's only `robots.txt` is
@@ -82,8 +87,17 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 
 ## Rules
 
-- No JavaScript, no cookies, no trackers, no requests to anyone else's server (the fonts are our own files), no
-  prices, no ratings or testimonials. Links to other sites (Etsy, Instagram, Pinterest and the official sources) are
+- No JavaScript but the debt calculator, no cookies, no trackers, no requests to anyone else's server (the fonts are
+  our own files), no prices, no ratings or testimonials. The calculator (17j) is the one script, on
+  `/debt-snowball-vs-avalanche/` only: plain JavaScript from this site, no libraries, and it saves and sends nothing
+  (no cookies, no storage, no requests). That page's Content-Security-Policy lets it load only this site's files and
+  refuses any request or form submission, and its fields have no names, so nothing typed can leave the browser. A
+  guide section with a `calculator` gets it; the tests fail on a script anywhere else.
+- Structured data (17j): every page carries the Organization (name, site, logo, and `sameAs` the shop, Instagram and
+  Pinterest); each guide adds an Article with its h1 as the headline and its published and reviewed dates, its
+  breadcrumb and its questions and answers. The tests parse each page's JSON-LD and check it against the page.
+- Titles are 60 characters or fewer (17a). `LONG_TITLES` in `build.py` names the one page let past, while HQ is asked
+  about it (17j). Links to other sites (Etsy, Instagram, Pinterest and the official sources) are
   plain links.
 - The site collects nothing itself, but GitHub, as the host, logs visitors' IP addresses for security, and About says
   so. Its source is with the paragraph in `content/pages/about.json` (GitHub Docs, "What is GitHub Pages?", Data

@@ -84,7 +84,7 @@
     {"q": "Can my family use the same list?", "a": "Each household is best keeping its own copy. Our register's family licence covers up to three households, such as yours, your parents' and a sibling's."},
     {"q": "Should I use Excel or Google Sheets?", "a": "Either. Our register works in Excel and in Google Sheets, with no macros."}
   ],
-  "related": ["/getting-your-affairs-in-order/", "/money/"],
+  "related": ["/getting-your-affairs-in-order/", "/pensions-and-inheritance-tax/", "/money/"],
   "sources": [
     {"text": "GOV.UK: Find pension contact details (the Pension Tracing Service)", "url": "https://www.gov.uk/find-pension-contact-details", "checked": "2026-10-01"},
     {"text": "My Lost Account", "url": "https://www.mylostaccount.org.uk/", "checked": "2026-10-01", "home_page_is_source": true},

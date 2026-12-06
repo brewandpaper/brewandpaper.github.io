@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<script src="/assets/debt-calculator.js" defer></script>
 <title>Debt snowball vs avalanche: which pays off debt faster?</title>
 <meta name="description" content="How the debt snowball and debt avalanche methods work, a worked example with three cards, and how to choose the one you&#x27;ll stick with.">
 <link rel="canonical" href="https://brewandpaper.co.uk/debt-snowball-vs-avalanche/">
@@ -31,6 +33,20 @@
  "@context": "https://schema.org",
  "@graph": [
   {
+   "@type": "Organization",
+   "@id": "https://brewandpaper.co.uk/#organization",
+   "name": "Brew & Paper",
+   "url": "https://brewandpaper.co.uk/",
+   "logo": "https://brewandpaper.co.uk/assets/logo-512.png",
+   "slogan": "Life admin, one brew at a time.",
+   "sameAs": [
+    "https://brewandpaper.etsy.com",
+    "https://www.instagram.com/brewandpaperuk/",
+    "https://uk.pinterest.com/brewandpaper/"
+   ],
+   "email": "hello@brewandpaper.co.uk"
+  },
+  {
    "@type": "Article",
    "headline": "Debt snowball or debt avalanche: which should you use?",
    "description": "How the debt snowball and debt avalanche methods work, a worked example with three cards, and how to choose the one you'll stick with.",
@@ -44,18 +60,7 @@
     "@id": "https://brewandpaper.co.uk/#organization"
    },
    "publisher": {
-    "@type": "Organization",
-    "@id": "https://brewandpaper.co.uk/#organization",
-    "name": "Brew & Paper",
-    "url": "https://brewandpaper.co.uk/",
-    "logo": "https://brewandpaper.co.uk/assets/logo-512.png",
-    "slogan": "Life admin, one brew at a time.",
-    "sameAs": [
-     "https://brewandpaper.etsy.com",
-     "https://uk.pinterest.com/brewandpaper/",
-     "https://www.instagram.com/brewandpaperuk/"
-    ],
-    "email": "hello@brewandpaper.co.uk"
+    "@id": "https://brewandpaper.co.uk/#organization"
    }
   },
   {
@@ -132,6 +137,7 @@
 <ul>
 <li><a href="#how-each-method-works">How each method works</a></li>
 <li><a href="#a-worked-example">A worked example</a></li>
+<li><a href="#try-it-with-your-own-debts">Try it with your own debts</a></li>
 <li><a href="#which-one-should-you-choose">Which one should you choose?</a></li>
 <li><a href="#in-the-uk-priority-debts-come-first">In the UK, priority debts come first</a></li>
 <li><a href="#0-offers">0% offers</a></li>
@@ -155,6 +161,47 @@
 <li>Snowball, store card first: debt-free in 27 months, with about £1,946 in interest. The first debt clears in month 4.</li>
 </ul>
 <p>The avalanche saved about £73. The snowball cleared its first debt nine months sooner. We worked this out with interest added monthly at the APR divided by 12, and with fixed minimum payments. Real cards usually work out interest daily, and their minimums change, so your own figures will differ.</p>
+</section>
+<section class="calculator" id="try-it-with-your-own-debts">
+<h2>Try it with your own debts</h2>
+<p>Add up to eight debts and any extra you can pay each month. It works in your browser and doesn&#x27;t save or send anything.</p>
+<noscript><p class="calc-no-script">Turn on JavaScript to use the calculator.</p></noscript>
+<form class="calc" id="debt-calculator" data-most="8" hidden>
+<div class="calc-debts">
+<fieldset>
+<legend>Debt 1</legend>
+<div class="calc-fields">
+<p class="calc-field"><label for="debt-1-name">Name (optional)</label><input id="debt-1-name" type="text" autocomplete="off" data-field="name"></p>
+<p class="calc-field"><label for="debt-1-balance">Balance (£)</label><input id="debt-1-balance" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" data-field="balance"></p>
+<p class="calc-field"><label for="debt-1-apr">Interest rate (APR&nbsp;%)</label><input id="debt-1-apr" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" data-field="apr"></p>
+<p class="calc-field"><label for="debt-1-minimum">Minimum payment (£ a month)</label><input id="debt-1-minimum" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" data-field="minimum"></p>
+</div>
+</fieldset>
+<fieldset>
+<legend>Debt 2</legend>
+<div class="calc-fields">
+<p class="calc-field"><label for="debt-2-name">Name (optional)</label><input id="debt-2-name" type="text" autocomplete="off" data-field="name"></p>
+<p class="calc-field"><label for="debt-2-balance">Balance (£)</label><input id="debt-2-balance" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" data-field="balance"></p>
+<p class="calc-field"><label for="debt-2-apr">Interest rate (APR&nbsp;%)</label><input id="debt-2-apr" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" data-field="apr"></p>
+<p class="calc-field"><label for="debt-2-minimum">Minimum payment (£ a month)</label><input id="debt-2-minimum" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" data-field="minimum"></p>
+</div>
+</fieldset>
+<fieldset>
+<legend>Debt 3</legend>
+<div class="calc-fields">
+<p class="calc-field"><label for="debt-3-name">Name (optional)</label><input id="debt-3-name" type="text" autocomplete="off" data-field="name"></p>
+<p class="calc-field"><label for="debt-3-balance">Balance (£)</label><input id="debt-3-balance" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" data-field="balance"></p>
+<p class="calc-field"><label for="debt-3-apr">Interest rate (APR&nbsp;%)</label><input id="debt-3-apr" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" data-field="apr"></p>
+<p class="calc-field"><label for="debt-3-minimum">Minimum payment (£ a month)</label><input id="debt-3-minimum" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" data-field="minimum"></p>
+</div>
+</fieldset>
+</div>
+<p class="calc-more"><button type="button" class="button button-outline">Add another debt</button></p>
+<p class="calc-field calc-extra"><label for="debt-extra">Extra each month (£)</label><input id="debt-extra" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" data-field="extra"></p>
+<p class="calc-go"><button type="submit" class="button">Compare</button></p>
+<div class="calc-results" aria-live="polite"></div>
+<p class="calc-note">An estimate only. It assumes interest is added monthly at the yearly rate divided by 12, payments stay the same and there&#x27;s no new borrowing. Guidance only, not financial advice.</p>
+</form>
 </section>
 <section id="which-one-should-you-choose">
 <h2>Which one should you choose?</h2>

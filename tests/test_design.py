@@ -25,7 +25,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import DEBT_PAGE, EW_PAGE, FONTS, GUIDES, PAGES, SAVINGS_PAGE, US_PAGE, Page, build_into  # noqa: E402
+from test_site import (DEBT_PAGE, EW_PAGE, FONTS, GUIDES, PAGES, PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
+                       Page, build_into)
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
 BUTTON_CLASSES = {"button", "button-large", "button-small", "button-outline"}
@@ -51,8 +52,18 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
 ]
 PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
 # 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, and since 17i their
-# lists are plain bullets
+# lists are plain bullets. 17j's pensions guide is a checklist with HQ's seven, and its "Short of time?" line says
+# "this list"
 CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE)]
+FEWEST_TICKS = {PENSIONS_PAGE: 7}
+CALCULATOR = re.compile(r'<section class="calculator".*?</section>', re.S)     # 17j: the debt calculator's own form
+
+
+def offer(name: str) -> str:
+    """What a guide's "Short of time?" line says its product does."""
+    if name not in CHECKLISTS:
+        return "does the working out for you"
+    return "has this list already laid out" if name == PENSIONS_PAGE else "has this checklist already laid out"
 # 17f: the longest kicker that fits on one line at four across on a 1366 px screen ("End of life planner · fillable
 # PDF", "Emergency contact card · printable"); no kicker may be longer. The browser test keeps the number honest
 KICKER_MAX = 34
@@ -152,7 +163,7 @@ class Design(unittest.TestCase):
             for tag, a in page.tags:
                 classes = set(a.get("class", "").split())
                 if "button" in " ".join(classes):
-                    self.assertEqual(tag, "a", name)
+                    self.assertEqual(tag, "button" if name == DEBT_PAGE and tag == "button" else "a", name)  # 17j
                     self.assertIn("button", classes, name)
                     self.assertLessEqual(classes, BUTTON_CLASSES, f"{name}: {classes}")
                     buttons += 1
@@ -422,7 +433,7 @@ class Design(unittest.TestCase):
             raw = self.raw[name]
             items = ticked(g)
             if name in CHECKLISTS:
-                self.assertGreater(items, 10, name)
+                self.assertGreaterEqual(items, FEWEST_TICKS.get(name, 11), name)
             else:
                 self.assertEqual(items, 0, f"{name}: 17i, an explainer's lists are plain bullets")
             lists = re.findall(r'<ul class="checklist">\n(.*?)</ul>', raw, re.S)
@@ -431,8 +442,10 @@ class Design(unittest.TestCase):
             for line in lines:
                 self.assertRegex(line, r'^<li><label><input type="checkbox"> <span>.+</span></label></li>$', name)
             self.assertEqual(raw.count('<input type="checkbox">'), items, f"{name}: a tick box for every item")
-            self.assertEqual(raw.count("<input"), items, name)
-            self.assertNotIn("<form", raw, name)
+            rest = CALCULATOR.sub("", raw)              # 17j: the calculator's fields are its own, on the debt guide
+            self.assertEqual(rest.count("<input"), items, name)
+            self.assertNotIn("<form", rest, name)
+            self.assertEqual(rest != raw, name == DEBT_PAGE, name)
         for name in ("index.html", "about/index.html", "404.html"):
             self.assertNotIn("<input", self.raw[name], name)
         self.assertNotIn(".checklist li::before", self.css, "the drawn squares that only looked tickable are gone")
@@ -455,12 +468,11 @@ class Design(unittest.TestCase):
             self.assertLess(callout.start(), raw.index("<section "), f"{name}: before the first section")
             said = text_of(callout.group(1))
             comma = "," if "," in product["name"] else ""
-            offer = "has this checklist already laid out" if name in CHECKLISTS else "does the working out for you"
-            self.assertTrue(said.startswith(f"Short of time? Our {product['name']}{comma} {offer}. "
+            self.assertTrue(said.startswith(f"Short of time? Our {product['name']}{comma} {offer(name)}. "
                                             f"{product['links'][0]['label']}"), said)
             self.assertIn(f'href="{self.site.etsy(product["links"][0]["key"])}"', callout.group(1), name)
             self.assertIn('<section class="help" id="help">', raw, f"{name}: the full card stays at the bottom")
-            self.assertNotIn("<button", raw, f"{name}: a print button would need JavaScript")
+            self.assertNotIn("<button", CALCULATOR.sub("", raw), f"{name}: a print button would need JavaScript")
             self.assertEqual(page.headings["h2"].count("How Brew & Paper can help"), 1, name)
         ew = text_of(re.search(r'<p class="callout">(.*?)</p>', self.raw[EW_PAGE], re.S).group(1))
         self.assertEqual(ew, "Short of time? Our If Anything Happens File has this checklist already laid out. "
@@ -483,7 +495,8 @@ class Design(unittest.TestCase):
         hidden = [sel for sel, body in css_rules(block) if re.search(r"display:\s*none", body)]
         self.assertEqual(len(hidden), 1)
         gone = {s.strip() for s in hidden[0].split(",")}
-        for selector in (".site-header", "nav", ".cards", ".card", ".site-footer", ".print-tip", ".callout"):
+        for selector in (".site-header", "nav", ".cards", ".card", ".site-footer", ".print-tip", ".callout",
+                         ".calculator"):                       # 17j: a form to type in is for the screen
             self.assertIn(selector, gone, selector)
         self.assertFalse(any("checklist" in s for s in gone), "the tick boxes print")
         self.assertRegex(block, r"body \{ background: #fff; color: #000;")
@@ -1085,13 +1098,16 @@ class InABrowser(unittest.TestCase):
             self.assertEqual(len(ticks), ticked(g), g["path"])
             checklist = g["path"].lstrip("/") + "index.html" in CHECKLISTS
             if checklist:
-                self.assertGreater(len(ticks), 10, g["path"])
+                self.assertGreaterEqual(len(ticks), FEWEST_TICKS.get(g["path"].lstrip("/") + "index.html", 11))
             else:
                 self.assertEqual(ticks, [], g["path"])
             self.assertNotIn(0, ticks, "the tick boxes print")
             item = ".checklist span" if checklist else ".bullets li"            # 17i: an explainer's plain bullets
             self.assertTrue(self.browser.js(f"{boxes}({item!r})"), f"{g['path']}: {item}")
-            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related) > h2", item, ".sources li"):
+            if self.browser.js("document.querySelector('.calculator') !== null"):     # 17j: stays on the screen
+                self.assertEqual(set(self.browser.js(f"{boxes}('.calculator')")), {0}, g["path"])
+            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related):not(.calculator) > h2", item,
+                             ".sources li"):
                 self.assertNotIn(0, self.browser.js(f"{boxes}({selector!r})"), f"{g['path']}: {selector} is missing")
             box = "'.checklist input').borderTopColor" if checklist else "'.bullets li').color"
             colours = self.browser.js(f"""(() => {{ const c = s => getComputedStyle(document.querySelector(s));

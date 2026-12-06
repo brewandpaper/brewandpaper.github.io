@@ -1,5 +1,5 @@
 {
-  "order": 6,
+  "order": 7,
   "path": "/debt-snowball-vs-avalanche/",
   "lang": "en-GB",
   "title": "Debt snowball vs avalanche: which pays off debt faster?",
@@ -33,6 +33,28 @@
       "after": [
         "The avalanche saved about £73. The snowball cleared its first debt nine months sooner. We worked this out with interest added monthly at the APR divided by 12, and with fixed minimum payments. Real cards usually work out interest daily, and their minimums change, so your own figures will differ."
       ]
+    },
+    {
+      "h2": "Try it with your own debts",
+      "paras": [
+        "Add up to eight debts and any extra you can pay each month. It works in your browser and doesn't save or send anything."
+      ],
+      "calculator": {
+        "rows": 3,
+        "most": 8,
+        "debt": "Debt {n}",
+        "fields": {
+          "name": "Name (optional)",
+          "balance": "Balance (£)",
+          "apr": "Interest rate (APR %)",
+          "minimum": "Minimum payment (£ a month)"
+        },
+        "add": "Add another debt",
+        "extra": "Extra each month (£)",
+        "compare": "Compare",
+        "note": "An estimate only. It assumes interest is added monthly at the yearly rate divided by 12, payments stay the same and there's no new borrowing. Guidance only, not financial advice.",
+        "no_script": "Turn on JavaScript to use the calculator."
+      }
     },
     {
       "h2": "Which one should you choose?",

@@ -49,6 +49,15 @@ CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "do
 # a section's list style (17i): tick boxes, the default, or plain bullets for a list that explains rather than asks
 STYLES = ("checklist", "bullets")
 NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find the documents that do."
+# 17a: a title is 60 characters or fewer. 17j's guide keeps HQ's title as written while HQ is asked about it (the 17j
+# report); nothing else may pass the limit
+LONG_TITLES = {"/pensions-and-inheritance-tax/": "HQ's title as written (17j), 72 characters: asked in the report"}
+# the debt calculator (17j): the only JavaScript on the site, on the one page that has a calculator section. The page's
+# Content-Security-Policy lets it load nothing but this site's own files, and send nothing anywhere: no requests from
+# the script, and no form sent, so the figures typed in never leave the browser
+CALCULATOR_JS = "/assets/debt-calculator.js"
+CALCULATOR_CSP = ("default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; "
+                  "frame-src 'none'")
 CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, and <key>-2x.webp at twice each way (tools/prepare_assets.py)
 HERO_SIZE = (560, 440)       # assets/img/hero.webp and hero-2x.webp
 # how wide a card's picture is shown, so a browser picks the right file: four across, two across, then, below PHONE,
@@ -213,12 +222,17 @@ class Site:
         return (f'<div class="{css}">\n' + "\n".join(self.card(k, heading, current, i < eager, sizes)
                                                       for i, k in enumerate(keys)) + "\n</div>")
 
-    def jsonld(self, data: dict) -> str:
+    def jsonld(self, *items: dict) -> str:
+        """A page's structured data: one graph, which starts with the Organization (17j: on every page), then the
+        page's own items, which point to it by its @id."""
+        data = {"@context": "https://schema.org", "@graph": [self.organization(), *items]}
         text = json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
         return f'<script type="application/ld+json">\n{text}\n</script>\n'
 
     def organization(self) -> dict:
-        same = [self.links["shop"]] + [self.config[k] for k in ("pinterest_url", "instagram_url") if self.config[k]]
+        """Who we are, for search engines (17j): the name, the site, the logo, and sameAs the shop on Etsy and the
+        Instagram and Pinterest accounts in site.json (an empty one drops out)."""
+        same = [self.links["shop"]] + [self.config[k] for k in ("instagram_url", "pinterest_url") if self.config[k]]
         org = {"@type": "Organization", "@id": f"{self.base}/#organization", "name": "Brew & Paper",
                "url": f"{self.base}/", "logo": f"{self.base}/assets/logo-512.png",
                "slogan": "Life admin, one brew at a time.", "sameAs": same}
@@ -227,11 +241,14 @@ class Site:
         return org
 
     def page(self, path: str, title: str, description: str, body: str, lang: str = "en-GB", jsonld: str = "",
-             og_type: str = "website", index: bool = True, current: str = "") -> str:
+             og_type: str = "website", index: bool = True, current: str = "", script: bool = False) -> str:
         """A whole page. Until the site is launched every page says noindex; the not-found page always does.
-        `current` marks where the reader is in the header: "home", "guide" or "about"."""
-        if len(title) > 60 or len(description) > 155:
+        `current` marks where the reader is in the header: "home", "guide" or "about". `script` is for the page with
+        the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing."""
+        if (len(title) > 60 and path not in LONG_TITLES) or len(description) > 155:
             raise ValueError(f"{path}: the title ({len(title)}) or description ({len(description)}) is too long")
+        head = (f'<meta http-equiv="Content-Security-Policy" content="{CALCULATOR_CSP}">\n'
+                f'<script src="{CALCULATOR_JS}" defer></script>\n') if script else ""
         robots = "" if self.config["launched"] and index else '<meta name="robots" content="noindex">\n'
         canonical = f"{self.base}{path}"
         social = "".join(f' <span aria-hidden="true">·</span> <a href="{esc(self.config[key])}" rel="noopener">'
@@ -243,7 +260,7 @@ class Site:
         where = ", ".join(self.config[key] for key in ("trader_name", "address") if self.config[key])
         trader = f'<p class="small">{esc(where)}</p>\n' if where else ""
         return self.template.substitute(
-            lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical),
+            lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical), head=head,
             og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}/assets/og.png",
             jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=body, nav=nav, trader=trader,
             home_current=' aria-current="page"' if current == "home" else "")
@@ -283,8 +300,8 @@ class Site:
                      f'<p>{self.inline(c["files_line"])}</p>\n</div>\n</section>')
         website = {"@type": "WebSite", "@id": f"{self.base}/#website", "name": "Brew & Paper", "url": f"{self.base}/",
                    "inLanguage": "en-GB", "publisher": {"@id": f"{self.base}/#organization"}}
-        ld = self.jsonld({"@context": "https://schema.org", "@graph": [self.organization(), website]})
-        return self.page("/", c["title"], c["description"], "\n".join(parts), jsonld=ld, current="home")
+        return self.page("/", c["title"], c["description"], "\n".join(parts), jsonld=self.jsonld(website),
+                         current="home")
 
     def which(self, w: dict) -> str:
         """The "Which one do I need?" table under the first section: a real table, read out row by row."""
@@ -304,8 +321,8 @@ class Site:
                 f'aria-label="{esc(first["label"])}: {esc(p["name"])}">{esc(first["label"])}</a>')
         if first["label"] != "See it on Etsy":
             link += "".join(f", or the {self.edition(p, other)}" for other in more)
-        return (f'<p class="callout"><strong>Short of time?</strong> Our {name} {CALLOUT[self.kind(g)]} '
-                f'{link}.</p>')
+        words = g.get("callout", CALLOUT[self.kind(g)])       # 17j: a guide may say it its own way
+        return f'<p class="callout"><strong>Short of time?</strong> Our {name} {esc(words)} {link}.</p>'
 
     @staticmethod
     def kind(g: dict) -> str:
@@ -342,6 +359,11 @@ class Site:
                     f'<li><label><input type="checkbox"> <span>{self.inline(i)}</span></label></li>\n'
                     for i in s["list"]) + "</ul>\n"
             body += "".join(f"<p>{self.inline(p)}</p>\n" for p in s.get("after", []))
+            if s.get("calculator"):
+                body += self.calculator(s["calculator"])
+                parts.append(f'<section class="calculator" id="{slug(s["h2"])}">\n<h2>{esc(s["h2"])}</h2>\n{body}'
+                             f'</section>')
+                continue
             parts.append(f'<section id="{slug(s["h2"])}">\n<h2>{esc(s["h2"])}</h2>\n{body}</section>')
         r = g["ritual"]
         steps = "".join(f"<li>{self.inline(s)}</li>\n" for s in r["steps"])
@@ -370,10 +392,10 @@ class Site:
                      f'</p>\n</section>')
         parts.append(f'<p class="guidance">{GUIDANCE}</p>')
         body = '<article class="guide wrap narrow">\n' + "\n".join(parts) + "\n</article>"
+        org = {"@id": f"{self.base}/#organization"}
         article = {"@type": "Article", "headline": g["h1"], "description": g["description"], "inLanguage": g["lang"],
                    "datePublished": g["published"], "dateModified": g["reviewed"], "url": url,
-                   "mainEntityOfPage": url, "image": f"{self.base}/assets/og.png",
-                   "author": {"@id": f"{self.base}/#organization"}, "publisher": self.organization()}
+                   "mainEntityOfPage": url, "image": f"{self.base}/assets/og.png", "author": org, "publisher": org}
         crumbs = {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{self.base}/"},
             {"@type": "ListItem", "position": 2, "name": g["crumb"], "item": url}]}
@@ -381,9 +403,39 @@ class Site:
             {"@type": "Question", "name": q["q"],
              "acceptedAnswer": {"@type": "Answer", "text": LINK.sub(r"\1", q["a"])}}       # the words, without links
             for q in g["faq"]]}
-        ld = self.jsonld({"@context": "https://schema.org", "@graph": [article, crumbs, faq_ld]})
-        return self.page(g["path"], g["title"], g["description"], body, lang=g["lang"], jsonld=ld, og_type="article",
-                         current="guide")
+        return self.page(g["path"], g["title"], g["description"], body, lang=g["lang"],
+                         jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
+                         script=any(s.get("calculator") for s in g["sections"]))
+
+    def calculator(self, c: dict) -> str:
+        """The debt calculator (17j), from a section's `calculator`: its words, how many debts it starts with (`rows`)
+        and how many it takes (`most`). assets/debt-calculator.js shows the form, adds a debt at a time and answers
+        Compare in the live region under it. The form is written hidden, so without JavaScript there's only the line
+        saying to turn it on. Its fields have labels but no names, so nothing typed would go anywhere even if the form
+        were sent, and the page's policy refuses to send it."""
+        if not c["debt"].endswith("{n}") or set(c["fields"]) != {"name", "balance", "apr", "minimum"}:
+            raise ValueError("a calculator needs its four fields, and its debts named with the number last")
+        money = 'type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off"'
+        kinds = {"name": 'type="text" autocomplete="off"', "balance": money, "minimum": money,
+                 "apr": 'type="number" inputmode="decimal" min="0" step="any" autocomplete="off"'}
+
+        def field(ident: str, key: str, label: str, css: str = "calc-field") -> str:
+            words = esc(label).replace(" %", "&nbsp;%")      # "APR %" stays together on a phone
+            return (f'<p class="{css}"><label for="{ident}">{words}</label>'
+                    f'<input id="{ident}" {kinds.get(key, money)} data-field="{key}"></p>\n')
+
+        rows = "".join(f'<fieldset>\n<legend>{esc(c["debt"].format(n=n))}</legend>\n<div class="calc-fields">\n'
+                       + "".join(field(f"debt-{n}-{key}", key, label) for key, label in c["fields"].items())
+                       + "</div>\n</fieldset>\n" for n in range(1, c["rows"] + 1))
+        return (f'<noscript><p class="calc-no-script">{esc(c["no_script"])}</p></noscript>\n'
+                f'<form class="calc" id="debt-calculator" data-most="{c["most"]}" hidden>\n'
+                f'<div class="calc-debts">\n{rows}</div>\n'
+                f'<p class="calc-more"><button type="button" class="button button-outline">'
+                f'{esc(c["add"])}</button></p>\n'
+                + field("debt-extra", "extra", c["extra"], "calc-field calc-extra")
+                + f'<p class="calc-go"><button type="submit" class="button">{esc(c["compare"])}</button></p>\n'
+                f'<div class="calc-results" aria-live="polite"></div>\n'
+                f'<p class="calc-note">{esc(c["note"])}</p>\n</form>\n')
 
     def about(self) -> str:
         c = self.pages["about"]
@@ -405,9 +457,8 @@ class Site:
         items = "".join(f'<li><a href="{g["path"]}">{esc(g["h1"])}</a></li>' for g in self.guides)
         parts.append(f'<section id="guides">\n<h2>Our guides</h2>\n<ul>{items}</ul>\n</section>')
         body = '<article class="wrap narrow about">\n' + "\n".join(parts) + "\n</article>"
-        ld = self.jsonld({"@context": "https://schema.org", "@graph": [
-            {"@type": "AboutPage", "url": f"{self.base}/about/", "name": c["title"],
-             "about": {"@id": f"{self.base}/#organization"}}, self.organization()]})
+        ld = self.jsonld({"@type": "AboutPage", "url": f"{self.base}/about/", "name": c["title"],
+                          "about": {"@id": f"{self.base}/#organization"}})
         return self.page("/about/", c["title"], c["description"], body, jsonld=ld, current="about")
 
     def about_photo(self) -> str:
@@ -429,7 +480,7 @@ class Site:
                 f'<p><a class="button" href="/">Go to the home page</a> '
                 f'<a class="button button-outline" href="{esc(self.etsy("shop"))}" rel="noopener">Visit the shop on Etsy'
                 f'</a></p>\n</article>')
-        return self.page("/404.html", c["title"], c["description"], body, index=False)
+        return self.page("/404.html", c["title"], c["description"], body, jsonld=self.jsonld(), index=False)
 
     # ---- the other files -------------------------------------------------------------------------------------------
     def pages_with_dates(self) -> list[tuple[str, str]]:
