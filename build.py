@@ -49,9 +49,6 @@ CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "do
 # a section's list style (17i): tick boxes, the default, or plain bullets for a list that explains rather than asks
 STYLES = ("checklist", "bullets")
 NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find the documents that do."
-# 17a: a title is 60 characters or fewer. 17j's guide keeps HQ's title as written while HQ is asked about it (the 17j
-# report); nothing else may pass the limit
-LONG_TITLES = {"/pensions-and-inheritance-tax/": "HQ's title as written (17j), 72 characters: asked in the report"}
 # the debt calculator (17j): the only JavaScript on the site, on the one page that has a calculator section. The page's
 # Content-Security-Policy lets it load nothing but this site's own files, and send nothing anywhere: no requests from
 # the script, and no form sent, so the figures typed in never leave the browser
@@ -245,7 +242,7 @@ class Site:
         """A whole page. Until the site is launched every page says noindex; the not-found page always does.
         `current` marks where the reader is in the header: "home", "guide" or "about". `script` is for the page with
         the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing."""
-        if (len(title) > 60 and path not in LONG_TITLES) or len(description) > 155:
+        if len(title) > 60 or len(description) > 155:          # 17a; 17k: no page is let past
             raise ValueError(f"{path}: the title ({len(title)}) or description ({len(description)}) is too long")
         head = (f'<meta http-equiv="Content-Security-Policy" content="{CALCULATOR_CSP}">\n'
                 f'<script src="{CALCULATOR_JS}" defer></script>\n') if script else ""

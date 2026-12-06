@@ -10,13 +10,15 @@
 
   var MAX_MONTHS = 600;                         // 50 years: past this, the plan says to pay a little more
 
-  var WORDS = {                                 // HQ's words (17j), as written
+  var WORDS = {                                 // HQ's words (17j, and 17k for the first debt), as written
     snowball: "Snowball (smallest balance first)",
     avalanche: "Avalanche (highest rate first)",
     result: "{method}: debt-free in {months}, with about {interest} in interest. Order: {names}.",
     saves: "The avalanche saves about {saved} in interest.",
     same: "Both cost about the same in interest.",
-    first: "The snowball clears your first debt in {snowball}, against {avalanche}.",
+    firstSnowball: "The snowball clears your first debt in {snowball}, against {avalanche}.",
+    firstBoth: "Both clear your first debt in {snowball}.",
+    firstAvalanche: "The avalanche clears your first debt in {avalanche}, against {snowball}.",
     never: "The minimum payment on {name} doesn't cover its interest, so it would never clear. Check the amount.",
     tooLong: "This would take more than 50 years. Try paying a little more each month."
   };
@@ -115,7 +117,8 @@
   }
 
   /* What the page says for a comparison: one line per method and the line between them, or the warnings. The saving
-     is the difference between the two figures shown, so the three lines always agree. */
+     is the difference between the two figures shown, so the three lines always agree. The first debt (17k) says
+     which method clears one sooner, or that both do in the same month. */
   function lines(debts, result) {
     if (result.never) {
       return result.never.map(function (name) { return fill(WORDS.never, {name: name}); });
@@ -132,7 +135,9 @@
     }
     var saved = wholePounds(result.snowball.interest) - wholePounds(result.avalanche.interest);
     var gap = saved === 0 ? WORDS.same : fill(WORDS.saves, {saved: pounds(saved)});
-    var first = fill(WORDS.first, {snowball: months(result.snowball.first), avalanche: months(result.avalanche.first)});
+    var a = result.snowball.first, b = result.avalanche.first;
+    var first = fill(a < b ? WORDS.firstSnowball : a === b ? WORDS.firstBoth : WORDS.firstAvalanche,
+                     {snowball: months(a), avalanche: months(b)});
     return [line("snowball"), line("avalanche"), gap + " " + first];
   }
 

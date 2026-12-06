@@ -42,6 +42,10 @@ NO_SCRIPT = "Turn on JavaScript to use the calculator."
 RESULT = "{method}: debt-free in {months}, with about {interest} in interest. Order: {names}."
 WARNINGS = ["The minimum payment on {name} doesn't cover its interest, so it would never clear. Check the amount.",
             "This would take more than 50 years. Try paying a little more each month."]
+# 17k: which method clears a first debt sooner, or both in the same month
+FIRST_DEBT = ["The snowball clears your first debt in {snowball}, against {avalanche}.",
+              "Both clear your first debt in {snowball}.",
+              "The avalanche clears your first debt in {avalanche}, against {snowball}."]
 # the guide's worked example, as someone would type it, and what the calculator says for it
 EXAMPLE = [("Store card", "500", "19.9", "20"), ("Card A", "2000", "29.9", "60"), ("Card B", "3500", "24.9", "90")]
 EXTRA = "130"
@@ -169,7 +173,7 @@ class Markup(unittest.TestCase):
         script = SCRIPT.read_text(encoding="utf-8")
         for words in [RESULT, *WARNINGS, "Snowball (smallest balance first)", "Avalanche (highest rate first)",
                       "The avalanche saves about {saved} in interest.", "Both cost about the same in interest.",
-                      "The snowball clears your first debt in {snowball}, against {avalanche}."]:
+                      *FIRST_DEBT]:
             self.assertIn(json.dumps(words, ensure_ascii=False), script, words)
 
     def test_it_sits_below_the_worked_example_and_above_the_routine(self):
@@ -279,6 +283,22 @@ class InTheBrowser(unittest.TestCase):
         lines = self.compare()
         self.assertTrue(lines[0].endswith("Order: Debt 1, Debt 3."), lines[0])
         self.assertTrue(lines[1].endswith("Order: Debt 3, Debt 1."), lines[1])
+
+    def test_the_first_debt_line_says_which_method_clears_one_sooner(self):
+        """17k: three cases, each as the page shows it after Compare."""
+        self.browser.open(PATH, width=1280)
+        for rows, extra, want in (
+                (EXAMPLE, EXTRA, "The snowball clears your first debt in 4 months, against 13 months."),
+                ([("Card", "400", "29.9", "40"), ("Loan", "3000", "9.9", "90")], "60",
+                 "Both clear your first debt in 5 months."),
+                ([("Card", "1000", "10", "10"), ("Loan", "1100", "30", "500")], "100",
+                 "The avalanche clears your first debt in 2 months, against 3 months.")):
+            self.fill(rows, extra)
+            last = self.compare()[-1]
+            self.assertTrue(last.endswith(" " + want), last)
+            others = [line for line in FIRST_DEBT if not want.startswith(line.split(" {")[0])]
+            for line in others:
+                self.assertNotIn(line.split(" {")[0], last)
 
     def test_the_two_warnings(self):
         self.browser.open(PATH, width=1280)

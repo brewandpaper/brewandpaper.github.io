@@ -96,8 +96,7 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 - Structured data (17j): every page carries the Organization (name, site, logo, and `sameAs` the shop, Instagram and
   Pinterest); each guide adds an Article with its h1 as the headline and its published and reviewed dates, its
   breadcrumb and its questions and answers. The tests parse each page's JSON-LD and check it against the page.
-- Titles are 60 characters or fewer (17a). `LONG_TITLES` in `build.py` names the one page let past, while HQ is asked
-  about it (17j). Links to other sites (Etsy, Instagram, Pinterest and the official sources) are
+- Titles are 60 characters or fewer (17a), every one: the build refuses a longer one. Links to other sites (Etsy, Instagram, Pinterest and the official sources) are
   plain links.
 - The site collects nothing itself, but GitHub, as the host, logs visitors' IP addresses for security, and About says
   so. Its source is with the paragraph in `content/pages/about.json` (GitHub Docs, "What is GitHub Pages?", Data

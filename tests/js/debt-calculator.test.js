@@ -26,7 +26,7 @@ test("one debt with no extra", () => {
   assert.deepEqual(calc.lines([debt("Card", 1000, 12, 100)], card), [
     "Snowball (smallest balance first): debt-free in 11 months, with about £59 in interest. Order: Card.",
     "Avalanche (highest rate first): debt-free in 11 months, with about £59 in interest. Order: Card.",
-    "Both cost about the same in interest. The snowball clears your first debt in 11 months, against 11 months."]);
+    "Both cost about the same in interest. Both clear your first debt in 11 months."]);
 });
 
 test("the guide's worked example, to the month and the pound", () => {
@@ -43,6 +43,36 @@ test("the guide's worked example, to the month and the pound", () => {
     "Avalanche (highest rate first): debt-free in 27 months, with about £1,873 in interest. " +
       "Order: Card A, Card B, Store card.",
     "The avalanche saves about £73 in interest. The snowball clears your first debt in 4 months, against 13 months."]);
+});
+
+// 17k: which method clears a first debt sooner, or both in the same month; the interest line before it is as it was
+test("the first debt: the snowball sooner", () => {
+  const lines = calc.lines(EXAMPLE, calc.compare(EXAMPLE, 130));
+  assert.equal(lines[2], "The avalanche saves about £73 in interest. " +
+                         "The snowball clears your first debt in 4 months, against 13 months.");
+});
+
+test("the first debt: both in the same month", () => {
+  // the smallest balance is also the highest rate, so both methods take the same order
+  const debts = [debt("Card", 400, 29.9, 40), debt("Loan", 3000, 9.9, 90)];
+  const result = calc.compare(debts, 60);
+  assert.equal(result.snowball.first, result.avalanche.first);
+  assert.equal(result.snowball.first, 5);           // £100 a month on £400 at 29.9%
+  assert.equal(calc.lines(debts, result)[2],
+               "Both cost about the same in interest. Both clear your first debt in 5 months.");
+  const once = calc.compare([debt("Card", 50, 0, 50)], 0);          // and one month reads "1 month"
+  assert.equal(calc.lines([debt("Card", 50, 0, 50)], once)[2],
+               "Both cost about the same in interest. Both clear your first debt in 1 month.");
+});
+
+test("the first debt: the avalanche sooner", () => {
+  // the snowball puts the extra on Card, the smaller balance; Loan's own £500 minimum clears it in month 3, but the
+  // avalanche puts the extra on Loan, the higher rate, and clears it in month 2
+  const debts = [debt("Card", 1000, 10, 10), debt("Loan", 1100, 30, 500)];
+  const result = calc.compare(debts, 100);
+  assert.deepEqual([result.snowball.first, result.avalanche.first], [3, 2]);
+  assert.equal(calc.lines(debts, result)[2], "The avalanche saves about £4 in interest. " +
+                                             "The avalanche clears your first debt in 2 months, against 3 months.");
 });
 
 test("a minimum that doesn't cover the interest", () => {

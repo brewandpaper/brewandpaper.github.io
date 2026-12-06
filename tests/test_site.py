@@ -53,8 +53,9 @@ GOOGLE_LINE = b"google-site-verification: googlef54aa29df9fcb142.html"
 CLAIMS = ("the first", "the only", "#1", "best-selling", "bestseller", "best seller")
 PRICES = (r"[£$€]\s?\d", r"\d[\d,.]*\s?(dollars|pounds|USD|GBP|EUR)\b")
 # 17h: a guide's own explanations on its page: the answer, its sections, the routine and the questions and answers
-# 17j: HQ's h1 for the pensions guide, kept as written while HQ is asked about it (the 17j report): it says "will" as a
-# verb ("what will your family need?"), and shows under More guides on two life admin pages
+# 17j: HQ's h1 for the pensions guide says "will" as a verb ("what will your family need?"), and shows under More
+# guides on two life admin pages. HQ confirmed in 17k that it can't be read as the document, so it's excused there, and
+# the guide itself stays out of the will check
 PENSIONS_H1 = "Pensions and inheritance tax from April 2027: what will your family need?"
 ORGANIZATION = {"@type": "Organization", "@id": "https://brewandpaper.co.uk/#organization", "name": "Brew & Paper",
                 "url": "https://brewandpaper.co.uk/", "logo": "https://brewandpaper.co.uk/assets/logo-512.png",
@@ -275,10 +276,7 @@ class Built(unittest.TestCase):
             m = re.search(r"<title>(.*?)</title>", raw, re.S)
             self.assertTrue(m and m.group(1).strip(), name)
             text_title = Page(m.group(1)).visible
-            if name == PENSIONS_PAGE:           # 17j: HQ's title as written, while HQ is asked (build.LONG_TITLES)
-                self.assertEqual(text_title, "Pensions and inheritance tax from April 2027: what your family will need")
-            else:
-                self.assertLessEqual(len(text_title), 60, name)
+            self.assertLessEqual(len(text_title), 60, name)          # 17k: every page, the pensions guide too
             description = page.meta("description")
             self.assertTrue(description and len(description) <= 155, name)
             self.assertEqual(len(page.headings["h1"]), 1, name)
@@ -1175,9 +1173,13 @@ class Built(unittest.TestCase):
         self.assertIn("This checklist prints neatly: use Print in your browser's menu.", page.visible)
         self.assertIn("Short of time? Our What Exists Register has this list already laid out. See it on Etsy",
                       page.visible)
-        self.assertEqual(build.LONG_TITLES, {"/pensions-and-inheritance-tax/": build.LONG_TITLES[g["path"]]},
-                         "the only title let past 60 characters")
-        self.assertEqual(len(g["title"]), 72)
+        self.assertEqual(g["title"], "Pensions and inheritance tax from April 2027: a checklist")          # 17k
+        self.assertLessEqual(len(g["title"]), 60)
+        self.assertFalse(hasattr(build, "LONG_TITLES"), "17k: no title is let past 60 characters")
+        g = json.loads(json.dumps(g))
+        g["title"] = "Pensions and inheritance tax from April 2027: what your family will need"
+        with self.assertRaises(ValueError):
+            self.site.guide(g)
 
     def test_the_pensions_guide_comes_straight_after_the_register_everywhere(self):
         """17j: in the sitemap, llms.txt, the home page's guide list and About's, after /what-exists-register/; and
