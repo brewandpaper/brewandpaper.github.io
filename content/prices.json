@@ -1,0 +1,9 @@
+{
+  "_comment": "HQ updates these if prices change. The lowest price in each section must stay true.",
+  "note": "UK prices, as shown on Etsy.",
+  "from": {
+    "if-anything-happens": "£7.99",
+    "money": "£1",
+    "home-and-family": "£1"
+  }
+}

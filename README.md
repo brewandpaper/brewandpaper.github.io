@@ -46,7 +46,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   crawlers to stay away), the trader details shown on About and in every page's footer (an empty value drops out),
   and the Instagram and Pinterest addresses shown in every page's footer (an empty value hides its link).
   `about_photo` names a photo in `assets/img/` for About's "Who we are", with its words in `about_photo_alt`; its
-  place is hidden while it's empty. Only ever a real photo: never a generated picture of a person.
+  place is hidden while it's empty. Only ever a real photo: never a generated picture of a person. `owner` is the
+  name in each guide's byline and its Article's author (17l).
 - `links.json`: every Etsy address, by key. Content names links by key (`[See it on Etsy](etsy:register-personal)`),
   never by a typed address.
 - `content/products.json`: the product list, one entry per live product, in the order the home page shows them. A
@@ -59,12 +60,22 @@ the ones left, and a test fails if `launched` is `true` while any remain.
      its picture), `guide` (its guide's path, or empty) and `links` (the first is the card's button, with its
      `label`; any others are the "Also:" line, each with its `short` name);
   2. its listing numbers in `links.json`, one for each key its `links` name;
-  3. its two pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py`, or a screenshot of the
-     product and the 4:3 part to cut to `SCREENS` (17f: the Simple Budget and the Book Tracker), and run
-     `python tools/prepare_assets.py --images … --only <key>`.
+  3. its pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py` where that picture is
+     already the right kind (17l: a spreadsheet on a device on the wooden table, a PDF's pages on the table, or a
+     printable's illustrated fan), or else a spreadsheet's clean renders to `SCREENS` (on the tablet and phone of
+     the debt tracker's picture) or a PDF's pages to `PAGES_ON_TABLE` (on the If Anything Happens File's table),
+     and run `python tools/prepare_assets.py --images … --only <key>`. `tools/render_screens.py` makes the clean
+     renders, from the product repo's built filled examples.
 
   Then add its link keys to `LIVE` and take its name out of `NOT_LIVE` in `tests/test_site.py`, add its card to
   `SECTIONS` in `tests/test_design.py`, and build.
+- `content/prices.json`: each home page section's "From" price (17l), the lowest in the section, with "UK prices, as
+  shown on Etsy." under the first. HQ updates these if prices change; the lowest price in each section must stay
+  true. They're the only prices on the site.
+- `assets/checklists/`: each guide's free printable checklist (17l), `brew-and-paper_<guide>_checklist.pdf`, one or
+  two pages, A4 (the US guide's US Letter), in the guide's own words. `tools/make_checklists.py --brand …` makes
+  them (it needs reportlab and fontTools; the build doesn't). Each file carries a fingerprint of the words it was
+  made from, and a test fails when a guide changes and its checklist hasn't been made again.
 - `content/guides/*.json`: one file per guide. `content/pages/*.json`: Home, About and the not-found page. A source
   that names a page to search for lists the pages it `needs`; one whose home page is the right address is marked
   `"home_page_is_source": true`. A source's `checked` date is when its fact was read, and the page shows it;
@@ -75,9 +86,10 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 - `assets/`: the stylesheet, the fonts, the logo and icons, the share picture, the cards' pictures and the home
   page's. `tools/prepare_assets.py --images … --brand … --pages …` makes the pictures (it needs Pillow; the build
   doesn't): each card's is the preview part of its main listing image, without the headline band (or, for a product
-  in `SCREENS`, a part of a screenshot of it), cut to 4:3 at 280 px wide with a second file at twice the size
-  (`<key>.webp` and `<key>-2x.webp`); the home page's is put together in code from real renders of the register and
-  the file, with no words added.
+  in `SCREENS` or `PAGES_ON_TABLE`, clean renders put into one of those photos), cut to 4:3 at 280 px wide with
+  files at twice and three times the size (`<key>.webp`, `<key>-2x.webp` and, 17l, `<key>-3x.webp`); the home
+  page's is put together in code from a clean render of the register's Summary and real pages of the file, with no
+  words added, at 1x, 2x and 3x. `--hero` also makes `assets/og-home.png`, the home page's share picture.
 - `assets/fonts/`: the brand's fonts, served from this site: Fraunces for headings and Atkinson Hyperlegible for
   everything else, each cut down to Latin as WOFF2, with `font-display: swap` and each device's own fonts as the
   fallback. Both are under the SIL Open Font License 1.1, which allows this as long as the licence goes with them:
@@ -88,14 +100,15 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 ## Rules
 
 - No JavaScript but the debt calculator, no cookies, no trackers, no requests to anyone else's server (the fonts are
-  our own files), no prices, no ratings or testimonials. The calculator (17j) is the one script, on
+  our own files), no prices but the three "From" lines (17l), no ratings or testimonials. The calculator (17j) is the one script, on
   `/debt-snowball-vs-avalanche/` only: plain JavaScript from this site, no libraries, and it saves and sends nothing
   (no cookies, no storage, no requests). That page's Content-Security-Policy lets it load only this site's files and
   refuses any request or form submission, and its fields have no names, so nothing typed can leave the browser. A
   guide section with a `calculator` gets it; the tests fail on a script anywhere else.
 - Structured data (17j): every page carries the Organization (name, site, logo, and `sameAs` the shop, Instagram and
   Pinterest); each guide adds an Article with its h1 as the headline and its published and reviewed dates, its
-  breadcrumb and its questions and answers. The tests parse each page's JSON-LD and check it against the page.
+  author (17l: the person in its byline, with About as his page; the shop is the publisher), its breadcrumb and its
+  questions and answers. The tests parse each page's JSON-LD and check it against the page.
 - Titles are 60 characters or fewer (17a), every one: the build refuses a longer one. Links to other sites (Etsy, Instagram, Pinterest and the official sources) are
   plain links.
 - The site collects nothing itself, but GitHub, as the host, logs visitors' IP addresses for security, and About says
@@ -103,7 +116,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   collection, checked 2 December 2026).
 - Only live products, and only facts that have been checked against an official source, each with its link and date.
 - Nothing private: no customer files, master or copy links, personal details, keys or tokens. The one email
-  address anywhere is the shop's, in `site.json`, and the one personal name is in About's "Who we are". The tests
+  address anywhere is the shop's, in `site.json`, and the one personal name is in About's "Who we are" and (17l) each
+  guide's byline and author, in exactly the forms HQ gave; the story is signed with the first name only. The tests
   check.
 - One look: every button is the brand's green (a family's colour is only the thin band on top of its card); the
   header, every section and the footer share one container, 1180 px at its widest; a guide's lines are 75 characters
@@ -112,4 +126,7 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   is a 2:1 strip from its top-left corner (17f), so a phone's page is shorter; wider, it's the whole 4:3 picture.
 - Every page weighs 300 KB or less with its fonts and the heaviest pictures a screen could ask for. The home page
   is held to that for what loads before any scrolling: it has a picture for every product, each loads only as it's
-  scrolled to, and each is held to its own size (16 KB at most), so the whole page grows by one picture a product.
+  scrolled to, and each is held to its own size (16 KB at most; 17l: 30 KB for a phone's 3x file), so the whole page
+  grows by one picture a product.
+- Every word's colour meets WCAG AA (4.5 to 1, or 3 to 1 for large text) against what it really sits on, measured
+  in the headless browser on every page (17l).

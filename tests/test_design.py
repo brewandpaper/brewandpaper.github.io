@@ -9,6 +9,7 @@ buttons sit, how wide the page and its lines are, how tall the home page is on a
 no such browser those tests are skipped, and say so.
 """
 
+import html
 import json
 import re
 import shutil
@@ -70,6 +71,18 @@ KICKER_MAX = 34
 WHICH = [("Every account, pension and policy listed, with totals kept for you", "What Exists Register (spreadsheet)"),
          ("Who to call, where things are and your wishes, to type or print", "If Anything Happens File (PDF)"),
          ("Both, so the detail and the summary sit together", "Register and File set")]
+# 17l section 5: the money section's table, each product named and linked to its listing (Share & Save)
+WHICH_MONEY = [
+    ("To know what's left each week, with bills, pots and a 15-minute Sunday check-in",
+     "Money Kit (spreadsheet)", ["Money Kit"]),
+    ("One page that shows what's left this month, with no jargon", "Simple Budget (spreadsheet)", ["Simple Budget"]),
+    ("To save towards something with a challenge that fills itself in",
+     "Savings Challenge Tracker (spreadsheet), or the 2027 Savings Challenge pack to colour in on paper",
+     ["Savings Challenge Tracker", "2027 Savings Challenge pack"]),
+    ("To see your debt-free date and keep it true each month",
+     "Debt Payoff Tracker (spreadsheet), or the Debt Payoff Colouring Pack on paper",
+     ["Debt Payoff Tracker", "Debt Payoff Colouring Pack"]),
+    ("To find every subscription and cancel one", "Subscription Sort-Out (printable)", ["Subscription Sort-Out"])]
 FACTS = ["Instant download from Etsy", "Works in Excel, Google Sheets or any PDF app", "Never asks for passwords"]
 CARD = re.compile(r'<article class="card card-(\w+)">\n(.*?)</article>', re.S)
 
@@ -191,17 +204,22 @@ class Design(unittest.TestCase):
 
     # 4. the home page ---------------------------------------------------------------------------------------------
     def test_the_home_hero_says_what_we_do_not_who_we_are(self):
+        """17l section 3: the heading says what we make, with the tagline as a small label above it; the paragraph
+        and the buttons stay. The picture is a clean crop of the register's Summary, readable at desktop width."""
         raw, page = self.raw["index.html"], self.pages["index.html"]
-        self.assertEqual(page.headings["h1"], ["Life admin, one brew at a time."])
+        self.assertEqual(page.headings["h1"], ["Calm spreadsheets and printables for life admin and money"])
+        self.assertIn("<title>Calm life admin and money templates | Brew &amp; Paper</title>", raw)
         self.assertNotIn("Brew & Paper", page.headings["h1"][0])
         hero = raw[raw.index('<section class="hero">'):raw.index("</section>")]
+        self.assertIn('<p class="hero-label">Life admin, one brew at a time</p>\n<h1>', hero)
         self.assertIn("<p class=\"hero-intro\">Calm, ready-made spreadsheets and fillable PDFs for the jobs that are easy "
                       "to put off: what you have, where it is, what you&#x27;d want, and where your money goes.</p>", hero)
         self.assertEqual(re.findall(r'<a class="([^"]+)" href="([^"]+)"[^>]*>([^<]+)</a>', hero),
                          [("button button-large", "https://brewandpaper.etsy.com", "Visit the shop on Etsy"),
                           ("button button-large button-outline", "/#guides", "Read the free guides")])
         picture = next(a for tag, a in Page(hero).tags if tag == "img")
-        self.assertEqual(picture["srcset"], "/assets/img/hero.webp 560w, /assets/img/hero-2x.webp 1120w")
+        self.assertEqual(picture["srcset"], "/assets/img/hero.webp 560w, /assets/img/hero-2x.webp 1120w, "
+                                            "/assets/img/hero-3x.webp 1680w")
         self.assertEqual((picture["width"], picture["height"]), ("560", "440"))
         self.assertNotIn("loading", picture, "17e: it shows on every screen now, in the first one, so it loads at once")
         self.assertEqual(picture["fetchpriority"], "high")
@@ -212,8 +230,12 @@ class Design(unittest.TestCase):
         self.assertIn("If Anything Happens File", picture["alt"])
         self.assertEqual(build.image_size(self.out / "assets/img/hero.webp"), (560, 440))
         self.assertEqual(build.image_size(self.out / "assets/img/hero-2x.webp"), (1120, 880))
+        self.assertEqual(build.image_size(self.out / "assets/img/hero-3x.webp"), (1680, 1320))
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
-        self.assertIn('SUMMARY = "register/screens/excel_summary.png"', tool, "a real render of the register")
+        self.assertIn('SUMMARY = "website-screens/register-summary-laptop.png"', tool, "a clean render of the register")
+        screens = (ROOT / "tools" / "render_screens.py").read_text(encoding="utf-8")
+        self.assertIn('"register-summary-laptop": (REGISTER, "Summary", "A1:C15")', screens)
+        self.assertIn("no gridlines, column letters, row numbers or sheet tabs", screens)
         self.assertIn('page("file_p01.png"', tool, "and real pages of the file")
         self.assertNotIn("draw.text(", tool[tool.index("def hero("):tool.index("def slim_svg(")], "no words added")
 
@@ -384,14 +406,16 @@ class Design(unittest.TestCase):
 
     def test_card_pictures_are_the_site_set_with_a_2x_file(self):
         """17d: no listing headline on a card's picture. Each comes from assets/img/cards, the preview part of its
-        listing picture cut to 4:3, with a file twice the size in srcset. The old square listing pictures are gone."""
+        listing picture cut to 4:3, with a file twice the size in srcset. The old square listing pictures are gone.
+        17l: and a file three times the size, for a phone's sharp screen."""
         self.assertFalse((ROOT / "assets" / "img" / "products").exists())
         self.assertFalse((self.out / "assets" / "img" / "products").exists())
         for key in self.site.products:
             self.assertEqual(build.image_size(self.out / f"assets/img/cards/{key}.webp"), (280, 210), key)
             self.assertEqual(build.image_size(self.out / f"assets/img/cards/{key}-2x.webp"), (560, 420), key)
+            self.assertEqual(build.image_size(self.out / f"assets/img/cards/{key}-3x.webp"), (840, 630), key)
         files = sorted(p.name for p in (self.out / "assets/img/cards").iterdir())
-        self.assertEqual(files, sorted(f"{k}{s}.webp" for k in self.site.products for s in ("", "-2x")))
+        self.assertEqual(files, sorted(f"{k}{s}.webp" for k in self.site.products for s in ("", "-2x", "-3x")))
         seen = 0
         for name, page in self.pages.items():
             for tag, a in page.tags:
@@ -400,7 +424,8 @@ class Design(unittest.TestCase):
                 seen += 1
                 m = re.fullmatch(r"/assets/img/cards/([\w-]+)\.webp", a["src"])
                 self.assertTrue(m and m.group(1) in self.site.products, f"{name}: {a['src']}")
-                self.assertEqual(a["srcset"], f"{a['src']} 280w, /assets/img/cards/{m.group(1)}-2x.webp 560w", name)
+                self.assertEqual(a["srcset"], f"{a['src']} 280w, /assets/img/cards/{m.group(1)}-2x.webp 560w, "
+                                              f"/assets/img/cards/{m.group(1)}-3x.webp 840w", name)
                 self.assertEqual((a["width"], a["height"]), ("280", "210"), name)
                 self.assertTrue(a.get("sizes"), name)
                 self.assertNotRegex(a["alt"], r"(?i)listing picture|above the words", f"{name}: {a['alt']}")
@@ -410,7 +435,8 @@ class Design(unittest.TestCase):
                 if tag == "img" and "logo" not in a["src"]:
                     self.assertRegex(a["src"], r"^/assets/img/(cards/[\w-]+|hero)\.webp$", name)
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
-        self.assertIn("preview = image.crop((left, 0, left + width, top))", tool, "only the part above the band")
+        self.assertIn("card_files(image.crop((left, 0, left + width, top)), folder, key)", tool, "only the part above "
+                                                                                              "the band")
 
     def test_which_one_do_i_need_is_a_real_table_under_the_first_section(self):
         raw = self.raw["index.html"]
@@ -418,13 +444,37 @@ class Design(unittest.TestCase):
                                                                                           'id="money">')]
         self.assertLess(first.index('<div class="cards cards-4">'), first.index('<div class="which">'))
         box = first[first.index('<div class="which">'):]
-        self.assertIn('<h3 id="which-one">Which one do I need?</h3>', box)
-        self.assertIn('<table aria-labelledby="which-one">', box)
+        self.assertIn('<h3 id="which-if-anything-happens">Which one do I need?</h3>', box)
+        self.assertIn('<table aria-labelledby="which-if-anything-happens">', box)
         self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', box), ["If you want…", "Choose"])
         self.assertEqual(re.findall(r'<tr><th scope="row">([^<]+)</th><td>([^<]+)</td></tr>', box), WHICH)
         self.assertIn("<p>In the US? The US edition of the file is written for US paperwork and prints on US Letter.</p>",
                       box)
-        self.assertEqual(raw.count("<table"), 1)
+        self.assertEqual(raw.count("<table"), 2, "17l: and one under the money cards")
+
+    def test_the_money_section_has_its_own_which_one_table_with_linked_names(self):
+        """17l section 5: below the money cards, the products named in each row link to their listings, the
+        Share & Save way (brewandpaper.etsy.com/listing/<number>)."""
+        raw = self.raw["index.html"]
+        money = raw[raw.index('<section class="family" id="money">'):raw.index('<section class="family" '
+                                                                               'id="home-and-family">')]
+        self.assertLess(money.rindex("</article>"), money.index('<div class="which">'), "below the cards")
+        box = money[money.index('<div class="which">'):]
+        self.assertIn('<h3 id="which-money">Which one do I need?</h3>', box)
+        self.assertIn('<table aria-labelledby="which-money">', box)
+        self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', box), ["If you want…", "Choose"])
+        rows = re.findall(r'<tr><th scope="row">([^<]+)</th><td>(.*?)</td></tr>', box)
+        self.assertEqual(len(rows), len(WHICH_MONEY))
+        listings = self.site.links["listings"]
+        for (want, choose), (want_text, choose_text, names) in zip(rows, WHICH_MONEY):
+            self.assertEqual(html.unescape(want), want_text)
+            self.assertEqual(text_of(choose), choose_text)
+            links = re.findall(r'<a href="([^"]+)" rel="noopener">([^<]+)</a>', choose)
+            self.assertEqual([n for _, n in links], names, want_text)
+            for href, name in links:
+                self.assertRegex(href, r"^https://brewandpaper\.etsy\.com/listing/(\d{10})$", name)
+                self.assertIn(href.rsplit("/", 1)[1], listings.values(), name)
+        self.assertNotIn("<p>", box, "no line under this one")
 
     # 5. guides ----------------------------------------------------------------------------------------------------
     def test_checklist_items_are_real_tick_boxes_with_labels(self):
@@ -498,7 +548,8 @@ class Design(unittest.TestCase):
         for selector in (".site-header", "nav", ".cards", ".card", ".site-footer", ".print-tip", ".callout",
                          ".calculator"):                       # 17j: a form to type in is for the screen
             self.assertIn(selector, gone, selector)
-        self.assertFalse(any("checklist" in s for s in gone), "the tick boxes print")
+        self.assertFalse(any("checklist" in s and "checklist-pdf" not in s for s in gone), "the tick boxes print")
+        self.assertIn(".checklist-pdf", gone, "17l: the button to the printable PDF is for the screen")
         self.assertRegex(block, r"body \{ background: #fff; color: #000;")
         self.assertRegex(block, r"@page \{ margin: \d+mm; \}")
         self.assertNotRegex(block, r"size:\s*(A4|letter)", "no paper size named, so it prints on A4 or US Letter")
@@ -651,6 +702,32 @@ WIDEST = """
           scroll: document.documentElement.scrollWidth};
 })()
 """
+
+
+CONTRAST = """(() => {
+  const parse = c => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null;
+                       const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number);
+                       return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+                               return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
+  const behind = el => { const layers = [];
+    for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor);
+      if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } }
+    let base = [255, 255, 255, 1]; for (const c of layers.reverse()) base = over(c, base); return base; };
+  const found = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const st = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (st.display === 'none' || st.visibility === 'hidden' || r.width === 0 || r.height === 0) continue;
+    const back = behind(el), fore = over(parse(st.color), back);
+    const [hi, lo] = [lum(fore), lum(back)].sort((a, b) => b - a);
+    const size = parseFloat(st.fontSize), weight = parseInt(st.fontWeight, 10);
+    found.push({what: el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : ''),
+                words: el.textContent.trim().slice(0, 40), ratio: (hi + 0.05) / (lo + 0.05),
+                large: size >= 24 || (size >= 18.66 && weight >= 700)});
+  }
+  return found; })()"""
 
 
 class InABrowser(unittest.TestCase):
@@ -899,7 +976,8 @@ class InABrowser(unittest.TestCase):
         (it was 510) and the page 9,336 px with 15 cards (it was 9,597 with 13). What's held: a card is under 460 px
         at 360 and 390 px, a guide in the list under 200 px, and everything else under 2,800 px (17h: it was 2,660 px at
         360 px with seven guides), so the page grows by a card for each new product, a line for each new guide and by
-        nothing else."""
+        nothing else. 17l added the story and the money section's table, each held to its own height, and the small
+        label above the heading and the three From lines, about 110 px, so everything else is under 2,900 px."""
         guide_list = "[...document.querySelectorAll('.guide-list li')].map(e => e.getBoundingClientRect().height)"
         for width in (360, 390):
             self.browser.open("/", width=width, height=844, scale=2, phone=True)
@@ -910,7 +988,11 @@ class InABrowser(unittest.TestCase):
             self.assertEqual(len(guides), len(GUIDES))
             self.assertLess(max(guides), 200, f"{width} px")
             whole = self.browser.js("document.querySelector('.guide-list').getBoundingClientRect().height")
-            self.assertLess(self.browser.page_height() - sum(cards) - whole, 2800, f"{width} px")
+            story = self.browser.js("document.querySelector('.story').getBoundingClientRect().height")
+            table = self.browser.js("document.querySelectorAll('.which')[1].getBoundingClientRect().height")
+            self.assertLess(story, 600, f"{width} px: the story")
+            self.assertLess(table, 800, f"{width} px: the money section's table")
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 2900, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
@@ -975,7 +1057,8 @@ class InABrowser(unittest.TestCase):
 
     def test_the_three_facts_show_in_a_laptops_first_screen(self):
         """17e: the hero is short enough for the strip of three facts to show without scrolling on a 1366 by 768 and
-        a 1920 by 1080 screen. A browser's own bars and the taskbar take up to about 150 px of the screen's height."""
+        a 1920 by 1080 screen. A browser's own bars and the taskbar take up to about 150 px of the screen's height.
+        17l: the heading is longer, with a label above it, so it's 2.8rem at most, and the hero still 440 px or less."""
         js = """(() => { const f = document.querySelector('.facts').getBoundingClientRect();
                  return [Math.round(f.bottom), innerHeight, Math.round(document.querySelector('.hero')
                          .getBoundingClientRect().height)]; })()"""
@@ -987,19 +1070,36 @@ class InABrowser(unittest.TestCase):
             self.assertLessEqual(hero, 440, f"{width} by {height}")
 
     def test_which_one_do_i_need_fills_the_container(self):
-        js = """(() => { const w = document.querySelector('.which').getBoundingClientRect();
-                 const c = document.querySelector('.family .wrap').getBoundingClientRect();
-                 const cols = [...document.querySelectorAll('.which thead th')].map(e => e.getBoundingClientRect().width);
-                 const rows = [...document.querySelectorAll('.which tbody tr')].map(e => e.getBoundingClientRect().height);
-                 return {box: [w.left, w.right], wrap: [c.left, c.right], cols, rows}; })()"""
+        """Both tables (17l: one under the money cards too), each with the first one's columns; the first one's rows
+        are one line each."""
+        js = """[...document.querySelectorAll('.which')].map(box => { const w = box.getBoundingClientRect();
+                 const c = box.closest('.wrap').getBoundingClientRect();
+                 const cols = [...box.querySelectorAll('thead th')].map(e => e.getBoundingClientRect().width);
+                 const rows = [...box.querySelectorAll('tbody tr')].map(e => e.getBoundingClientRect().height);
+                 return {box: [w.left, w.right], wrap: [c.left, c.right], cols, rows}; })"""
         for width in (1280, 1366, 1900):
             self.browser.open("/", width=width, height=1000)
-            m = self.browser.js(js)
-            self.assertEqual(m["box"], m["wrap"], f"{width} px: the full width of the container")
-            self.assertEqual(m["box"][1] - m["box"][0], 1180, width)
-            share = m["cols"][1] / sum(m["cols"])
-            self.assertTrue(0.35 <= share <= 0.45, f"{width} px: the two columns share the width, {share:.2f}")
-            self.assertEqual(len({round(h) for h in m["rows"]}), 1, f"{width} px: each row is one line")
+            tables = self.browser.js(js)
+            self.assertEqual(len(tables), 2)
+            for n, m in enumerate(tables):
+                self.assertEqual(m["box"], m["wrap"], f"{width} px: the full width of the container")
+                self.assertEqual(m["box"][1] - m["box"][0], 1180, width)
+                share = m["cols"][1] / sum(m["cols"])
+                self.assertTrue(0.35 <= share <= 0.45, f"{width} px: the two columns share the width, {share:.2f}")
+            self.assertEqual(len({round(h) for h in tables[0]["rows"]}), 1, f"{width} px: each row is one line")
+
+    def test_every_words_colour_meets_wcag_aa_on_what_it_sits_on(self):
+        """17l section 9: every piece of text on every page, measured in the browser against the colour it really sits
+        on (the brown labels on cream too): 4.5 to 1, or 3 to 1 for large text (24 px, or 18.66 px bold), on a laptop
+        and a phone."""
+        for path in self.paths():
+            for screen in (dict(width=1280, height=900), dict(width=390, height=844, scale=2, phone=True)):
+                self.browser.open(path, **screen)
+                found = self.browser.js(CONTRAST)
+                self.assertGreater(len(found), 10, path)
+                low = [f"{f['what']} '{f['words']}' {f['ratio']:.2f}" for f in found
+                       if f["ratio"] < (3 if f["large"] else 4.5)]
+                self.assertEqual(low, [], f"{path} at {screen['width']} px")
 
     def test_the_brand_fonts_load_and_set_the_words(self):
         for path, phone in (("/", False), ("/money/", True), ("/about/", False)):
@@ -1017,7 +1117,8 @@ class InABrowser(unittest.TestCase):
 
     def test_card_pictures_are_sharp_and_never_stretched(self):
         """On a sharp screen every card's picture is its 2x file, and no picture is ever shown bigger than the file
-        behind it, at any width, on the home page or a guide."""
+        behind it, at any width, on the home page or a guide. 17l: a phone's sharp screen gets the 3x file, and a
+        browser may show the 3x file anywhere once it has it."""
         js = """[...document.querySelectorAll('.card img')].map(i =>
                   [i.currentSrc.split('/').pop(), Math.round(i.getBoundingClientRect().width)])"""
         for path in ["/"] + [g["path"] for g in self.site.guides]:
@@ -1031,25 +1132,26 @@ class InABrowser(unittest.TestCase):
                 for file, shown in pictures:
                     where = f"{path} at {width} px x{scale}: {file} shown {shown} px wide"
                     self.assertRegex(file, r"^[\w-]+\.webp$", where)
-                    real = 560 if file.endswith("-2x.webp") else 280
+                    real = 840 if file.endswith("-3x.webp") else 560 if file.endswith("-2x.webp") else 280
                     self.assertLessEqual(shown, real, f"{where}: stretched")
                     if scale == 2 and not phone:
-                        self.assertTrue(file.endswith("-2x.webp"), where)
+                        self.assertRegex(file, r"-[23]x\.webp$", where)
                         self.assertGreaterEqual(real, 1.5 * shown, f"{where}: soft on a sharp screen")
                     if scale == 2 and width >= 1024:
                         self.assertGreaterEqual(real, 2 * shown, f"{where}: two of the file's pixels to each of the page's")
-                    if phone:               # 17e: the card's full width, so a phone's sharp screen gets the 2x file
+                    if phone:               # 17e: the card's full width; 17l: so a phone's sharp screen gets the 3x
                         self.assertEqual(shown, width - 34, where)
-                        self.assertTrue(file.endswith("-2x.webp"), where)
+                        self.assertTrue(file.endswith("-3x.webp"), where)
+                        self.assertGreaterEqual(real, 2 * shown, f"{where}: two of the file's pixels to each of the page's")
 
     def test_a_first_visit_fetches_only_what_its_screen_needs(self):
         """A browser that has just started, so nothing is kept from an earlier page. Before any scrolling it fetches
         the page, the stylesheet, the three fonts and the pictures at the top, well inside 300 KB on a phone. Read to
         the bottom, a desktop screen has fetched each card's small picture and the small hero; a sharp screen, and a
-        phone, whose pictures are the card's full width (17e), the 2x files. Nothing is fetched twice, and nothing
-        comes from anywhere but this site."""
+        phone, whose pictures are the card's full width (17e), the 2x files (17l: the 3x files). Nothing is fetched
+        twice, and nothing comes from anywhere but this site."""
         cards = sorted(self.site.products)
-        visits = {"phone": (dict(width=390, height=844, scale=2, phone=True), "-2x", "hero-2x.webp"),
+        visits = {"phone": (dict(width=390, height=844, scale=2, phone=True), "-3x", "hero-2x.webp"),
                   "desktop": (dict(width=1280, height=900), "", "hero.webp"),
                   "sharp desktop": (dict(width=1280, height=900, scale=2), "-2x", "hero-2x.webp")}
 
@@ -1072,7 +1174,8 @@ class InABrowser(unittest.TestCase):
                 self.assertEqual(pictures, sorted(want), name)
                 asked = [p for p in browser.fetched() if p != "/favicon.ico"]
                 self.assertEqual(len(asked), len(set(asked)), f"{name}: nothing is fetched twice")
-                self.assertLessEqual(weight(asked), weight(first) + len(cards) * 16_000, name)
+                each = {"-3x": 30_000, "-2x": 16_000, "": 7_000}[suffix]
+                self.assertLessEqual(weight(asked), weight(first) + len(cards) * each, name)
 
     # 5 and 6 --------------------------------------------------------------------------------------------------------
     def test_a_tick_box_ticks_when_its_line_is_tapped(self):

@@ -7,6 +7,7 @@ matches it, so what's committed is what was tested. The design pass's own tests 
 """
 
 import hashlib
+import html
 import json
 import re
 import shutil
@@ -36,7 +37,8 @@ NOT_LIVE = ["dark edition", "dark mode", "money bundle", "Symptom Tracker", "Hab
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
-PICTURE_BYTES = {"card": 7_000, "card-2x": 16_000, "hero": 22_000, "hero-2x": 47_000}   # tools/prepare_assets.py
+PICTURE_BYTES = {"card": 7_000, "card-2x": 16_000, "card-3x": 30_000,                      # tools/prepare_assets.py
+                 "hero": 30_000, "hero-2x": 64_000, "hero-3x": 110_000}                    # 17l: a 3x of each
 EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-happens-file/
 SAVINGS_PAGE = "savings-challenges/index.html"          # 17h
 DEBT_PAGE = "debt-snowball-vs-avalanche/index.html"      # 17h
@@ -47,11 +49,16 @@ PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE
 GUIDES = PAGES[1:9]
 US_PAGE = "us/emergency-binder/index.html"
 EMAIL = "hello@brewandpaper.co.uk"                # 17d: the only email address anywhere in the site or the repo
-OWNER = "Dominic Howarth"                         # 17d: the only personal name, and only in About's "Who we are"
+OWNER = "Dominic Howarth"     # 17d: the only personal name; 17l: in About's "Who we are" and each guide's byline
 GOOGLE_FILE = "googlef54aa29df9fcb142.html"       # 17g: Google Search Console's verification file, at the site's root
 GOOGLE_LINE = b"google-site-verification: googlef54aa29df9fcb142.html"
 CLAIMS = ("the first", "the only", "#1", "best-selling", "bestseller", "best seller")
 PRICES = (r"[£$€]\s?\d", r"\d[\d,.]*\s?(dollars|pounds|USD|GBP|EUR)\b")
+STORY = ("When one of my parents had a health scare, I realised we didn't know where anything was: the paperwork, "
+         "who to call, what they'd want. I guessed plenty of other families were in the same boat, so I started Brew & "
+         "Paper, making calm, simple files that help you get it all written down, one brew at a time. Everything else "
+         "in the shop grew from there: money, home and the other bits of life admin that are easy to put off.")  # 17l
+FROM_LINE = re.compile(r'<p class="from">.*?</p>', re.S)     # 17l: a section's lowest price, from content/prices.json
 # 17h: a guide's own explanations on its page: the answer, its sections, the routine and the questions and answers
 # 17j: HQ's h1 for the pensions guide says "will" as a verb ("what will your family need?"), and shows under More
 # guides on two life admin pages. HQ confirmed in 17k that it can't be read as the document, so it's excused there, and
@@ -285,8 +292,15 @@ class Built(unittest.TestCase):
             self.assertEqual(canonical, "https://brewandpaper.co.uk" + path, name)
             self.assertIn("We use AI tools to help draft and build our files and this website", page.visible, name)
             self.assertIn(("a", {"href": "/about/#ai"}), page.tags, name)
-            for prop in ("og:title", "og:description", "og:url", "og:image", "twitter:card"):
+            for prop in ("og:title", "og:description", "og:url", "og:image", "og:image:alt", "twitter:card"):
                 self.assertTrue(page.meta(prop), f"{name}: {prop}")
+            # 17l section 9: a 1200 by 630 picture in the brand's style on every page; home's shows the new hero
+            picture = "og-home.png" if name == "index.html" else "og.png"
+            self.assertEqual(page.meta("og:image"), f"https://brewandpaper.co.uk/assets/{picture}", name)
+            self.assertEqual((page.meta("og:image:width"), page.meta("og:image:height")), ("1200", "630"), name)
+            self.assertEqual(build.image_size(self.out / "assets" / picture), (1200, 630), name)
+            self.assertEqual(page.meta("twitter:card"), "summary_large_image", name)
+            self.assertEqual(page.meta("og:title"), html.unescape(m.group(1)), name)
             for block_type, block in page.jsonld:
                 self.assertEqual(block_type, "application/ld+json", name)
                 json.loads(block)
@@ -294,6 +308,82 @@ class Built(unittest.TestCase):
             descriptions.add(description)
         self.assertEqual(len(titles), len(PAGES), "every title is different")
         self.assertEqual(len(descriptions), len(PAGES), "every description is different")
+
+    # 17l: the story, the byline and the free printable checklists ----------------------------------------------------
+    def test_the_story_is_on_home_and_about_signed_dom(self):
+        """17l section 1: HQ's words, signed "Dom". On home, under the facts, in a grid with room for a photo beside it
+        later and no empty box now; on About, first under "Who we are", then the one-person-shop line without the
+        tagline sentence."""
+        raw = self.raw["index.html"]
+        story = raw[raw.index('<section class="story" id="why">'):]
+        story = story[:story.index("</section>")]
+        self.assertLess(raw.index('class="facts"'), raw.index('<section class="story"'), "under the facts")
+        self.assertLess(raw.index('<section class="story"'), raw.index('<section class="family"'))
+        self.assertIn('<div class="wrap story-grid">\n<div class="story-text">\n<h2>Why Brew &amp; Paper</h2>', story)
+        self.assertIn(f"<p>{html.escape(STORY)}</p>\n<p class=\"signature\">Dom</p>", story)
+        self.assertEqual(story.count("<div"), 2, "one panel of words, no empty box waiting for the photo")
+        self.assertNotIn("<img", story)
+        about = self.raw["about/index.html"]
+        who = about[about.index('id="who-we-are"'):]
+        who = who[:who.index("</section>")]
+        self.assertLess(who.index(html.escape(STORY)), who.index('<p class="signature">Dom</p>'))
+        self.assertLess(who.index('<p class="signature">Dom</p>'), who.index("a one-person shop run by"))
+        self.assertNotIn("Our tagline says", who)
+        self.assertIn("Every file is built to get one job done in short, calm sittings, without jargon.", who)
+
+    def test_each_guide_has_a_byline_under_its_heading(self):
+        """17l section 2: "Written by Dominic Howarth · Last reviewed <date>" under each guide's h1, the name linking to
+        About; the "Last reviewed" line stays at the end."""
+        for g in self.site.guides:
+            name = g["path"].lstrip("/") + "index.html"
+            raw, page = self.raw[name], self.pages[name]
+            byline = (f'<p class="byline">Written by <a href="/about/#who-we-are">{OWNER}</a> <span aria-hidden="true">'
+                      f'·</span> Last reviewed <time datetime="{g["reviewed"]}">')
+            self.assertIn(f'<h1>{html.escape(g["h1"])}</h1>\n{byline}', raw, name)
+            date = (build.us_date if g["lang"] == "en-US" else build.long_date)(g["reviewed"])
+            self.assertIn(f"Written by {OWNER} · Last reviewed {date}", page.visible, name)
+            self.assertIn(f"Last reviewed: {date}", page.visible, name)
+            self.assertGreater(page.visible.rindex("Last reviewed:"), page.visible.index("Written by"), name)
+
+    def test_every_guide_links_to_its_free_printable_checklist(self):
+        """17l section 8: a "Print the free checklist (PDF)" button under the byline and in the routine's box, to a PDF
+        of one or two pages: A4, or US Letter for the US guide; the guide's own words (its fingerprint is current);
+        one link, to the product's Share & Save listing; nothing that runs, submits or phones home."""
+        sys.path.insert(0, str(ROOT))
+        from tools import checklist_words
+        folder = self.out / "assets" / "checklists"
+        made = []
+        for g in self.site.guides:
+            name = g["path"].lstrip("/") + "index.html"
+            raw = self.raw[name]
+            href = f"/assets/checklists/brew-and-paper_{g['slug']}_checklist.pdf"
+            button = f'<p class="checklist-pdf"><a class="button button-outline" href="{href}">Print the free checklist (PDF)</a></p>'
+            self.assertEqual(raw.count(button), 2, name)
+            self.assertLess(raw.index('<p class="byline">'), raw.index(button), name)
+            self.assertLess(raw.index(button), raw.index('<p class="answer">'), f"{name}: straight under the byline")
+            ritual = raw[raw.index('class="ritual"'):]
+            self.assertIn(button, ritual[:ritual.index("</section>")], f"{name}: and in the routine's box")
+            pdf = (folder / Path(href).name).read_bytes()
+            made.append(Path(href).name)
+            self.assertTrue(pdf.startswith(b"%PDF-"), name)
+            self.assertLess(len(pdf), 100_000, name)
+            boxes = re.findall(rb"/MediaBox \[ ([\d. ]+) \]", pdf)
+            self.assertIn(len(boxes), (1, 2), f"{name}: one or two pages")
+            self.assertEqual(len(re.findall(rb"/Type /Page\b(?!s)", pdf)), len(boxes), name)
+            paper = b"0 0 612 792" if g["lang"] == "en-US" else b"0 0 595.2756 841.8898"
+            self.assertEqual(set(boxes), {paper}, f"{name}: {'US Letter' if g['lang'] == 'en-US' else 'A4'}")
+            keywords = re.findall(rb"/Keywords \(checklist ([0-9a-f]{16})\)", pdf)
+            self.assertEqual(keywords, [checklist_words.fingerprint(self.site, g).encode()],
+                             f"{name}: made from the guide as it is now (python tools/make_checklists.py)")
+            _, url = checklist_words.product_line(self.site, g)
+            self.assertRegex(url, r"^https://brewandpaper\.etsy\.com/listing/\d{10}$", name)
+            self.assertEqual(re.findall(rb"/URI \(([^)]*)\)", pdf), [url.encode()], f"{name}: one link, to Etsy")
+            self.assertNotRegex(pdf, rb"/(JavaScript|JS|OpenAction|Launch|SubmitForm|ImportData|AA|AcroForm)\b", name)
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted(made), "a PDF for each guide, and no other")
+        self.assertEqual(checklist_words.FOOTER, "brewandpaper.co.uk · © 2026 Brew & Paper · General guidance, not "
+                                                  "financial, legal, tax or medical advice.")
+        footer = re.search(r'<p class="ai-line">(.*?) <a ', self.raw["index.html"]).group(1)
+        self.assertEqual(checklist_words.ai_sentence(), html.unescape(footer), "the site footer's AI sentence exactly")
 
     def test_the_language_is_en_gb_everywhere_but_the_us_page(self):
         for name, raw in self.raw.items():
@@ -487,6 +577,30 @@ class Built(unittest.TestCase):
         for price in PRICES:
             self.assertNotRegex(text, price, f"{where}: a price")
 
+    def test_each_section_shows_one_from_price_and_the_note_once(self):
+        """17l section 4: each of the three sections says its lowest price once, under its heading, from one data file
+        HQ keeps; "UK prices, as shown on Etsy." comes once, by the first. No card has a price."""
+        prices = json.loads((ROOT / "content" / "prices.json").read_text(encoding="utf-8"))
+        self.assertEqual(prices["_comment"], "HQ updates these if prices change. The lowest price in each section must "
+                                             "stay true.")
+        self.assertEqual(prices["from"], {"if-anything-happens": "£7.99", "money": "£1", "home-and-family": "£1"})
+        raw = self.raw["index.html"]
+        families = re.findall(r'<section class="family" id="([\w-]+)">(.*?)</section>', raw, re.S)
+        self.assertEqual([key for key, _ in families], list(prices["from"]))
+        for n, (key, body) in enumerate(families):
+            lines = FROM_LINE.findall(body)
+            self.assertEqual(len(lines), 1, f"{key}: one From line")
+            note = ' <span class="from-note">UK prices, as shown on Etsy.</span>' if n == 0 else ""
+            self.assertEqual(lines[0], f'<p class="from"><strong>From {prices["from"][key]}</strong>{note}</p>', key)
+            self.assertRegex(body, r'</h2>\n?<p class="from">', f"{key}: straight under the heading")
+            for card in re.findall(r'<article class="card.*?</article>', body, re.S):
+                self.assertNotRegex(Page(card).visible, PRICES[0], f"{key}: a price on a card")
+        self.assertEqual(len(FROM_LINE.findall(raw)), 3)
+        self.assertEqual(raw.count("UK prices, as shown on Etsy."), 1)
+        for name, page_raw in self.raw.items():
+            if name != "index.html":
+                self.assertNotIn('class="from"', page_raw, name)
+
     def test_no_claims_prices_ratings_testimonials_or_products_that_arent_live(self):
         """No claims and no prices anywhere we talk about our files. A guide's own explanations are the exception
         (17h): there, amounts and "the first" are arithmetic ("£10 across the first four weeks", "the first debt
@@ -501,6 +615,8 @@ class Built(unittest.TestCase):
                 self.assertNotIn('class="ritual"', rest, name)
                 self.assertNotIn('id="questions"', rest, name)
                 self.assert_no_claims_or_prices(Page(rest).visible, name)
+            elif name == "index.html":          # 17l: the only prices are the sections' "From" lines
+                self.assert_no_claims_or_prices(Page(FROM_LINE.sub("", self.raw[name])).visible, name)
             else:
                 self.assert_no_claims_or_prices(text, name)
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
@@ -580,9 +696,9 @@ class Built(unittest.TestCase):
         self.assertIn("This site sets no cookies and has no trackers or analytics, and it loads nothing from other "
                       "websites. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for "
                       "security. When you follow a link to Etsy, Etsy's own privacy policy applies.", about)
-        self.assertIn("Brew & Paper is a one-person shop run by Dominic Howarth in Saddleworth, England. Our tagline "
-                      "says how we'd like our files to feel: life admin, one brew at a time. Every file is built to get "
-                      "one job done in short, calm sittings, without jargon.", about)
+        self.assertIn("Brew & Paper is a one-person shop run by Dominic Howarth in Saddleworth, England. Every file is "
+                      "built to get one job done in short, calm sittings, without jargon.", about)     # 17l
+        self.assertNotIn("Our tagline says", about)
         for path, text in self.all_text_files():
             self.assertNotRegex(text.lower(), r"collects? nothing", path.name)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -594,14 +710,16 @@ class Built(unittest.TestCase):
     # 5. nothing private ------------------------------------------------------------------------------------------
     def test_nothing_private_is_in_the_built_site(self):
         """17d allows exactly one email address and one personal name: the shop's address, and the owner's name once,
-        in About's "Who we are"."""
+        in About's "Who we are". 17l adds each guide's byline and its Article's author: twice on each guide."""
         allowed_email = self.site.config["contact_email"]
         self.assertEqual(allowed_email, EMAIL)
         named = 0
+        allowed = {"about/index.html": 1} | {name: 2 for name in GUIDES}
         for path, text in self.all_text_files():
             named += text.count(OWNER)
-            if path.relative_to(self.out).as_posix() != "about/index.html":
-                self.assertNotIn(OWNER, text, path.name)
+            where = path.relative_to(self.out).as_posix()
+            self.assertEqual(text.count(OWNER), allowed.get(where, 0), where)
+            if where not in allowed:
                 self.assertNotIn(OWNER.split()[1], text, path.name)
             self.assertEqual(text.count(OWNER.split()[1]), text.count(OWNER), f"{path.name}: the surname on its own")
             for word in ("gmail", "hotmail", "outlook.com", "yahoo"):
@@ -613,12 +731,14 @@ class Built(unittest.TestCase):
                 if path.suffix == ".svg" and email.startswith("w3.org"):
                     continue
                 self.assertEqual(email, allowed_email, f"{path.relative_to(self.out)}: {email}")
-        self.assertEqual(named, 1, "the owner's name appears once, in About")
+        self.assertEqual(named, 1 + 2 * len(GUIDES), "once in About, and in each guide's byline and author")
+        self.assertEqual(self.site.config["owner"], OWNER)
         self.assertIn(f"a one-person shop run by {OWNER} in Saddleworth, England", self.pages["about/index.html"].visible)
 
     def test_nothing_private_is_in_the_repo_either(self):
         """The public repo's own files: no master or copy links, no private paths, no email but site.json's, and the
-        owner's name only in About's words (and the tests that check them)."""
+        owner's name only in About's words, in site.json (17l: for the guides' bylines) and the pages they build
+        (and the tests that check them)."""
         for path in ROOT.rglob("*"):
             if not path.is_file() or ".git" in path.parts or path.suffix not in (".py", ".json", ".html", ".css",
                                                                                 ".md", ".txt", ".xml", ".svg"):
@@ -634,7 +754,7 @@ class Built(unittest.TestCase):
                 if path.suffix == ".svg" and email.startswith("w3.org"):
                     continue
                 self.assertEqual(email, EMAIL, f"{where}: {email}")
-            if where not in ("content/pages/about.json", "docs/about/index.html"):
+            if where not in ["content/pages/about.json", "site.json", "docs/about/index.html"] + [f"docs/{g}" for g in GUIDES]:
                 self.assertNotIn(OWNER.split()[1], text, where)
 
     # 7. weight and US spelling ---------------------------------------------------------------------------------
@@ -645,23 +765,28 @@ class Built(unittest.TestCase):
         17e: the home page is held to that for what loads before any scrolling. It has a card for every product, each
         picture sharp at a phone's full width, and a card's picture loads only as it's scrolled to, so the whole page
         read to its end weighs the first screen plus, at most, a 2x picture for each card. Every picture and the
-        fonts are held to their own sizes, so that sum can't grow by more than a card at a time."""
+        fonts are held to their own sizes, so that sum can't grow by more than a card at a time.
+
+        17l: each picture has a 3x file too (840 px for a card), for a phone's sharp screen, so the whole home page is
+        the first screen plus, at most, a 3x picture for each card; the hero is bigger, the register readable on it."""
         for name in self.pages:
             home = name == "index.html"
             total = page_weight(self.out, name, first_screen=home)
             self.assertLessEqual(total, 300 * 1024, f"{name}: {total:,} bytes")
         first, whole = (page_weight(self.out, "index.html", first_screen=screen) for screen in (True, False))
         cards = len(self.site.products)
-        self.assertLessEqual(whole, first + cards * PICTURE_BYTES["card-2x"], f"the home page, read to its end: {whole:,}")
+        self.assertLessEqual(whole, first + cards * PICTURE_BYTES["card-3x"], f"the home page, read to its end: {whole:,}")
         img = self.out / "assets" / "img"
         for key in self.site.products:
             self.assertLessEqual((img / "cards" / f"{key}.webp").stat().st_size, PICTURE_BYTES["card"], key)
             self.assertLessEqual((img / "cards" / f"{key}-2x.webp").stat().st_size, PICTURE_BYTES["card-2x"], key)
+            self.assertLessEqual((img / "cards" / f"{key}-3x.webp").stat().st_size, PICTURE_BYTES["card-3x"], key)
         self.assertLessEqual((img / "hero.webp").stat().st_size, PICTURE_BYTES["hero"])
         self.assertLessEqual((img / "hero-2x.webp").stat().st_size, PICTURE_BYTES["hero-2x"])
+        self.assertLessEqual((img / "hero-3x.webp").stat().st_size, PICTURE_BYTES["hero-3x"])
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
-        self.assertIn("CARD_BYTES, CARD_2X_BYTES = 7_000, 16_000", tool)
-        self.assertIn("HERO_BYTES, HERO_2X_BYTES = 22_000, 47_000", tool)
+        self.assertIn("CARD_BYTES, CARD_2X_BYTES, CARD_3X_BYTES = 7_000, 16_000, 30_000", tool)
+        self.assertIn("HERO_BYTES, HERO_2X_BYTES, HERO_3X_BYTES = 30_000, 64_000, 110_000", tool)
         self.assertLessEqual(sum((self.out / f.lstrip("/")).stat().st_size for f in FONTS), 45_000, "the three fonts")
 
     # 17e: the brand's fonts, the new product, the linked answers ------------------------------------------------------
@@ -774,17 +899,19 @@ class Built(unittest.TestCase):
                 self.assertRegex(listings.get(link["key"], ""), r"^\d{10}$", f"{key}: {link['key']}")
             self.assertEqual(build.image_size(cards / f"{key}.webp"), (280, 210), key)
             self.assertEqual(build.image_size(cards / f"{key}-2x.webp"), (560, 420), key)
+            self.assertEqual(build.image_size(cards / f"{key}-3x.webp"), (840, 630), key)      # 17l
             self.assertRegex(p["alt"], r"^[A-Z].{30,}\.$", f"{key}: its picture's words")
         alts = [p["alt"] for p in self.site.products.values()]
         self.assertEqual(len(alts), len(set(alts)), "each picture has its own words")
         self.assertEqual(sorted(path.name for path in cards.iterdir()),
-                         sorted(f"{key}{size}.webp" for key in self.site.products for size in ("", "-2x")),
+                         sorted(f"{key}{size}.webp" for key in self.site.products for size in ("", "-2x", "-3x")),
                          "and no picture for a product that isn't on the site")
 
     def test_the_simple_budget_and_the_book_tracker_have_their_cards(self):
         """17f sections 2 and 3: the Simple Budget straight after the Money Kit, with its UK edition's button and its
         other edition in the "Also:" line; the Book Tracker last in Home and family, with the listing's mulberry band
-        and no guide. Their pictures are cut from screenshots of the products themselves."""
+        and no guide. Their pictures are cut from screenshots of the products themselves. 17l: the Simple Budget's is
+        its listing's own tablet and phone on the wooden table, and the Book Tracker's a clean render on a device."""
         raw = self.raw["index.html"]
         order = [key for key, p in self.site.products.items() if p["family"] == "money"]
         self.assertEqual(order[:2], ["money-kit", "simple-budget"])
@@ -814,8 +941,9 @@ class Built(unittest.TestCase):
                          ["https://brewandpaper.etsy.com/listing/4631738662"])
         self.assertNotIn("card-guide", books, "no guide, like the Emergency Information Card")
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
-        self.assertIn('"simple-budget": ("simple-budget/screens/uk_this-month_filled.png", (56, 24, 1461))', tool)
-        self.assertIn('"book-tracker": ("book-tracker/screens/excel_dashboard.png", (52, 24, 1237))', tool)
+        self.assertIn('"simple-budget": "simple-budget/listing/standard/bp_sb_img1_hero_v1.jpg",', tool)
+        self.assertIn('"book-tracker": ("website-screens/books-dashboard-tablet.png", "website-screens/books-library-'
+                      'phone.png"),', tool)
 
     # 17g: Google's verification file, and the Simple Budget on the money guide -----------------------------------
     def test_googles_verification_file_is_served_exactly_as_written(self):
@@ -1243,7 +1371,7 @@ class Built(unittest.TestCase):
             self.assertEqual([i["@type"] for i in graph].count("Organization"), 1, name)
             for item in graph[1:]:
                 for key in ("author", "publisher", "about"):
-                    if key in item:
+                    if key in item and not (key == "author" and item["@type"] == "Article"):
                         self.assertEqual(item[key], {"@id": ORGANIZATION["@id"]}, f"{name}: {key}")
             canonical = page.link("canonical")
             types = sorted(i["@type"] for i in graph)
@@ -1257,6 +1385,9 @@ class Built(unittest.TestCase):
                 self.assertEqual((article["url"], article["mainEntityOfPage"]), (canonical, canonical), name)
                 self.assertEqual(article["inLanguage"], g["lang"], name)
                 self.assertEqual(article["description"], page.meta("description"), name)
+                # 17l: the guide's author is the person in its byline, with About as his page; the shop publishes it
+                self.assertEqual(article["author"], {"@type": "Person", "name": OWNER, "url": base + "/about/"}, name)
+                self.assertEqual(article["publisher"], {"@id": ORGANIZATION["@id"]}, name)
                 crumbs = next(i for i in graph if i["@type"] == "BreadcrumbList")["itemListElement"]
                 self.assertEqual([(c["name"], c["item"]) for c in crumbs], [("Home", base + "/"), (g["crumb"], canonical)])
                 self.assertEqual(types, ["Article", "BreadcrumbList", "FAQPage", "Organization"], name)

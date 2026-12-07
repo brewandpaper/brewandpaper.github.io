@@ -5,11 +5,14 @@ Pages serves from main. Python's standard library only.
     python build.py --out DIR  # writes the site somewhere else (the tests do)
 
 - site.json: the address, whether the site is launched (until then every page says noindex and robots.txt shuts the
-  door), the trader details for About and the footer, About's photo and the social links for the footer (an empty
-  value hides its line, picture or link).
+  door), the trader details for About and the footer, the owner's name for the guides' bylines (17l), About's photo
+  and the social links for the footer (an empty value hides its line, picture or link).
 - links.json: every Etsy address, by key. Pages name a link by key, never by a typed address.
 - content/products.json: the product list, one entry per live product (its own first lines say what an entry
   needs). content/guides/*.json: one guide each. content/pages/*.json: Home, About and the not-found page.
+  content/prices.json: each home section's "From" price (17l), the only prices on the site.
+- assets/checklists/: each guide's free printable checklist (17l), made by tools/make_checklists.py; the build links
+  each guide to its own (`checklist_path`).
 - Inline links in the content: [words](/path/) for our pages, [words](etsy:key) for Etsy, [words](https://...) for an
   official source.
 - SOURCES-TODO.md: the sources that still need an exact address, written from the guides. The site doesn't launch
@@ -55,8 +58,16 @@ NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find 
 CALCULATOR_JS = "/assets/debt-calculator.js"
 CALCULATOR_CSP = ("default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; "
                   "frame-src 'none'")
-CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, and <key>-2x.webp at twice each way (tools/prepare_assets.py)
-HERO_SIZE = (560, 440)       # assets/img/hero.webp and hero-2x.webp
+CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, with <key>-2x.webp and <key>-3x.webp (17l) at two and three
+                             # times each way (tools/prepare_assets.py)
+HERO_SIZE = (560, 440)       # assets/img/hero.webp, with hero-2x.webp and hero-3x.webp (17l)
+SCALES = (1, 2, 3)           # 17l: every card and the hero at 1x, 2x and 3x, so a phone's sharp screen gets a sharp picture
+CHECKLISTS = "/assets/checklists"        # 17l: each guide's free printable checklist (tools/make_checklists.py)
+PRINT_CHECKLIST = "Print the free checklist (PDF)"
+# 17l: the picture a page shows when it's shared (1200 x 630, tools/prepare_assets.py): the home page's is its hero
+SHARE = {"default": ("/assets/og.png", "The Brew & Paper logo with the words Life admin, one brew at a time."),
+         "home": ("/assets/og-home.png", "The What Exists Register's Summary on a laptop, with two pages of the If "
+                                         "Anything Happens File behind it, beside the Brew & Paper logo.")}
 # how wide a card's picture is shown, so a browser picks the right file: four across, two across, then, below PHONE,
 # one card to a row with its picture the card's full width (17e). A guide's column is narrower, so its cards are never
 # more than two across. PHONE is the same width in assets/site.css.
@@ -103,6 +114,11 @@ def icon(name: str) -> str:
             f'{ICONS[name]}</svg>')
 
 
+def srcset(picture: str, width: int) -> str:
+    """A picture's files at each scale (17l: 1x, 2x and 3x), for its srcset: name.webp, name-2x.webp, name-3x.webp."""
+    return ", ".join(f"{picture}{'' if k == 1 else f'-{k}x'}.webp {k * width}w" for k in SCALES)
+
+
 def image_size(path: Path) -> tuple[int, int]:
     """A PNG, JPEG or WebP picture's width and height, read from its first bytes, so a picture's size is in the page
     and nothing jumps as it loads."""
@@ -138,9 +154,11 @@ class Site:
         catalogue = read_json(root / "content" / "products.json")
         self.families = catalogue["families"]
         self.products = {p["key"]: p for p in catalogue["products"]}
-        self.guides = [read_json(p) for p in sorted((root / "content" / "guides").glob("*.json"))]
+        # each guide knows its file's name (17l): its checklist is brew-and-paper_<name>_checklist.pdf
+        self.guides = [read_json(p) | {"slug": p.stem} for p in sorted((root / "content" / "guides").glob("*.json"))]
         self.guides.sort(key=lambda g: g["order"])
         self.pages = {p.stem: read_json(p) for p in (root / "content" / "pages").glob("*.json")}
+        self.prices = read_json(root / "content" / "prices.json")      # 17l: each section's "From" line
         self.base = self.config["base_url"].rstrip("/")
         self.template = string.Template((root / "templates" / "base.html").read_text(encoding="utf-8"))
 
@@ -199,7 +217,7 @@ class Site:
         width, height = CARD_SIZE
         loading = "" if eager else 'loading="lazy" '
         return (f'<article class="card card-{p["colour"]}">\n'
-                f'<img src="{picture}.webp" srcset="{picture}.webp {width}w, {picture}-2x.webp {2 * width}w" '
+                f'<img src="{picture}.webp" srcset="{srcset(picture, width)}" '
                 f'sizes="{CARD_SIZES[sizes]}" alt="{esc(p["alt"])}" width="{width}" height="{height}" '
                 f'{loading}decoding="async">\n'
                 f'<div class="card-text">\n<p class="card-kicker">{esc(p["kicker"])}</p>\n'
@@ -238,7 +256,8 @@ class Site:
         return org
 
     def page(self, path: str, title: str, description: str, body: str, lang: str = "en-GB", jsonld: str = "",
-             og_type: str = "website", index: bool = True, current: str = "", script: bool = False) -> str:
+             og_type: str = "website", index: bool = True, current: str = "", script: bool = False,
+             share: str = "default") -> str:
         """A whole page. Until the site is launched every page says noindex; the not-found page always does.
         `current` marks where the reader is in the header: "home", "guide" or "about". `script` is for the page with
         the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing."""
@@ -256,10 +275,11 @@ class Site:
                f'<a class="button button-small" href="{esc(self.links["shop"])}" rel="noopener">Shop on Etsy</a>')
         where = ", ".join(self.config[key] for key in ("trader_name", "address") if self.config[key])
         trader = f'<p class="small">{esc(where)}</p>\n' if where else ""
+        picture, picture_alt = SHARE[share]
         return self.template.substitute(
             lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical), head=head,
-            og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}/assets/og.png",
-            jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=body, nav=nav, trader=trader,
+            og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}{picture}",
+            og_image_alt=esc(picture_alt), jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=body, nav=nav, trader=trader,
             home_current=' aria-current="page"' if current == "home" else "")
 
     # ---- pages -----------------------------------------------------------------------------------------------------
@@ -269,26 +289,28 @@ class Site:
         # the picture sits beside the words on a wide screen and under the buttons on a narrow one (17e). It is in
         # the first screen either way, so it loads at once
         parts = [f'<section class="hero">\n<div class="wrap hero-grid">\n<div class="hero-text">\n'
+                 f'<p class="hero-label">{esc(c["label"])}</p>\n'
                  f'<h1>{esc(c["h1"])}</h1>\n<p class="hero-intro">{esc(c["intro"])}</p>\n'
                  f'<p class="hero-actions"><a class="button button-large" href="{esc(self.etsy("shop"))}" '
                  f'rel="noopener">{esc(c["button"])}</a> <a class="button button-large button-outline" '
                  f'href="/#guides">{esc(c["guides_button"])}</a></p>\n</div>\n'
-                 f'<img class="hero-picture" src="/assets/img/hero.webp" srcset="/assets/img/hero.webp {width}w, '
-                 f'/assets/img/hero-2x.webp {2 * width}w" sizes="{HERO_SIZES}" '
+                 f'<img class="hero-picture" src="/assets/img/hero.webp" srcset="{srcset("/assets/img/hero", width)}" '
+                 f'sizes="{HERO_SIZES}" '
                  f'alt="{esc(c["hero_alt"])}" width="{width}" height="{height}" fetchpriority="high" '
                  f'decoding="async">\n'
                  f'</div>\n</section>']
         facts = "".join(f'<li>{icon(f["icon"])}<span>{esc(f["text"])}</span></li>\n' for f in c["facts"])
         parts.append(f'<div class="facts">\n<div class="wrap">\n<ul>\n{facts}</ul>\n</div>\n</div>')
+        parts.append(self.story(c["story"]))
         places = [(f["key"], f["heading"]) for f in self.families] + [("guides", c["guides_heading"])]
         jump = '\n<span aria-hidden="true">·</span>\n'.join(f'<a href="/#{key}">{esc(text)}</a>'
                                                            for key, text in places)
         parts.append(f'<nav class="jump" aria-label="On this page">\n<div class="wrap">\n{jump}\n</div>\n</nav>')
-        for family in self.families:
+        for n, family in enumerate(self.families):
             keys = [k for k, p in self.products.items() if p["family"] == family["key"]]
-            which = self.which(c["which"]) if c["which"]["after"] == family["key"] else ""
+            which = "".join(self.which(w) for w in c["which"] if w["after"] == family["key"])
             parts.append(f'<section class="family" id="{family["key"]}">\n<div class="wrap">\n'
-                         f'<h2>{esc(family["heading"])}</h2>\n'
+                         f'<h2>{esc(family["heading"])}</h2>\n{self.from_line(family["key"], note=n == 0)}'
                          f'{self.cards(keys)}\n{which}</div>\n</section>')
         items = "\n".join(f'<li><a href="{g["path"]}">{esc(g["h1"])}</a><br><span>{esc(g["summary"])}</span></li>'
                           for g in self.guides)
@@ -298,15 +320,33 @@ class Site:
         website = {"@type": "WebSite", "@id": f"{self.base}/#website", "name": "Brew & Paper", "url": f"{self.base}/",
                    "inLanguage": "en-GB", "publisher": {"@id": f"{self.base}/#organization"}}
         return self.page("/", c["title"], c["description"], "\n".join(parts), jsonld=self.jsonld(website),
-                         current="home")
+                         current="home", share="home")
+
+    def story(self, s: dict) -> str:
+        """Why Brew & Paper (17l): Dom's own words under the three facts, signed. The words sit in a grid of their own
+        so a photo can go beside them later; until there is one there's no empty box."""
+        paras = "".join(f"<p>{self.inline(p)}</p>\n" for p in s["paras"])
+        return (f'<section class="story" id="why">\n<div class="wrap story-grid">\n<div class="story-text">\n'
+                f'<h2>{esc(s["heading"])}</h2>\n{paras}<p class="signature">{esc(s["signature"])}</p>\n'
+                f'</div>\n</div>\n</section>')
+
+    def from_line(self, family: str, note: bool = False) -> str:
+        """A section's "From" price (17l), from content/prices.json, and under the first one the line saying they're UK
+        prices as Etsy shows them. The only prices on the site."""
+        extra = f' <span class="from-note">{esc(self.prices["note"])}</span>' if note else ""
+        return f'<p class="from"><strong>From {esc(self.prices["from"][family])}</strong>{extra}</p>\n'
 
     def which(self, w: dict) -> str:
-        """The "Which one do I need?" table under the first section: a real table, read out row by row."""
-        rows = "".join(f'<tr><th scope="row">{esc(want)}</th><td>{esc(choose)}</td></tr>\n' for want, choose in w["rows"])
+        """A "Which one do I need?" table under its section (17l: life admin, then Money): a real table, read out row by
+        row. A product named in the Choose column may link to its listing."""
+        ident = f'which-{w["after"]}'
+        rows = "".join(f'<tr><th scope="row">{esc(want)}</th><td>{self.inline(choose)}</td></tr>\n'
+                       for want, choose in w["rows"])
         head = "".join(f'<th scope="col">{esc(text)}</th>' for text in w["columns"])
-        return (f'<div class="which">\n<h3 id="which-one">{esc(w["heading"])}</h3>\n'
-                f'<table aria-labelledby="which-one">\n<thead>\n<tr>{head}</tr>\n</thead>\n<tbody>\n{rows}</tbody>\n'
-                f'</table>\n<p>{esc(w["line"])}</p>\n</div>\n')
+        line = f'<p>{esc(w["line"])}</p>\n' if w["line"] else ""
+        return (f'<div class="which">\n<h3 id="{ident}">{esc(w["heading"])}</h3>\n'
+                f'<table aria-labelledby="{ident}">\n<thead>\n<tr>{head}</tr>\n</thead>\n<tbody>\n{rows}</tbody>\n'
+                f'</table>\n{line}</div>\n')
 
     def callout(self, g: dict) -> str:
         """The slim line near the top of a guide for someone short of time: the guide's first product and its link.
@@ -322,6 +362,15 @@ class Site:
         return f'<p class="callout"><strong>Short of time?</strong> Our {name} {esc(words)} {link}.</p>'
 
     @staticmethod
+    def checklist_path(g: dict) -> str:
+        """Where a guide's free printable checklist is (17l): brew-and-paper_<guide>_checklist.pdf."""
+        return f"{CHECKLISTS}/brew-and-paper_{g['slug']}_checklist.pdf"
+
+    def checklist_button(self, g: dict) -> str:
+        return (f'<p class="checklist-pdf"><a class="button button-outline" href="{self.checklist_path(g)}">'
+                f'{PRINT_CHECKLIST}</a></p>')
+
+    @staticmethod
     def kind(g: dict) -> str:
         kind = g.get("kind", "checklist")
         if kind not in KINDS:
@@ -333,9 +382,16 @@ class Site:
         when = us_date if us else long_date
         url = f"{self.base}{g['path']}"
         toc = "\n".join(f'<li><a href="#{slug(s["h2"])}">{esc(s["h2"])}</a></li>' for s in g["sections"])
+        reviewed = f'<time datetime="{g["reviewed"]}">{when(g["reviewed"])}</time>'
+        # 17l: who wrote it and when it was last checked, under the heading, the name linking to About; then the free
+        # printable checklist, which comes again in the routine's box
+        owner = self.config["owner"]
+        byline = (f'<p class="byline">Written by <a href="/about/#who-we-are">{owner}</a> '
+                  f'<span aria-hidden="true">·</span> Last reviewed {reviewed}</p>')
         parts = [f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›'
                  f'</span> {esc(g["crumb"])}</nav>',
-                 f'<p class="eyebrow">{esc(g["eyebrow"])}</p>', f'<h1>{esc(g["h1"])}</h1>',
+                 f'<p class="eyebrow">{esc(g["eyebrow"])}</p>', f'<h1>{esc(g["h1"])}</h1>', byline,
+                 self.checklist_button(g),
                  f'<p class="answer">{self.inline(g["answer"])}</p>',
                  f'<p class="print-tip">{esc(PRINT_TIP[self.kind(g)])}</p>',
                  f'<nav class="toc" aria-label="On this page">\n<h2 class="toc-heading">On this page</h2>\n<ul>\n{toc}\n'
@@ -365,7 +421,8 @@ class Site:
         r = g["ritual"]
         steps = "".join(f"<li>{self.inline(s)}</li>\n" for s in r["steps"])
         parts.append(f'<section class="ritual" id="{slug(r["h2"])}">\n<h2>{esc(r["h2"])}</h2>\n'
-                     f'<p>{self.inline(r["intro"])}</p>\n<ol>\n{steps}</ol>\n<p>{self.inline(r["after"])}</p>\n</section>')
+                     f'<p>{self.inline(r["intro"])}</p>\n<ol>\n{steps}</ol>\n<p>{self.inline(r["after"])}</p>\n'
+                     f'{self.checklist_button(g)}\n</section>')
         not_a_will = f'<p class="not-a-will">{esc(NOT_A_WILL)}</p>\n' if g.get("not_a_will") else ""
         parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
                      f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}'
@@ -385,14 +442,14 @@ class Site:
         else:
             sources = f'<p>{esc(g["no_sources"])}</p>\n'
         parts.append(f'<section class="sources" id="sources">\n<h2>Sources</h2>\n{sources}'
-                     f'<p class="reviewed">Last reviewed: <time datetime="{g["reviewed"]}">{when(g["reviewed"])}</time>'
-                     f'</p>\n</section>')
+                     f'<p class="reviewed">Last reviewed: {reviewed}</p>\n</section>')
         parts.append(f'<p class="guidance">{GUIDANCE}</p>')
         body = '<article class="guide wrap narrow">\n' + "\n".join(parts) + "\n</article>"
         org = {"@id": f"{self.base}/#organization"}
+        author = {"@type": "Person", "name": self.config["owner"], "url": f"{self.base}/about/"}            # 17l
         article = {"@type": "Article", "headline": g["h1"], "description": g["description"], "inLanguage": g["lang"],
                    "datePublished": g["published"], "dateModified": g["reviewed"], "url": url,
-                   "mainEntityOfPage": url, "image": f"{self.base}/assets/og.png", "author": org, "publisher": org}
+                   "mainEntityOfPage": url, "image": f"{self.base}/assets/og.png", "author": author, "publisher": org}
         crumbs = {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{self.base}/"},
             {"@type": "ListItem", "position": 2, "name": g["crumb"], "item": url}]}
@@ -440,6 +497,9 @@ class Site:
         for s in c["sections"]:
             body = self.about_photo() if s["id"] == "who-we-are" else ""
             body += "".join(f"<p>{self.inline(p)}</p>\n" for p in s.get("paras", []))
+            if s.get("signature"):         # 17l: Dom's story, signed, then the rest of "Who we are"
+                body += f'<p class="signature">{esc(s["signature"])}</p>\n'
+            body += "".join(f"<p>{self.inline(p)}</p>\n" for p in s.get("after", []))
             if s.get("list"):
                 body += "<ul>\n" + "".join(f"<li>{self.inline(i)}</li>\n" for i in s["list"]) + "</ul>\n"
             if s.get("ai"):

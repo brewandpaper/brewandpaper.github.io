@@ -111,7 +111,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
 /* home: the hero, the three facts and the links down the page */
 .hero { padding: var(--s3) 0; }
 .hero-grid { display: grid; gap: var(--s3); align-items: center; }
-.hero h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); margin: 0 0 var(--s2); text-wrap: balance; }
+.hero h1 { font-size: clamp(2.1rem, 5vw, 2.8rem); margin: 0 0 var(--s2); text-wrap: balance; }
 .hero-intro { line-height: 1.55; max-width: 34rem; margin: 0 0 var(--s3); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; }
 /* the picture has a clear background, so its shadow is drawn here, round its own shape. On a phone it sits under the
@@ -119,6 +119,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .hero-picture { width: 100%; max-width: 35rem; margin-inline: auto;
   filter: drop-shadow(0 0.5rem 0.9rem rgba(34, 48, 58, 0.22)); }
 
+.hero-label { margin: 0 0 var(--s1); color: var(--brew-dark); font-weight: 700; font-size: 1rem; }   /* 17l */
 .facts { background: var(--white); border-block: 1px solid var(--line); }
 .facts ul { list-style: none; margin: 0; padding: var(--s2) 0; display: grid; gap: 0.25rem var(--s4); }
 .facts li { display: flex; align-items: center; gap: 0.75rem; font-size: 1rem; font-weight: 600; }
@@ -136,8 +137,21 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
 .jump span, .footer-links span { display: none; color: var(--muted); }
 
+/* 17l: Dom's story under the facts. Its words have a grid of their own, so a photo can sit beside them later; with
+   only the words it's one column, as wide as a guide's lines */
+.story { padding: var(--s4) 0 0; }
+.story-grid { display: grid; gap: var(--s4); align-items: center; }
+.story-text { max-width: 42rem; background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
+  padding: var(--s2) var(--s3) var(--s3); }
+.story-text h2 { margin: var(--s1) 0 var(--s2); }
+.story-text p { line-height: 1.6; }
+.signature { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.3rem; color: var(--green); }
 .family, .guides { padding: var(--s4) 0 0; }
 .family h2, .guides h2 { margin: 0 0 var(--s2); }
+/* 17l: a section's "From" price, and under the first, the line saying they're UK prices as Etsy shows them */
+.family h2:has(+ .from) { margin-bottom: var(--s1); }
+.from { margin: 0; font-size: 1rem; }
+.from-note { display: inline-block; margin-left: var(--s1); color: var(--muted); font-size: 0.95rem; }
 .lead { max-width: var(--words); }
 .guide-list { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; gap: var(--s2); }
 .guide-list li { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
@@ -202,6 +216,9 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .crumbs { font-size: 0.95rem; color: var(--muted); }
 .eyebrow { margin: var(--s3) 0 0; color: var(--brew-dark); font-weight: 600; font-size: 0.95rem;
   letter-spacing: 0.04em; text-transform: uppercase; }
+.byline { margin: 0 0 var(--s2); color: var(--muted); font-size: 1rem; }       /* 17l */
+.checklist-pdf { margin: 0 0 var(--s3); }
+.ritual .checklist-pdf { margin: var(--s2) 0 var(--s1); }
 .answer { font-size: 1.2rem; line-height: 1.6; }
 .print-tip { color: var(--muted); font-size: 1rem; }
 .toc { background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
@@ -287,7 +304,8 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .hero { padding: var(--s4) 0; }
   .hero-grid { gap: var(--s4); }
   .hero-intro { font-size: 1.25rem; margin-bottom: var(--s4); }
-  .family, .guides { padding-top: var(--s5); }
+  .family, .guides, .story { padding-top: var(--s5); }
+  .story-text { padding: var(--s2) var(--s4) var(--s4); }
   .which { padding: var(--s3); }
   .which table, .which p { font-size: 1rem; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -342,7 +360,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
   @page { margin: 16mm; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
   .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .facts,
-  .hero-actions, .hero-picture, .calculator { display: none; }
+  .hero-actions, .hero-picture, .calculator, .checklist-pdf { display: none; }
   .wrap, .narrow { width: auto; }
   h1, h2, h3, a, .eyebrow, .reviewed, .card-kicker { color: #000; }
   h1 { font-size: 20pt; }

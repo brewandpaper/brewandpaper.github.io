@@ -1,30 +1,92 @@
 {
-  "title": "Brew & Paper: life admin, one brew at a time",
+  "title": "Calm life admin and money templates | Brew & Paper",
   "description": "Calm, ready-made spreadsheets and fillable PDFs for life admin and money, with free guides to go with them. Our files are on Etsy.",
-  "updated": "2026-12-04",
-  "h1": "Life admin, one brew at a time.",
+  "updated": "2026-12-07",
+  "label": "Life admin, one brew at a time",
+  "h1": "Calm spreadsheets and printables for life admin and money",
   "intro": "Calm, ready-made spreadsheets and fillable PDFs for the jobs that are easy to put off: what you have, where it is, what you'd want, and where your money goes.",
   "button": "Visit the shop on Etsy",
   "guides_button": "Read the free guides",
   "hero_alt": "The What Exists Register's Summary tab on a laptop, with two pages of the If Anything Happens File behind it.",
   "facts": [
-    {"icon": "download", "text": "Instant download from Etsy"},
-    {"icon": "files", "text": "Works in Excel, Google Sheets or any PDF app"},
-    {"icon": "lock", "text": "Never asks for passwords"}
+    {
+      "icon": "download",
+      "text": "Instant download from Etsy"
+    },
+    {
+      "icon": "files",
+      "text": "Works in Excel, Google Sheets or any PDF app"
+    },
+    {
+      "icon": "lock",
+      "text": "Never asks for passwords"
+    }
   ],
-  "which": {
-    "after": "if-anything-happens",
-    "heading": "Which one do I need?",
-    "columns": ["If you want…", "Choose"],
-    "rows": [
-      ["Every account, pension and policy listed, with totals kept for you", "What Exists Register (spreadsheet)"],
-      ["Who to call, where things are and your wishes, to type or print", "If Anything Happens File (PDF)"],
-      ["Both, so the detail and the summary sit together", "Register and File set"]
+  "story": {
+    "heading": "Why Brew & Paper",
+    "paras": [
+      "When one of my parents had a health scare, I realised we didn't know where anything was: the paperwork, who to call, what they'd want. I guessed plenty of other families were in the same boat, so I started Brew & Paper, making calm, simple files that help you get it all written down, one brew at a time. Everything else in the shop grew from there: money, home and the other bits of life admin that are easy to put off."
     ],
-    "line": "In the US? The US edition of the file is written for US paperwork and prints on US Letter."
+    "signature": "Dom"
   },
+  "which": [
+    {
+      "after": "if-anything-happens",
+      "heading": "Which one do I need?",
+      "columns": [
+        "If you want…",
+        "Choose"
+      ],
+      "rows": [
+        [
+          "Every account, pension and policy listed, with totals kept for you",
+          "What Exists Register (spreadsheet)"
+        ],
+        [
+          "Who to call, where things are and your wishes, to type or print",
+          "If Anything Happens File (PDF)"
+        ],
+        [
+          "Both, so the detail and the summary sit together",
+          "Register and File set"
+        ]
+      ],
+      "line": "In the US? The US edition of the file is written for US paperwork and prints on US Letter."
+    },
+    {
+      "after": "money",
+      "heading": "Which one do I need?",
+      "columns": [
+        "If you want…",
+        "Choose"
+      ],
+      "rows": [
+        [
+          "To know what's left each week, with bills, pots and a 15-minute Sunday check-in",
+          "[Money Kit](etsy:money-kit-uk) (spreadsheet)"
+        ],
+        [
+          "One page that shows what's left this month, with no jargon",
+          "[Simple Budget](etsy:simple-budget-uk) (spreadsheet)"
+        ],
+        [
+          "To save towards something with a challenge that fills itself in",
+          "[Savings Challenge Tracker](etsy:savings-challenge-tracker) (spreadsheet), or the [2027 Savings Challenge pack](etsy:savings-challenge-pack-uk) to colour in on paper"
+        ],
+        [
+          "To see your debt-free date and keep it true each month",
+          "[Debt Payoff Tracker](etsy:debt-payoff-tracker) (spreadsheet), or the [Debt Payoff Colouring Pack](etsy:debt-payoff-colouring-pack) on paper"
+        ],
+        [
+          "To find every subscription and cancel one",
+          "[Subscription Sort-Out](etsy:subscription-tracker) (printable)"
+        ]
+      ],
+      "line": ""
+    }
+  ],
   "guides_heading": "Free guides",
   "guides_line": "Each guide is a checklist you can use with a notebook, plus a short routine to keep it up to date.",
   "files_line": "Our spreadsheets work in Excel and Google Sheets, and our PDFs print on A4 or US Letter. [How our files work](/about/#how-our-files-work).",
-  "llms_summary": "Brew & Paper is a one-person UK shop near Manchester, selling on Etsy, that makes calm, ready-made files for life admin and money: spreadsheets for Excel and Google Sheets, and fillable PDFs on A4 (UK) and US Letter (US). This site has free guides: getting your affairs in order and what to put in an if anything happens file (England and Wales), how to list every account, pension and policy you have, moving home in later life, a 15-minute Sunday money check-in, and an emergency binder checklist (US). The guides are general guidance, not financial, legal, tax or medical advice. Prices are on Etsy, not here."
+  "llms_summary": "Brew & Paper is a one-person UK shop near Manchester, selling on Etsy, that makes calm, ready-made files for life admin and money: spreadsheets for Excel and Google Sheets, and fillable PDFs on A4 (UK) and US Letter (US). This site has free guides: getting your affairs in order and what to put in an if anything happens file (England and Wales), how to list every account, pension and policy you have, moving home in later life, a 15-minute Sunday money check-in, and an emergency binder checklist (US). The guides are general guidance, not financial, legal, tax or medical advice. Prices are on Etsy."
 }
