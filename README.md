@@ -99,11 +99,15 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 
 ## Rules
 
-- No JavaScript but the debt calculator, no cookies, no trackers, no requests to anyone else's server (the fonts are
-  our own files), no prices but the three "From" lines (17l), no ratings or testimonials. The calculator (17j) is the one script, on
-  `/debt-snowball-vs-avalanche/` only: plain JavaScript from this site, no libraries, and it saves and sends nothing
-  (no cookies, no storage, no requests). That page's Content-Security-Policy lets it load only this site's files and
-  refuses any request or form submission, and its fields have no names, so nothing typed can leave the browser. A
+- No cookies, no prices but the three "From" lines (17l), no ratings or testimonials, and no requests to anyone
+  else's server (the fonts are our own files) but one: Cloudflare Web Analytics' beacon (17m), exactly as Cloudflare
+  gave it, just before `</body>` in `templates/base.html`, so every page has it once. It counts visits without cookies
+  and stores nothing on the visitor's device; its token is public by design. No other script from anywhere else. Our
+  own JavaScript is the debt calculator (17j), on `/debt-snowball-vs-avalanche/` only: plain JavaScript from this
+  site, no libraries, and it saves and sends nothing (no cookies, no storage, no requests). That page's
+  Content-Security-Policy lets it load only this site's files and Cloudflare's beacon, connect only to Cloudflare's
+  analytics, and refuses any form submission, and its fields have no names, so nothing typed can leave the browser.
+  The test browser blocks the beacon, so the tests never fetch it or count a visit. A
   guide section with a `calculator` gets it; the tests fail on a script anywhere else.
 - Structured data (17j): every page carries the Organization (name, site, logo, and `sameAs` the shop, Instagram and
   Pinterest); each guide adds an Article with its h1 as the headline and its published and reviewed dates, its
@@ -111,8 +115,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   questions and answers. The tests parse each page's JSON-LD and check it against the page.
 - Titles are 60 characters or fewer (17a), every one: the build refuses a longer one. Links to other sites (Etsy, Instagram, Pinterest and the official sources) are
   plain links.
-- The site collects nothing itself, but GitHub, as the host, logs visitors' IP addresses for security, and About says
-  so. Its source is with the paragraph in `content/pages/about.json` (GitHub Docs, "What is GitHub Pages?", Data
+- The site sets no cookies. Cloudflare Web Analytics counts which pages are read (17m), and GitHub, as the host,
+  logs visitors' IP addresses for security; About's Privacy section says both, in HQ's words. Its source is with the paragraph in `content/pages/about.json` (GitHub Docs, "What is GitHub Pages?", Data
   collection, checked 2 December 2026).
 - Only live products, and only facts that have been checked against an official source, each with its link and date.
 - Nothing private: no customer files, master or copy links, personal details, keys or tokens. The one email

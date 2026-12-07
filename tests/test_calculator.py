@@ -199,8 +199,10 @@ class Markup(unittest.TestCase):
         self.assertLess(form.index("calc-results"), form.index("calc-note"), "the note is under the results")
         head = self.raw[DEBT_PAGE][:self.raw[DEBT_PAGE].index("</head>")]
         self.assertIn(f'<meta http-equiv="Content-Security-Policy" content="{build.CALCULATOR_CSP}">', head)
-        for rule in ("default-src 'self'", "connect-src 'none'", "form-action 'none'"):
-            self.assertIn(rule, build.CALCULATOR_CSP)
+        # 17m: Cloudflare Web Analytics' script and its one address for connections, and nothing else new
+        self.assertEqual(build.CALCULATOR_CSP, "default-src 'self'; script-src 'self' https://static.cloudflareinsights"
+                                               ".com; connect-src https://cloudflareinsights.com; form-action 'none'; "
+                                               "base-uri 'none'; object-src 'none'; frame-src 'none'")
         self.assertLess(head.index("Content-Security-Policy"), head.index("<link"), "the policy comes first")
         self.assertIn('<script src="/assets/debt-calculator.js" defer></script>', head)
         self.assertTrue((self.out / "assets" / "debt-calculator.js").is_file())
@@ -208,7 +210,9 @@ class Markup(unittest.TestCase):
     def test_the_calculator_is_the_only_script_and_its_page_the_only_one_with_buttons(self):
         for name, raw in self.raw.items():
             scripts = re.findall(r"<script\b([^>]*)>", raw)
-            ours = [s for s in scripts if "application/ld+json" not in s]
+            beacon = [s for s in scripts if "static.cloudflareinsights.com" in s]       # 17m: on every page
+            self.assertEqual(len(beacon), 1, name)
+            ours = [s for s in scripts if "application/ld+json" not in s and s not in beacon]
             self.assertEqual(ours, [' src="/assets/debt-calculator.js" defer'] if name == DEBT_PAGE else [], name)
             self.assertEqual("Content-Security-Policy" in raw, name == DEBT_PAGE, name)
             self.assertEqual(raw.count("<button"), 2 if name == DEBT_PAGE else 0, name)

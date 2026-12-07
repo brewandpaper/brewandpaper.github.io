@@ -1,6 +1,7 @@
 """A headless browser for the layout tests (prompt 17d), with the standard library only: it finds Chrome, Chromium or
 Edge on this computer, serves a built copy of the site from a local port, and drives the browser through its DevTools
-protocol. Nothing is downloaded and nothing leaves the computer. `find_browser()` returns None where there's no such
+protocol. Nothing is downloaded and nothing leaves the computer: the site's one request to another website,
+Cloudflare Web Analytics' beacon (17m), is blocked, so a test run never fetches it or counts a visit. `find_browser()` returns None where there's no such
 browser, and the layout tests skip themselves.
 
     with Browser(folder_with_the_built_site) as browser:
@@ -27,6 +28,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+BLOCKED = ["*cloudflareinsights.com*"]        # 17m: the analytics beacon and where it reports
 NAMES = ("chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "msedge", "microsoft-edge")
 PLACES = (("PROGRAMFILES", "Google/Chrome/Application/chrome.exe"),
           ("PROGRAMFILES(X86)", "Google/Chrome/Application/chrome.exe"),
@@ -157,6 +159,8 @@ class Browser:
         try:
             self.ws = Socket(self._page_socket())
             self.ws.call("Page.enable")
+            self.ws.call("Network.enable")
+            self.ws.call("Network.setBlockedURLs", urls=BLOCKED)
         except Exception:
             self.close()
             raise

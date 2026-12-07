@@ -1186,7 +1186,8 @@ class InABrowser(unittest.TestCase):
             return [before, after, getComputedStyle(box).backgroundColor, box.getBoundingClientRect().width]; })()""")
         self.assertEqual(ticked, [False, True, GREEN, 24])
         self.assertEqual(self.browser.js("document.scripts.length - document.querySelectorAll("
-                                         "'script[type=\"application/ld+json\"]').length"), 0, "and with no JavaScript")
+                                         "'script[type=\"application/ld+json\"], script[data-cf-beacon]').length"), 0,
+                         "and with no JavaScript (17m: but the analytics beacon, which the test browser blocks)")
 
     def test_a_guide_prints_as_its_checklist_black_on_white(self):
         boxes = """(s => [...document.querySelectorAll(s)].map(e => e.getClientRects().length))"""

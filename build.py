@@ -52,11 +52,13 @@ CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "do
 # a section's list style (17i): tick boxes, the default, or plain bullets for a list that explains rather than asks
 STYLES = ("checklist", "bullets")
 NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find the documents that do."
-# the debt calculator (17j): the only JavaScript on the site, on the one page that has a calculator section. The page's
-# Content-Security-Policy lets it load nothing but this site's own files, and send nothing anywhere: no requests from
-# the script, and no form sent, so the figures typed in never leave the browser
+# the debt calculator (17j): our only JavaScript, on the one page that has a calculator section. The page's
+# Content-Security-Policy lets it load nothing but this site's own files and send nothing: no form sent, so the figures
+# typed in never leave the browser. 17m: Cloudflare Web Analytics' beacon, on every page, is the one exception: its
+# script from static.cloudflareinsights.com, and its count of the visit to cloudflareinsights.com
 CALCULATOR_JS = "/assets/debt-calculator.js"
-CALCULATOR_CSP = ("default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; "
+CALCULATOR_CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; "
+                  "connect-src https://cloudflareinsights.com; form-action 'none'; base-uri 'none'; object-src 'none'; "
                   "frame-src 'none'")
 CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, with <key>-2x.webp and <key>-3x.webp (17l) at two and three
                              # times each way (tools/prepare_assets.py)

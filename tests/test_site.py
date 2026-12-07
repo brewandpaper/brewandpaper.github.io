@@ -58,6 +58,18 @@ STORY = ("When one of my parents had a health scare, I realised we didn't know w
          "who to call, what they'd want. I guessed plenty of other families were in the same boat, so I started Brew & "
          "Paper, making calm, simple files that help you get it all written down, one brew at a time. Everything else "
          "in the shop grew from there: money, home and the other bits of life admin that are easy to put off.")  # 17l
+# 17m: Cloudflare Web Analytics' beacon, exactly as Cloudflare gave it, on every page; the token is public by design
+TOKEN = "a2bb51520c6b4146a362e91d6fd0fff7"
+BEACON_SRC = "https://static.cloudflareinsights.com/beacon.min.js"
+BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='" + BEACON_SRC + "' data-cf-beacon='{\"token\": \""
+          + TOKEN + "\"}'></script><!-- End Cloudflare Web Analytics -->")
+PRIVACY = ("This site sets no cookies. To see which pages are read, we use Cloudflare Web Analytics, which counts visits "
+           "without cookies, without storing anything on your device and without tracking you across other websites. "
+           "That's the only thing the site loads from another website. It's hosted on GitHub Pages, and GitHub, as the "
+           "host, logs visitors' IP addresses for security. When you follow a link to Etsy, Etsy's own privacy policy "
+           "applies.")
+OLD_PRIVACY = (r"(?i)no trackers|no analytics|trackers or analytics|loads nothing from other websites|"
+               r"no requests? to anyone else")
 FROM_LINE = re.compile(r'<p class="from">.*?</p>', re.S)     # 17l: a section's lowest price, from content/prices.json
 # 17h: a guide's own explanations on its page: the answer, its sections, the routine and the questions and answers
 # 17j: HQ's h1 for the pensions guide says "will" as a verb ("what will your family need?"), and shows under More
@@ -572,6 +584,7 @@ class Built(unittest.TestCase):
 
     # 3. words we never use --------------------------------------------------------------------------------------
     def assert_no_claims_or_prices(self, text: str, where: str):
+        text = text.replace("That's the only thing the site loads from another website.", "")   # 17m: HQ's privacy words
         for phrase in CLAIMS:
             self.assertNotIn(phrase, text.lower(), f"{where}: {phrase}")
         for price in PRICES:
@@ -643,9 +656,15 @@ class Built(unittest.TestCase):
                               f"{name}: “{m.group(0)}” reads as the verb")
 
     # 4. nothing from anyone else's server, no cookies -------------------------------------------------------------
-    def test_no_request_goes_to_a_third_party_and_there_is_no_javascript(self):
+    def test_no_request_goes_to_a_third_party_but_the_analytics_beacon(self):
+        """Nothing from anyone else's server but Cloudflare Web Analytics' beacon (17m): no other script, font,
+        picture or frame, and no JavaScript of our own but the debt calculator."""
         for name, page in self.pages.items():
             for tag, a in page.tags:
+                if tag == "script" and a.get("src") == BEACON_SRC:              # 17m: the one, exactly as given
+                    self.assertEqual(a, {"type": "module", "src": BEACON_SRC,
+                                         "data-cf-beacon": '{"token": "' + TOKEN + '"}'}, name)
+                    continue
                 if tag in ("img", "source", "iframe", "video", "audio", "embed", "object", "script"):
                     src = a.get("src", "") + a.get("srcset", "") + a.get("data", "")
                     self.assertFalse(src.startswith(("http:", "https:", "//")), f"{name}: {tag} {src}")
@@ -665,6 +684,41 @@ class Built(unittest.TestCase):
         css = (self.out / "assets" / "site.css").read_text(encoding="utf-8")
         for url in re.findall(r"url\(([^)]*)\)", css) + re.findall(r"@import\s+([^;]+)", css):
             self.assertFalse(url.strip("'\" ").startswith(("http", "//")), url)
+
+    def test_every_page_has_one_cloudflare_beacon_with_our_token(self):
+        """17m section 1: the snippet exactly as Cloudflare gave it, just before </body>, from the shared template, so
+        a new page gets it too; once on every page, with our token, and nowhere else."""
+        template = (ROOT / "templates" / "base.html").read_text(encoding="utf-8")
+        self.assertEqual(template.count(BEACON), 1)
+        self.assertIn(BEACON + "\n</body>", template)
+        for path, text in self.all_text_files():
+            where = path.relative_to(self.out).as_posix()
+            if where in self.raw:
+                self.assertEqual(text.count(BEACON), 1, where)
+                self.assertTrue(text.rstrip().endswith(BEACON + "\n</body>\n</html>"), f"{where}: just before </body>")
+                self.assertEqual(text.count(TOKEN), 1, where)
+                self.assertEqual(text.count("cloudflareinsights"), 1 + (where == DEBT_PAGE) * 2, where)
+            else:
+                self.assertNotIn(TOKEN, text, where)
+        self.assertEqual(sorted(self.raw), sorted(PAGES))
+        for path in (ROOT / "content").rglob("*.json"):
+            self.assertNotIn("cloudflareinsights", path.read_text(encoding="utf-8"), path.name)
+
+    def test_the_old_no_trackers_or_analytics_wording_is_gone(self):
+        """17m section 2: wherever the site said it had no analytics or loaded nothing from other websites, it now says
+        HQ's paragraph; the old wording is nowhere, in the built site or the repo's own files."""
+        for path, text in self.all_text_files():
+            self.assertNotRegex(Page(text).visible if path.suffix == ".html" else text, OLD_PRIVACY, path.name)
+        for path in ROOT.rglob("*"):
+            if (path.is_file() and ".git" not in path.parts and path.suffix in (".json", ".html", ".md", ".txt")
+                    and "docs" not in path.relative_to(ROOT).parts[:1] and path.name != "CHANGELOG.md"):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), OLD_PRIVACY, path.relative_to(ROOT).as_posix())
+        about = json.loads((ROOT / "content" / "pages" / "about.json").read_text(encoding="utf-8"))
+        self.assertEqual(about["description"], "Who we are, how our spreadsheets and fillable PDFs work, how we use AI, "
+                                               "and how to reach us. This site sets no cookies.")
+        privacy = next(s for s in about["sections"] if s["id"] == "privacy")
+        self.assertEqual(privacy["paras"], [PRIVACY])
+        self.assertEqual(self.raw["about/index.html"].count("Cloudflare Web Analytics, which counts"), 1)
 
     def test_the_footer_shows_the_social_links_as_ordinary_links(self):
         """17b: Instagram and Pinterest from site.json, on every page: plain links, same tab, rel=noopener. They are
@@ -690,12 +744,10 @@ class Built(unittest.TestCase):
                 self.assertNotIn("Pinterest", raw, name)
 
     def test_about_says_what_the_host_logs(self):
-        """17b: the site collects nothing itself, but GitHub, as the host, logs IP addresses, so About says so and
-        nothing says "collects nothing". The source is kept with the paragraph."""
+        """17b: GitHub, as the host, logs IP addresses, so About says so and nothing says "collects nothing". The source
+        is kept with the paragraph. 17m: and it says we count visits with Cloudflare Web Analytics, in HQ's words."""
         about = self.pages["about/index.html"].visible
-        self.assertIn("This site sets no cookies and has no trackers or analytics, and it loads nothing from other "
-                      "websites. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for "
-                      "security. When you follow a link to Etsy, Etsy's own privacy policy applies.", about)
+        self.assertIn(PRIVACY, about)
         self.assertIn("Brew & Paper is a one-person shop run by Dominic Howarth in Saddleworth, England. Every file is "
                       "built to get one job done in short, calm sittings, without jargon.", about)     # 17l
         self.assertNotIn("Our tagline says", about)

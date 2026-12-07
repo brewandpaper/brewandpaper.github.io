@@ -1,6 +1,6 @@
 {
   "title": "About Brew & Paper: how our files work",
-  "description": "Who we are, how our spreadsheets and fillable PDFs work, how we use AI, and how to reach us. This site sets no cookies and has no trackers.",
+  "description": "Who we are, how our spreadsheets and fillable PDFs work, how we use AI, and how to reach us. This site sets no cookies.",
   "updated": "2026-12-07",
   "h1": "About Brew & Paper",
   "trader_note": "For anything about an order, please [message us on Etsy](etsy:shop), where our full trader details are shown.",
@@ -43,7 +43,7 @@
       "id": "privacy",
       "h2": "Privacy",
       "paras": [
-        "This site sets no cookies and has no trackers or analytics, and it loads nothing from other websites. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for security. When you follow a link to Etsy, Etsy's own privacy policy applies."
+        "This site sets no cookies. To see which pages are read, we use Cloudflare Web Analytics, which counts visits without cookies, without storing anything on your device and without tracking you across other websites. That's the only thing the site loads from another website. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for security. When you follow a link to Etsy, Etsy's own privacy policy applies."
       ],
       "source": {"text": "GitHub Docs: What is GitHub Pages? (Data collection)", "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages", "checked": "2026-12-02"}
     }

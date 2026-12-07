@@ -2,6 +2,15 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 7 December 2026: Cloudflare Web Analytics and the privacy note (prompt 17m)
+
+- Every page loads Cloudflare Web Analytics' beacon, exactly as Cloudflare gave it, from the shared template, so we
+  can see which pages are read. It sets no cookies and stores nothing on the visitor's device. The debt page's
+  Content-Security-Policy allows its script and its one address, and nothing else new.
+- About's Privacy section says so, in HQ's words, and its description no longer says the site has no trackers.
+- Tests: one beacon on every page with our token, no other script from another website, and the old "no trackers or
+  analytics" wording nowhere. The test browser blocks the beacon, so the tests never count a visit.
+
 ## 7 December 2026: into the 90s (prompt 17l)
 
 - **The story.** Home has a "Why Brew & Paper" section under the facts strip, in HQ's words, signed "Dom", in a grid
