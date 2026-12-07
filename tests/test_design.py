@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import (DEBT_PAGE, EW_PAGE, FONTS, GUIDES, PAGES, PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
+from test_site import (DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, GUIDES, PAGES, PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
                        Page, build_into)
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
@@ -506,8 +506,7 @@ class Design(unittest.TestCase):
         for g in self.site.guides:
             name = g["path"].lstrip("/") + "index.html"
             raw, page = self.raw[name], self.pages[name]
-            what = "checklist" if name in CHECKLISTS else "guide"        # 17i
-            tip = f"<p class=\"print-tip\">This {what} prints neatly: use Print in your browser&#x27;s menu.</p>"
+            tip = '<p class="print-tip">Or print this whole page: use Print in your browser&#x27;s menu.</p>'  # 17n
             self.assertEqual(raw.count(tip), 1, name)
             self.assertLess(raw.index('<p class="answer">'), raw.index(tip), name)
             self.assertLess(raw.index(tip), raw.index('<nav class="toc"'), name)
@@ -1107,6 +1106,8 @@ class InABrowser(unittest.TestCase):
             fonts = self.browser.js("[...document.fonts].map(f => [f.family.replace(/\"/g, ''), f.weight, f.display, f.status])")
             self.assertEqual(fonts, [["Fraunces", "600", "swap", "loaded"],
                                      ["Atkinson Hyperlegible", "400", "swap", "loaded"],
+                                     ["Atkinson Hyperlegible", "700", "swap", "loaded"],
+                                     ["Atkinson Hyperlegible", "400", "swap", "loaded"],      # 17n: Arimo's figures
                                      ["Atkinson Hyperlegible", "700", "swap", "loaded"]], path)
             first = self.browser.js("['h1', 'body', '.button'].map(s => getComputedStyle(document.querySelector(s))"
                                     ".fontFamily.split(',')[0].replace(/\"/g, ''))")
@@ -1114,6 +1115,72 @@ class InABrowser(unittest.TestCase):
             fallback = self.browser.js("['h1', 'body'].map(s => getComputedStyle(document.querySelector(s))"
                                        ".fontFamily.split(',').length)")
             self.assertTrue(all(n > 3 for n in fallback), f"{path}: the device's own fonts stay as the fallback")
+
+    def test_the_figures_are_arimos_plain_zero_the_size_of_the_words(self):
+        """17n: the browser draws every figure 0 to 9 in Atkinson Hyperlegible's words with Arimo (a plain zero), and
+        everything else with Atkinson Hyperlegible: in a byline, an introduction, a "From" line, the footer and the
+        calculator's figures (tests/test_calculator.py). Headings stay Fraunces, figures and all. Arimo's figures
+        stand as tall as Atkinson Hyperlegible's capitals and sit on the same line, regular and bold."""
+        def count(selector):
+            words = self.browser.js(f"[...document.querySelector({json.dumps(selector)}).childNodes]"
+                                    ".filter(n => n.nodeType === 3).map(n => n.textContent).join('')")
+            return sum(c.isdigit() for c in words), sum(not c.isspace() and not c.isdigit() for c in words)
+
+        for path, phone in (("/money/", False), ("/", True), (PENSIONS_PAGE, False)):
+            path = "/" + path.removesuffix("index.html") if path.endswith(".html") else path
+            self.browser.open(path, width=375 if phone else 1440, height=900, scale=2 if phone else 1, phone=phone)
+            for selector in (".byline time", ".answer", ".from strong", ".site-footer p:last-child"):
+                if not self.browser.js(f"!!document.querySelector({json.dumps(selector)})"):
+                    continue
+                figures, others = count(selector)
+                drawn = self.browser.fonts_drawing(selector)
+                self.assertGreater(figures, 0, f"{path} {selector}")
+                self.assertEqual(drawn.get("Arimo"), figures, f"{path} {selector}: {drawn}")
+                self.assertGreaterEqual(drawn.get("Atkinson Hyperlegible", 0), others, f"{path} {selector}: {drawn}")
+                self.assertEqual(set(drawn), {"Arimo", "Atkinson Hyperlegible"}, f"{path} {selector}")
+            self.assertEqual(set(self.browser.fonts_drawing("h1")), {"Fraunces"}, path)
+        metrics = self.browser.js("""(() => {
+            const c = document.createElement('canvas').getContext('2d'), out = {};
+            for (const weight of [400, 700]) {
+              c.font = weight + ' 100px "Atkinson Hyperlegible"';
+              out[weight] = Object.fromEntries(['0', '8', 'H', 'x'].map(s => {
+                const m = c.measureText(s); return [s, [m.actualBoundingBoxAscent, m.actualBoundingBoxDescent]]; }));
+            }
+            return out; })()""")
+        for weight, m in metrics.items():
+            for figure in "08":
+                self.assertLessEqual(abs(m[figure][0] - m["H"][0]), 2, f"{weight}: {figure} as tall as H at 100 px")
+                self.assertLessEqual(abs(m[figure][1]), 2, f"{weight}: {figure} on the line")
+            self.assertLess(m["x"][0], m["0"][0] * 0.8, weight)
+
+    def test_the_story_is_centred_until_the_photo_comes(self):
+        """17n: "Why Brew & Paper" is centred under the home page's facts at the guides' reading width (42rem); on a
+        phone it's the page's width (About has the words in its own section, without the card). With a photo (.story-photo) the words and the photo sit side by
+        side on a wide screen, the words still at their reading width."""
+        js = """(() => { const grid = document.querySelector('.story-grid').getBoundingClientRect(),
+                           text = document.querySelector('.story-text').getBoundingClientRect();
+                         return [grid.left, grid.right, text.left, text.right, text.top]; })()"""
+        for path in ("/",):
+            for width, phone in ((1440, False), (1024, False), (375, True)):
+                self.browser.open(path, width=width, height=900, scale=2 if phone else 1, phone=phone)
+                left, right, text_left, text_right, top = self.browser.js(js)
+                where = f"{path} at {width} px"
+                if phone:
+                    self.assertAlmostEqual(text_left, left, delta=1, msg=where)
+                    self.assertAlmostEqual(text_right, right, delta=1, msg=where)
+                    continue
+                self.assertAlmostEqual(text_right - text_left, 42 * 16, delta=1, msg=f"{where}: the reading width")
+                self.assertAlmostEqual(text_left - left, right - text_right, delta=1, msg=f"{where}: centred")
+                self.browser.js("""(() => { const photo = document.createElement('div'); photo.className = 'story-photo';
+                                   photo.style.height = '20rem'; document.querySelector('.story-grid').append(photo);
+                                   return true; })()""")
+                photo = self.browser.js("(() => { const r = document.querySelector('.story-photo').getBoundingClientRect();"
+                                        " return [r.left, r.right, r.top]; })()")
+                left, right, text_left, text_right, _ = self.browser.js(js)
+                self.assertAlmostEqual(text_left, left, delta=1, msg=f"{where}, with a photo: the words on the left")
+                self.assertAlmostEqual(text_right - text_left, 42 * 16, delta=1, msg=f"{where}, with a photo")
+                self.assertGreater(photo[0], text_right, f"{where}: the photo beside the words")
+                self.assertAlmostEqual(photo[1], right, delta=1, msg=f"{where}: the photo to the right-hand edge")
 
     def test_card_pictures_are_sharp_and_never_stretched(self):
         """On a sharp screen every card's picture is its 2x file, and no picture is ever shown bigger than the file
@@ -1163,7 +1230,8 @@ class InABrowser(unittest.TestCase):
                 browser.open("/", **screen)
                 browser.js("new Promise(r => setTimeout(r, 400)).then(() => true)")
                 first = [p for p in browser.fetched() if p != "/favicon.ico"]
-                self.assertEqual(sorted(p for p in first if p.startswith("/assets/fonts/")), sorted(FONTS), name)
+                self.assertEqual(sorted(p for p in first if p.startswith("/assets/fonts/")), sorted(FONTS + DIGIT_FONTS),
+                                 f"{name}: 17n, and the figures, for the prices and the year")
                 self.assertIn(f"/assets/img/{hero}", first, f"{name}: the hero's picture is in the first screen")
                 if name == "phone":
                     self.assertLessEqual(weight(first), 300 * 1024, f"{name}, before scrolling: {weight(first):,} bytes")

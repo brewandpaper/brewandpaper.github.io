@@ -75,7 +75,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 - `assets/checklists/`: each guide's free printable checklist (17l), `brew-and-paper_<guide>_checklist.pdf`, one or
   two pages, A4 (the US guide's US Letter), in the guide's own words. `tools/make_checklists.py --brand …` makes
   them (it needs reportlab and fontTools; the build doesn't). Each file carries a fingerprint of the words it was
-  made from, and a test fails when a guide changes and its checklist hasn't been made again.
+  made from, and a test fails when a guide changes and its checklist hasn't been made again. Their figures are
+  Arimo's, as on the site (17n), cut from the product repo's `brand/fonts/Arimo-Variable.ttf` as they're made.
 - `content/guides/*.json`: one file per guide. `content/pages/*.json`: Home, About and the not-found page. A source
   that names a page to search for lists the pages it `needs`; one whose home page is the right address is marked
   `"home_page_is_source": true`. A source's `checked` date is when its fact was read, and the page shows it;
@@ -96,6 +97,12 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `OFL-Fraunces.txt` and `OFL-AtkinsonHyperlegible.txt` sit beside them. `tools/prepare_fonts.py --brand …` makes
   them from the brand's font files (it needs fontTools and brotli; the build doesn't) and writes `tools/fonts.json`,
   which the tests read.
+  - 17n: Atkinson Hyperlegible's zero is slashed, so the figures 0 to 9 are Arimo's (also OFL, with
+    `OFL-Arimo.txt` beside them): `arimo-digits-400.woff2` and `arimo-digits-700.woff2`, the ten figures and nothing
+    else, under 2 KB each. The stylesheet adds them to the Atkinson Hyperlegible family with `unicode-range:
+    U+0030-0039` (listed last, so they win for figures) and `size-adjust: 97.1%`, so they stand as tall as Atkinson
+    Hyperlegible's own. Headings stay Fraunces, figures and all. Arimo's heaviest weight is 700, so bold figures are
+    a little lighter than Atkinson Hyperlegible Bold.
 
 ## Rules
 

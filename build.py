@@ -46,8 +46,8 @@ SOCIAL = (("instagram_url", "Instagram"), ("pinterest_url", "Pinterest"))     # 
 # a guide's kind (17i): a checklist guide, the default, is mostly tick boxes; an explainer is mostly explanation, so its
 # print line and its "Short of time?" line say what it is
 KINDS = ("checklist", "explainer")
-PRINT_TIP = {"checklist": "This checklist prints neatly: use Print in your browser's menu.",
-             "explainer": "This guide prints neatly: use Print in your browser's menu."}
+# 17n: under each guide's introduction, now that the printable checklist PDF has its own button
+PRINT_TIP = "Or print this whole page: use Print in your browser's menu."
 CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "does the working out for you."}
 # a section's list style (17i): tick boxes, the default, or plain bullets for a list that explains rather than asks
 STYLES = ("checklist", "bullets")
@@ -395,7 +395,7 @@ class Site:
                  f'<p class="eyebrow">{esc(g["eyebrow"])}</p>', f'<h1>{esc(g["h1"])}</h1>', byline,
                  self.checklist_button(g),
                  f'<p class="answer">{self.inline(g["answer"])}</p>',
-                 f'<p class="print-tip">{esc(PRINT_TIP[self.kind(g)])}</p>',
+                 f'<p class="print-tip">{esc(PRINT_TIP)}</p>',
                  f'<nav class="toc" aria-label="On this page">\n<h2 class="toc-heading">On this page</h2>\n<ul>\n{toc}\n'
                  f'<li><a href="#questions">Questions and answers</a></li>\n</ul>\n</nav>',
                  self.callout(g)]

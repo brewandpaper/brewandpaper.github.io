@@ -2,6 +2,22 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 7 December 2026: plain zeros, and two small tidy-ups (prompt 17n)
+
+- **Plain zeros.** Atkinson Hyperlegible's slashed zero read as "Ø" in prices, years and form names. The figures 0 to
+  9 now come from Arimo, served from this site as two small files of the ten figures alone (under 2 KB each), with
+  Arimo's licence beside them, and drawn at 97.1% so they stand as tall as the words' capitals. The words stay
+  Atkinson Hyperlegible and the headings Fraunces. No request goes anywhere new.
+- **The checklist PDFs** use the same figures, so "2026", "2022" and "OPG100" have plain zeros, and are made again.
+  Their words, the footer and its AI line are unchanged.
+- **The print line** under each guide's introduction now reads "Or print this whole page: use Print in your
+  browser's menu.", since the checklist has its own PDF.
+- **The story card** on the home page is centred at the guides' reading width until Dom's photo comes; with a photo
+  the words and the photo sit side by side on a wide screen.
+- Tests: the figures' fonts are served from this site with their licence; the browser draws every figure in the
+  words with Arimo, as tall as a capital and on the same line, and the headings with Fraunces; every PDF embeds
+  Arimo and draws all its figures in it; the story card is centred, and makes room for a photo.
+
 ## 7 December 2026: Cloudflare Web Analytics and the privacy note (prompt 17m)
 
 - Every page loads Cloudflare Web Analytics' beacon, exactly as Cloudflare gave it, from the shared template, so we

@@ -222,6 +222,19 @@ class Browser:
             time.sleep(0.05)
         self.js("document.fonts ? document.fonts.ready.then(() => true) : true")
 
+    def fonts_drawing(self, selector: str) -> dict[str, int]:
+        """The fonts that really draw the words of the first element `selector` finds, after unicode-range and the
+        fallbacks, each with how many characters it draws (17n). Only the element's own words count, not its
+        children's."""
+        self.ws.call("DOM.enable")
+        self.ws.call("CSS.enable")
+        root = self.ws.call("DOM.getDocument", depth=0)["root"]["nodeId"]
+        node = self.ws.call("DOM.querySelector", nodeId=root, selector=selector)["nodeId"]
+        if not node:
+            raise LookupError(f"nothing on the page matches {selector!r}")
+        return {f["familyName"]: f["glyphCount"] for f in self.ws.call("CSS.getPlatformFontsForNode",
+                                                                         nodeId=node)["fonts"]}
+
     def page_height(self) -> int:
         return round(self.js("document.documentElement.scrollHeight"))
 

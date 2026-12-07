@@ -14,6 +14,10 @@ content/guides/: A4, except the US guide's, which is US Letter and, like the gui
   and no price.
 - The footer, on every page: the site's address, the copyright line and the guidance line, and under them the site
   footer's AI sentence, read from templates/base.html so it stays exactly as the site shows it.
+- The figures 0 to 9 in Atkinson Hyperlegible's text are Arimo's (17n), as on the site: Atkinson Hyperlegible's zero
+  is slashed, Arimo's plain. They come from the product repo's brand/fonts/Arimo-Variable.ttf, cut to the ten figures
+  at weights 400 and 700 and drawn at DIGITS_SIZE_ADJUST of the type size (tools/prepare_fonts.py), so they stand as
+  tall as Atkinson Hyperlegible's. The headings stay Fraunces, figures and all.
 - No email sign-up, no tracking, nothing that phones home: a plain PDF with one link, to Etsy.
 - Each file's keywords carry a fingerprint of the words it was made from (`fingerprint`), so a test fails when a guide
   changes and its checklist hasn't been made again. The words and the fingerprint are in
@@ -21,10 +25,12 @@ content/guides/: A4, except the US guide's, which is US Letter and, like the gui
 """
 
 import argparse
+import re
 import sys
 import tempfile
 from pathlib import Path
 
+from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from reportlab.lib.colors import HexColor
@@ -40,12 +46,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build  # noqa: E402
 from tools.checklist_words import FOOTER, ai_sentence, fingerprint, product_line  # noqa: E402
+from tools.prepare_fonts import DIGITS, DIGITS_SIZE_ADJUST  # noqa: E402
 
 OUT = ROOT / "assets" / "checklists"
 INK, GREEN, BREW_DARK, SLATE = HexColor("#22303A"), HexColor("#2F5D50"), HexColor("#7F5230"), HexColor("#4A6B8A")
 MUTED, LINE, MILKY, PAPER = HexColor("#4F5B63"), HexColor("#B9AE9C"), HexColor("#E8D9C4"), HexColor("#F6F1E7")
 MARGIN = 16 * mm
 HEADING = {"wght": 600, "opsz": 36, "SOFT": 0, "WONK": 0}       # the site's headings (tools/prepare_fonts.py)
+# 17n: the figures' font for each of Atkinson Hyperlegible's, and what to change in markup: a tag or an entity (left
+# as it is) or a run of figures
+FIGURES = {"Atkinson": "Digits", "Atkinson-Bold": "Digits-Bold"}
+RUN = re.compile(r"(<[^>]*>|&#?[0-9A-Za-z]+;)|([0-9]+)")
 
 
 def words(text: str) -> str:
@@ -53,15 +64,79 @@ def words(text: str) -> str:
     return build.esc(build.LINK.sub(r"\1", text))
 
 
+def figures(markup: str, bold: bool = False) -> str:
+    """Paragraph markup with each run of figures in Arimo's (17n), in bold where the words are (a bold style, or inside
+    <b>); tags and entities are left as they are."""
+    depth = int(bold)
+
+    def one(match):
+        nonlocal depth
+        tag, run = match.groups()
+        if tag:
+            depth += {"<b>": 1, "</b>": -1}.get(tag, 0)
+            return tag
+        return f'<font face="{"Digits-Bold" if depth else "Digits"}">{run}</font>'
+
+    return RUN.sub(one, markup)
+
+
+def para(markup: str, style: ParagraphStyle) -> Paragraph:
+    """A Paragraph, with Arimo's figures if its words are in Atkinson Hyperlegible (17n); Fraunces keeps its own."""
+    if style.fontName in FIGURES:
+        markup = figures(markup, bold=style.fontName == "Atkinson-Bold")
+    return Paragraph(markup, style)
+
+
+def runs(text: str, font: str) -> list[tuple[str, str]]:
+    """A line for the canvas in pieces, each with its font: the figures in Arimo's (17n)."""
+    return [(part, FIGURES[font] if part.isascii() and part.isdigit() else font)
+            for part in re.split(r"([0-9]+)", text) if part]
+
+
+def draw(c, x: float, y: float, text: str, font: str, size: float) -> None:
+    """drawString, with the figures in Arimo's (17n)."""
+    for part, face in runs(text, font):
+        c.setFont(face, size)
+        c.drawString(x, y, part)
+        x += c.stringWidth(part, face, size)
+
+
+def width(c, text: str, font: str, size: float) -> float:
+    return sum(c.stringWidth(part, face, size) for part, face in runs(text, font))
+
+
+def digit_font(source: Path, weight: int, folder: Path) -> Path:
+    """Arimo's figures 0 to 9 at one weight, drawn at DIGITS_SIZE_ADJUST of the type size (17n): a font's outlines are
+    measured in its units per em, so more units to the em draws the same outlines smaller."""
+    font = instancer.instantiateVariableFont(TTFont(str(source)), {"wght": weight}, updateFontNames=True)
+    options = Options()
+    options.hinting = False
+    options.name_IDs = ["*"]           # the copyright notice and the licence stay in the file
+    options.name_languages = [0x409]
+    options.notdef_outline = True
+    subsetter = Subsetter(options)
+    subsetter.populate(unicodes=DIGITS)
+    subsetter.subset(font)
+    font["head"].unitsPerEm = round(font["head"].unitsPerEm / DIGITS_SIZE_ADJUST)
+    target = folder / f"Arimo-digits-{weight}.ttf"
+    font.save(str(target))
+    return target
+
+
 def fonts(brand: Path) -> None:
     folder = brand / "fonts"
     pdfmetrics.registerFont(ReportLabFont("Atkinson", str(folder / "AtkinsonHyperlegible-Regular.ttf")))
     pdfmetrics.registerFont(ReportLabFont("Atkinson-Bold", str(folder / "AtkinsonHyperlegible-Bold.ttf")))
     pdfmetrics.registerFontFamily("Atkinson", normal="Atkinson", bold="Atkinson-Bold")
+    temp = Path(tempfile.mkdtemp())
     font = instancer.instantiateVariableFont(TTFont(str(folder / "Fraunces-Variable.ttf")), HEADING)
-    static = Path(tempfile.mkdtemp()) / "Fraunces-600.ttf"
+    static = temp / "Fraunces-600.ttf"
     font.save(str(static))
     pdfmetrics.registerFont(ReportLabFont("Fraunces", str(static)))
+    for name, weight in (("Digits", 400), ("Digits-Bold", 700)):
+        pdfmetrics.registerFont(ReportLabFont(name, str(digit_font(folder / "Arimo-Variable.ttf", weight, temp))))
+    pdfmetrics.registerFontFamily("Digits", normal="Digits", bold="Digits-Bold", italic="Digits",
+                                  boldItalic="Digits-Bold")
 
 
 def styles(size: float) -> dict[str, ParagraphStyle]:
@@ -82,7 +157,7 @@ class Tick(Flowable):
 
     def __init__(self, text: str, style: ParagraphStyle, bullet: bool = False, number: str = ""):
         super().__init__()
-        self.para = Paragraph((f"<b>{number}</b> " if number else "") + text, style)
+        self.para = para((f"<b>{number}</b> " if number else "") + text, style)
         self.style, self.bullet = style, bullet
         self.indent = 7 * mm
 
@@ -152,12 +227,11 @@ class DebtTable(Flowable):
         xs = [0]
         for share in shares:
             xs.append(xs[-1] + share * self.width)
-        c.setFont("Atkinson-Bold", 8.5)
         c.setFillColor(INK)
         for x, end, label in zip(xs, xs[1:], self.labels):
-            if c.stringWidth(label, "Atkinson-Bold", 8.5) > end - x - 3 * mm:
+            if width(c, label, "Atkinson-Bold", 8.5) > end - x - 3 * mm:
                 raise SystemExit(f"The debt table's heading {label!r} doesn't fit its column.")
-            c.drawString(x + 1.5 * mm, self.height - 6 * mm, label)
+            draw(c, x + 1.5 * mm, self.height - 6 * mm, label, "Atkinson-Bold", 8.5)
         c.setStrokeColor(LINE)
         c.setLineWidth(0.6)
         top = self.height - 8.5 * mm
@@ -170,29 +244,29 @@ class DebtTable(Flowable):
 def story(site: build.Site, g: dict, size: float) -> list:
     s = styles(size)
     us = g["lang"] == "en-US"
-    out = [Paragraph("BREW &amp; PAPER · FREE PRINTABLE CHECKLIST", s["label"]),
-           Paragraph(build.esc(g["h1"]), s["title"]),
-           Paragraph(f"From the free guide at brewandpaper.co.uk{g['path']}", s["from"])]
+    out = [para("BREW &amp; PAPER · FREE PRINTABLE CHECKLIST", s["label"]),
+           para(build.esc(g["h1"]), s["title"]),
+           para(f"From the free guide at brewandpaper.co.uk{g['path']}", s["from"])]
     for section in g["sections"]:
         if section.get("calculator"):
             c = section["calculator"]
-            out.append(KeepTogether([Paragraph(build.esc(section["h2"]), s["h2"]),
+            out.append(KeepTogether([para(build.esc(section["h2"]), s["h2"]),
                                      DebtTable(list(c["fields"].values()), 5, s["body"])]))
             continue
         if not section.get("list"):
             continue
         bullet = section.get("style", "checklist") == "bullets"
         items = [Tick(words(i), s["body"], bullet=bullet) for i in section["list"]]
-        out += [CondPageBreak(30 * mm), KeepTogether([Paragraph(build.esc(section["h2"]), s["h2"]), *items[:2]]),
+        out += [CondPageBreak(30 * mm), KeepTogether([para(build.esc(section["h2"]), s["h2"]), *items[:2]]),
                 *items[2:]]
     r = g["ritual"]
-    routine = [Paragraph(build.esc(r["h2"]), s["h2"]), Paragraph(words(r["intro"]), s["body"]), Spacer(1, 2)]
+    routine = [para(build.esc(r["h2"]), s["h2"]), para(words(r["intro"]), s["body"]), Spacer(1, 2)]
     routine += [Tick(words(step), s["body"], number=f"{n}.") for n, step in enumerate(r["steps"], 1)]
-    routine += [Spacer(1, 2), Paragraph(words(r["after"]), s["body"])]
+    routine += [Spacer(1, 2), para(words(r["after"]), s["body"])]
     out += [CondPageBreak(45 * mm), KeepTogether(routine)]
     line, url = product_line(site, g)
-    out += [Spacer(1, 6), Paragraph(f'{build.esc(line)} <link href="{url}" color="#2F5D50"><u>{url}</u></link>',
-                                    s["note"]),
+    out += [Spacer(1, 6), para(f'{build.esc(line)} <link href="{url}" color="#2F5D50"><u>{url}</u></link>',
+                               s["note"]),
             Spacer(1, 4), Lines("Notes" if not us else "Notes", s["body"])]
     return out
 
@@ -205,10 +279,9 @@ def make(site: build.Site, g: dict, target: Path) -> int:
 
         def footer(canvas, doc):
             canvas.saveState()
-            canvas.setFont("Atkinson", 7.5)
             canvas.setFillColor(MUTED)
-            canvas.drawString(MARGIN, 11 * mm, FOOTER)
-            canvas.drawString(MARGIN, 7.6 * mm, ai_sentence())
+            draw(canvas, MARGIN, 11 * mm, FOOTER, "Atkinson", 7.5)
+            draw(canvas, MARGIN, 7.6 * mm, ai_sentence(), "Atkinson", 7.5)
             canvas.restoreState()
             pages.append(doc.page)
 

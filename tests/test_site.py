@@ -6,6 +6,7 @@ Each test builds the site into a temporary folder, so it checks what the build m
 matches it, so what's committed is what was tested. The design pass's own tests (17d) are in test_design.py.
 """
 
+import base64
 import hashlib
 import html
 import json
@@ -14,6 +15,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import zlib
 from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
@@ -37,6 +39,8 @@ NOT_LIVE = ["dark edition", "dark mode", "money bundle", "Symptom Tracker", "Hab
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
+DIGIT_FONTS = ["/assets/fonts/arimo-digits-400.woff2", "/assets/fonts/arimo-digits-700.woff2"]  # 17n: plain zeros
+PRINT_TIP = "Or print this whole page: use Print in your browser's menu."               # 17n: every guide's
 PICTURE_BYTES = {"card": 7_000, "card-2x": 16_000, "card-3x": 30_000,                      # tools/prepare_assets.py
                  "hero": 30_000, "hero-2x": 64_000, "hero-3x": 110_000}                    # 17l: a 3x of each
 EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-happens-file/
@@ -100,6 +104,36 @@ def guide_words(g: dict) -> list[str]:
 def sentences(text: str) -> list[str]:
     return re.split(r"(?<=[.?!:])\s+", text)
 
+
+
+def pdf_text_runs(pdf: bytes) -> list[tuple[str, str]]:
+    """17n: each piece of words a checklist PDF draws, with the font it's drawn in, as (the font's name, the words);
+    an escaped character in the words, a bracket or a character code, becomes NUL. For the PDFs tools/make_checklists.py
+    makes (reportlab's layout), with the standard library only."""
+    objects = {int(m.group(1)): m for m in re.finditer(rb"\n(\d+) 0 obj\n<<\n(.*?)\n>>\n(?:stream\r?\n)?", pdf, re.S)}
+
+    def stream(n: int) -> bytes:
+        m = objects[n]
+        data = pdf[m.end():m.end() + int(re.search(rb"/Length (\d+)", m.group(2)).group(1))]
+        if b"/ASCII85Decode" in m.group(2):
+            data = base64.a85decode(data.strip().removesuffix(b"~>"))
+        return zlib.decompress(data) if b"/FlateDecode" in m.group(2) else data
+
+    names = {int(n): re.sub(rb"^[A-Z]{6}\+", b"", base).decode()
+             for n, base in re.findall(rb"\n(\d+) 0 obj\n<<\n/BaseFont /([\w+-]+)", pdf)}
+    runs = []
+    for page in re.finditer(rb"/Contents (\d+) 0 R [^\n]*/Resources <<\n/Font (\d+) 0 R", pdf):
+        fonts = {k.decode(): names[int(v)]
+                 for k, v in re.findall(rb"/(F\d+(?:\+\d+)?) (\d+) 0 R", objects[int(page.group(2))].group(2))}
+        font = None
+        for m in re.finditer(r"/(F\d+(?:\+\d+)?) [\d.]+ Tf|\(((?:\\.|[^\\)])*)\) Tj",
+                             stream(int(page.group(1))).decode("latin-1")):
+            if m.group(1):
+                font = fonts[m.group(1)]
+            else:
+                runs.append((font, re.sub(r"\\([0-7]{1,3}|.)", lambda e: "\0" if e.group(1)[0] in "01234567"
+                                          else e.group(1), m.group(2))))
+    return runs
 
 class Page(HTMLParser):
     """What the tests need from one page: its tags and attributes, its visible text, the text of each h1, h2 and h3,
@@ -845,14 +879,18 @@ class Built(unittest.TestCase):
     def test_the_brand_fonts_are_served_from_this_site_with_their_licences(self):
         css = (self.out / "assets" / "site.css").read_text(encoding="utf-8")
         faces = re.findall(r'@font-face \{ font-family: "([^"]+)"; src: url\("([^"]+)"\) format\("woff2"\);\s+'
-                           r'font-weight: (\d+); font-style: normal; font-display: swap; \}', css)
+                           r'font-weight: (\d+); font-style: normal; font-display: swap;'
+                           r'(?: unicode-range: [^;]+; size-adjust: [^;]+;)? \}', css)
         self.assertEqual(faces, [("Fraunces", FONTS[0], "600"), ("Atkinson Hyperlegible", FONTS[1], "400"),
-                                 ("Atkinson Hyperlegible", FONTS[2], "700")])
-        self.assertEqual((css.count("@font-face"), css.count("font-display: swap")), (3, 3))
-        self.assertEqual(sorted(set(re.findall(r'url\("([^"]+)"\)', css))), sorted(FONTS), "and nothing else is fetched")
+                                 ("Atkinson Hyperlegible", FONTS[2], "700"),
+                                 ("Atkinson Hyperlegible", DIGIT_FONTS[0], "400"),      # 17n: the figures, listed last
+                                 ("Atkinson Hyperlegible", DIGIT_FONTS[1], "700")])     # so they're used for 0 to 9
+        self.assertEqual((css.count("@font-face"), css.count("font-display: swap")), (5, 5))
+        self.assertEqual(sorted(set(re.findall(r'url\("([^"]+)"\)', css))), sorted(FONTS + DIGIT_FONTS),
+                         "and nothing else is fetched")
         manifest = json.loads((ROOT / "tools" / "fonts.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(manifest), sorted(Path(f).name for f in FONTS))
-        for font in FONTS:
+        self.assertEqual(sorted(manifest), sorted(Path(f).name for f in FONTS + DIGIT_FONTS))
+        for font in FONTS + DIGIT_FONTS:
             data = (self.out / font.lstrip("/")).read_bytes()
             self.assertEqual(data[:4], b"wOF2", f"{font} is WOFF2")
             made = manifest[Path(font).name]
@@ -869,21 +907,66 @@ class Built(unittest.TestCase):
                                          "crossorigin": None}], name)
             links = [a.get("rel") for tag, a in page.tags if tag == "link"]
             self.assertLess(links.index("preload"), links.index("stylesheet"), name)
-        # both fonts are under the SIL Open Font License 1.1, which goes with them; neither reserves its name
+        # all three fonts are under the SIL Open Font License 1.1, which goes with them; none reserves its name
         folder = self.out / "assets" / "fonts"
         self.assertEqual(sorted(p.name for p in folder.iterdir()),
-                         sorted([Path(f).name for f in FONTS] + ["OFL-Fraunces.txt", "OFL-AtkinsonHyperlegible.txt"]))
+                         sorted([Path(f).name for f in FONTS + DIGIT_FONTS]
+                                + ["OFL-Fraunces.txt", "OFL-AtkinsonHyperlegible.txt", "OFL-Arimo.txt"]))
         for name, owner in (("OFL-Fraunces.txt", "The Fraunces Project Authors"),
-                            ("OFL-AtkinsonHyperlegible.txt", "Braille Institute of America")):
+                            ("OFL-AtkinsonHyperlegible.txt", "Braille Institute of America"),
+                            ("OFL-Arimo.txt", "The Arimo Project Authors")):
             text = (folder / name).read_text(encoding="utf-8")
             self.assertIn("SIL OPEN FONT LICENSE Version 1.1", text, name)
             self.assertRegex(text, rf"^Copyright 20\d\d {owner}", name)
             self.assertNotRegex(text, r"(?i)with reserved font name", name)
 
+    def test_the_figures_have_a_plain_zero_from_arimo_on_this_site_and_in_the_checklists(self):
+        """17n, option A: Atkinson Hyperlegible's zero is slashed, so the figures 0 to 9 are Arimo's, cut to the ten
+        figures and served from this site with Arimo's licence beside them, drawn at DIGITS_SIZE_ADJUST so they stand
+        as tall as Atkinson Hyperlegible's own. Each checklist PDF embeds the same figures, and every figure in its
+        Atkinson Hyperlegible words is drawn in them; its headings stay Fraunces, as on the site."""
+        css = (self.out / "assets" / "site.css").read_text(encoding="utf-8")
+        manifest = json.loads((ROOT / "tools" / "fonts.json").read_text(encoding="utf-8"))
+        tool = (ROOT / "tools" / "prepare_fonts.py").read_text(encoding="utf-8")
+        adjust = float(re.search(r"^DIGITS_SIZE_ADJUST = ([\d.]+)$", tool, re.M).group(1))
+        self.assertEqual(adjust, 0.971, "0.668 em (Atkinson Hyperlegible's figures) over 0.688 em (Arimo's)")
+        for font, weight in zip(DIGIT_FONTS, ("400", "700")):
+            self.assertTrue(font.startswith("/assets/fonts/"), f"{font}: from this site")
+            face = re.search(r'@font-face \{ font-family: "Atkinson Hyperlegible"; src: url\("%s"\) format\("woff2"\);'
+                             r'\s+font-weight: %s; font-style: normal; font-display: swap; unicode-range: U\+0030-0039; '
+                             r'size-adjust: ([\d.]+)%%; \}' % (re.escape(font), weight), css)
+            self.assertTrue(face, f"{font}: for the figures only, in the words' family")
+            self.assertEqual(float(face.group(1)), round(adjust * 100, 1), font)
+            made = manifest[Path(font).name]
+            self.assertEqual(made["characters"], [[0x30, 0x39]], f"{font}: the ten figures and nothing else")
+            self.assertEqual(made["size_adjust"], f"{adjust * 100:g}%", font)
+            self.assertLess(made["bytes"], 2_500, font)
+        self.assertIn("Copyright", (self.out / "assets" / "fonts" / "OFL-Arimo.txt").read_text(encoding="utf-8"))
+        self.assertEqual(re.findall(r"url\((?![\"']?/)[^)]*\)", css), [], "nothing in the stylesheet from elsewhere")
+        for pdf_path in sorted((self.out / "assets" / "checklists").glob("*.pdf")):
+            name, pdf = pdf_path.name, pdf_path.read_bytes()
+            fonts = set(re.findall(rb"/BaseFont /[A-Z]{6}\+([\w-]+)", pdf))
+            self.assertLessEqual({b"AtkinsonHyperlegible-Regular", b"AtkinsonHyperlegible-Bold", b"Arimo-Regular",
+                                  b"Arimo-Bold"}, fonts, name)
+            self.assertEqual(len(fonts), 5, f"{name}: and Fraunces")
+            self.assertEqual(pdf.count(b"/FontFile2"), len(fonts), f"{name}: each font embedded in the file")
+            runs = pdf_text_runs(pdf)
+            self.assertGreater(len(runs), 40, name)
+            figures = [words for font, words in runs if font.startswith("Arimo-")]
+            self.assertIn("2026", figures, f"{name}: the footer's year")
+            self.assertEqual([w for w in figures if not re.fullmatch(r"[0-9]+", w)], [], f"{name}: figures only")
+            slashed = [w for font, w in runs if font.startswith("AtkinsonHyperlegible") and re.search(r"[0-9]", w)]
+            self.assertEqual(slashed, [], f"{name}: no figure in Atkinson Hyperlegible's own, with its slashed zero")
+        tool = (ROOT / "tools" / "make_checklists.py").read_text(encoding="utf-8")
+        self.assertIn("from tools.prepare_fonts import DIGITS, DIGITS_SIZE_ADJUST", tool, "the same figures, the same size")
+
     def test_every_character_the_site_shows_is_in_its_fonts(self):
         manifest = json.loads((ROOT / "tools" / "fonts.json").read_text(encoding="utf-8"))
         for font, made in manifest.items():
             have = {code for first, last in made["characters"] for code in range(first, last + 1)}
+            if font.startswith("arimo-digits-"):            # 17n: the figures alone, over Atkinson Hyperlegible's
+                self.assertEqual(have, set(range(0x30, 0x3A)), font)
+                continue
             self.assertGreater(len(have), 200, font)
             for name, page in self.pages.items():
                 words = page.visible + "".join(a.get("alt", "") for _, a in page.tags)
@@ -1263,21 +1346,22 @@ class Built(unittest.TestCase):
             self.site.guide(g)
 
     def test_the_explainer_guides_print_and_short_of_time_lines(self):
-        """17i: on the two explainer guides only, "This guide prints neatly" and "… does the working out for you";
-        the checklist guides keep their lines, but for 17j's, whose "Short of time?" line says "this list"."""
+        """17i: on the two explainer guides only, "… does the working out for you"; the checklist guides keep their
+        lines, but for 17j's, whose "Short of time?" line says "this list". 17n: every guide has the same print line,
+        now that its checklist has a PDF of its own."""
         explainers = {SAVINGS_PAGE: "Savings Challenge Tracker", DEBT_PAGE: "Debt Payoff Tracker"}
         for g in self.site.guides:
             name = g["path"].lstrip("/") + "index.html"
             text = self.pages[name].visible
             if name in explainers:
                 self.assertEqual(g["kind"], "explainer", name)
-                self.assertIn("This guide prints neatly: use Print in your browser's menu.", text)
+                self.assertIn(PRINT_TIP, text)
                 self.assertIn(f"Short of time? Our {explainers[name]} does the working out for you. See it on Etsy",
                               text)
                 self.assertNotIn("this checklist", text.lower(), name)
             else:
                 self.assertNotIn("kind", g, name)
-                self.assertIn("This checklist prints neatly: use Print in your browser's menu.", text)
+                self.assertIn(PRINT_TIP, text)
                 own = "has this list already laid out." if name == PENSIONS_PAGE else "has this checklist already laid out."
                 self.assertIn(own, text)
                 self.assertNotIn("does the working out for you", text)
@@ -1350,7 +1434,8 @@ class Built(unittest.TestCase):
         self.assertNotIn("noindex", raw)
         canonical = [a["href"] for tag, a in page.tags if tag == "link" and a.get("rel") == "canonical"]
         self.assertEqual(canonical, ["https://brewandpaper.co.uk/pensions-and-inheritance-tax/"])
-        self.assertIn("This checklist prints neatly: use Print in your browser's menu.", page.visible)
+        self.assertIn(PRINT_TIP, page.visible)
+        self.assertNotIn("prints neatly", page.visible)
         self.assertIn("Short of time? Our What Exists Register has this list already laid out. See it on Etsy",
                       page.visible)
         self.assertEqual(g["title"], "Pensions and inheritance tax from April 2027: a checklist")          # 17k

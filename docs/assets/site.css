@@ -12,13 +12,19 @@
    words; from there up, cards sit two across, then four. build.py's PHONE is the same width. */
 
 /* Fraunces for headings and Atkinson Hyperlegible for everything else, as in the products: both under the SIL Open
-   Font License 1.1 (assets/fonts/OFL-*.txt), cut down to Latin by tools/prepare_fonts.py */
+   Font License 1.1 (assets/fonts/OFL-*.txt), cut down to Latin by tools/prepare_fonts.py. 17n: Atkinson Hyperlegible's
+   zero is slashed, so its figures 0 to 9 come from Arimo (also OFL), cut to the figures alone and drawn at 97.1% so
+   they stand as tall as Atkinson Hyperlegible's own; the last face listed for a character is the one used */
 @font-face { font-family: "Fraunces"; src: url("/assets/fonts/fraunces-600.woff2") format("woff2");
   font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible"; src: url("/assets/fonts/atkinson-hyperlegible-400.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible"; src: url("/assets/fonts/atkinson-hyperlegible-700.woff2") format("woff2");
   font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/assets/fonts/arimo-digits-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0030-0039; size-adjust: 97.1%; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/assets/fonts/arimo-digits-700.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0030-0039; size-adjust: 97.1%; }
 
 :root {
   --paper: #F6F1E7;
@@ -138,10 +144,11 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .jump span, .footer-links span { display: none; color: var(--muted); }
 
 /* 17l: Dom's story under the facts. Its words have a grid of their own, so a photo can sit beside them later; with
-   only the words it's one column, as wide as a guide's lines */
+   only the words it's one column, as wide as a guide's lines. 17n: centred until the photo comes; with a photo
+   (.story-photo) the words and the photo sit side by side on a wide screen */
 .story { padding: var(--s4) 0 0; }
-.story-grid { display: grid; gap: var(--s4); align-items: center; }
-.story-text { max-width: 42rem; background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
+.story-grid { display: grid; gap: var(--s4); align-items: center; justify-items: center; }
+.story-text { width: 100%; max-width: 42rem; background: var(--white); border: 1px solid var(--line); border-radius: 0.6rem;
   padding: var(--s2) var(--s3) var(--s3); }
 .story-text h2 { margin: var(--s1) 0 var(--s2); }
 .story-text p { line-height: 1.6; }
@@ -347,6 +354,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .hero-grid { grid-template-columns: minmax(0, 1fr) 30rem; gap: var(--s5); }
   .hero-picture { max-width: 30rem; margin: 0; }
   .guide-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .story-grid:has(> .story-photo) { grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); justify-items: stretch; }
 }
 
 /* desktops: the cards are wide enough for each button's words to stay on one line */

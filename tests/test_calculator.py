@@ -276,6 +276,13 @@ class InTheBrowser(unittest.TestCase):
         self.fill(EXAMPLE, EXTRA)
         self.assertEqual(self.compare(), EXAMPLE_LINES)
         self.assertEqual(self.browser.js("document.querySelector('.calc-results').getAttribute('aria-live')"), "polite")
+        # 17n: the answers' figures are Arimo's plain zero, the words Atkinson Hyperlegible; the boxes use the page's
+        # font, so what's typed in them too
+        drawn = self.browser.fonts_drawing(".calc-results p")
+        self.assertEqual(drawn.get("Arimo"), sum(c.isdigit() for c in EXAMPLE_LINES[0]), drawn)
+        self.assertEqual(set(drawn), {"Arimo", "Atkinson Hyperlegible"}, drawn)
+        self.assertEqual(self.browser.js("getComputedStyle(document.querySelector('#debt-1-balance')).fontFamily"),
+                         self.browser.js("getComputedStyle(document.body).fontFamily"))
         self.browser.js("new Promise(r => setTimeout(r, 300)).then(() => true)")
         self.assertEqual(self.browser.fetched(), before, "comparing asks the site for nothing")
         self.assertEqual(self.browser.js("[document.cookie, localStorage.length, sessionStorage.length]"), ["", 0, 0])
