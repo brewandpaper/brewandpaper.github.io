@@ -2,6 +2,21 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 9 December 2026: the share line on every guide, and two tidy-ups (prompt 17p)
+
+- **The share line on every guide:** "Know someone who'd find this useful? Send them this page." now ends all ten
+  guides, just above the related links (on the US guide, which has none, just above its sources). Plain words, no
+  button and no script; it isn't printed and isn't in the checklist PDFs. The build adds it, so no guide's file
+  carries its own.
+- **Source labels:** the two new guides' sources read "Publisher: Title", like the other guides', with the funeral
+  guide's notes in brackets kept.
+- **The funeral checklist's PDF** is now `brew-and-paper_funeral-wishes-checklist.pdf`. Where a guide's name already
+  ends in "checklist", the build doesn't add the word again; every other guide's PDF keeps its name. The PDF itself
+  is unchanged.
+- Tests: the share line once on every guide and nowhere else, just above the related links, not printed and not in
+  the tools that make the PDFs; the new PDF name, and nothing in the built site pointing at the old one; the new
+  guides' sources in the publisher-colon style.
+
 ## 9 December 2026: the funeral wishes and first budget guides, and a celebrant's words (prompt 17o)
 
 - **Two new guides**, in HQ's words, published and reviewed 9 December 2026:

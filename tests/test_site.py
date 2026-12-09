@@ -54,7 +54,8 @@ PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE
          "us/emergency-binder/index.html", "about/index.html", "404.html"]
 GUIDES = PAGES[1:11]
 QUOTED = (EW_PAGE, FUNERAL_PAGE)                          # 17o: the celebrant's quote, on these two guides only
-SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o: two guides, for now
+SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o; every guide since 17p
+FUNERAL_PDF = "brew-and-paper_funeral-wishes-checklist.pdf"            # 17p: "checklist" once in the name
 CELEBRANT = ("What a celebrant said",
              "I also encourage people to plan ahead, leaving all the information in one place, using a framework like "
              "that provided by Brew & Paper.",
@@ -410,7 +411,9 @@ class Built(unittest.TestCase):
         for g in self.site.guides:
             name = g["path"].lstrip("/") + "index.html"
             raw = self.raw[name]
-            href = f"/assets/checklists/brew-and-paper_{g['slug']}_checklist.pdf"
+            # 17p: a guide whose name already ends in "checklist" doesn't get the word twice
+            href = (f"/assets/checklists/{FUNERAL_PDF}" if g["slug"] == "funeral-wishes-checklist"
+                    else f"/assets/checklists/brew-and-paper_{g['slug']}_checklist.pdf")
             button = f'<p class="checklist-pdf"><a class="button button-outline" href="{href}">Print the free checklist (PDF)</a></p>'
             self.assertEqual(raw.count(button), 2, name)
             self.assertLess(raw.index('<p class="byline">'), raw.index(button), name)
@@ -1479,6 +1482,9 @@ class Built(unittest.TestCase):
             self.assertEqual(len(g["sources"]), w["sources"])
             for s in g["sources"]:
                 self.assertEqual(s["checked"], "2026-12-08", s["text"])
+                # 17p: the other guides' style, a colon after the publisher, the notes in brackets kept
+                publisher, _, title = s["text"].partition(": ")
+                self.assertTrue(title and "," not in publisher, s["text"])
                 self.assertTrue(s["url"].startswith("https://"), s["url"])
                 self.assertIn(f'{build.esc(s["text"])}</a>, checked 8 December 2026', raw)
             self.assertIn(build.GUIDANCE, page.visible)
@@ -1511,16 +1517,46 @@ class Built(unittest.TestCase):
             self.assertEqual(article["author"]["name"], OWNER)
             self.assertEqual(len(next(i for i in graph if i["@type"] == "FAQPage")["mainEntity"]), len(g["faq"]))
 
-    def test_the_share_line_is_just_above_the_related_links_on_the_two_17o_guides(self):
-        """17o: "Know someone who'd find this useful? Send them this page." ends each of the two guides, just above
-        its related links; no other guide has it yet (HQ asked whether every guide should). It doesn't print."""
+    def test_every_guide_has_the_share_line_once_just_above_its_related_links(self):
+        """17o, and on every guide since 17p (HQ): "Know someone who'd find this useful? Send them this page.", plain
+        words with no button and no script, once, just above the related links. It isn't in the print layout or the
+        checklist PDFs, and no other page has it."""
         line = f'<p class="share">{build.esc(SHARE)}</p>'
-        for name in GUIDES:
+        self.assertEqual(build.SHARE_LINE, SHARE)
+        css = (self.out / "assets" / "site.css").read_text(encoding="utf-8")
+        for name in PAGES:
             raw = self.raw[name]
-            self.assertEqual(raw.count(line), 1 if name in (FUNERAL_PAGE, BUDGET_PAGE) else 0, name)
-            if name in (FUNERAL_PAGE, BUDGET_PAGE):
-                self.assertIn(line + '\n<section class="related" id="more-guides">', raw, name)
+            self.assertEqual(raw.count(line), 1 if name in GUIDES else 0, name)
+            self.assertEqual(raw.count(SHARE.replace("'", "&#x27;")), 1 if name in GUIDES else 0, name)
+            if name in GUIDES:
+                # where the related links start; the US guide has none, so where they would be, above its sources
+                after = ('\n<section class="related" id="more-guides">' if '<section class="related"' in raw
+                         else '\n<section class="sources" id="sources">')
+                self.assertIn(line + after, raw, name)
                 self.assertLess(raw.index('<section class="faq"'), raw.index(line), name)
+                self.assertEqual(self.pages[name].visible.count(SHARE), 1, name)
+        hidden = [sel for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", css[css.index("@media print"):])
+                  if re.search(r"display:\s*none", body)]
+        self.assertTrue(any(".share" in {s.strip() for s in sel.split(",")} for sel in hidden), "not printed")
+        tools = "".join((ROOT / "tools" / f).read_text(encoding="utf-8") for f in ("make_checklists.py",
+                                                                                    "checklist_words.py"))
+        self.assertNotIn("Know someone", tools, "not in the checklist PDFs")
+        for g in self.site.guides:
+            self.assertNotIn("share", g, f"{g['path']}: the build adds the line, so no guide has its own")
+
+    def test_a_checklist_named_for_a_guide_ending_in_checklist_says_it_once(self):
+        """17p: the funeral wishes guide's PDF is brew-and-paper_funeral-wishes-checklist.pdf; every other guide's is
+        brew-and-paper_<guide>_checklist.pdf. Nothing in the built site points at the old name, and it isn't there."""
+        g = self.new_guide("/funeral-wishes-checklist/")
+        self.assertEqual(self.site.checklist_path(g), f"/assets/checklists/{FUNERAL_PDF}")
+        self.assertEqual(self.site.checklist_path({"slug": "money"}), "/assets/checklists/brew-and-paper_money_checklist.pdf")
+        old = "funeral-wishes-checklist_checklist"
+        self.assertFalse((self.out / "assets" / "checklists" / f"brew-and-paper_{old}.pdf").exists())
+        self.assertFalse((ROOT / "assets" / "checklists" / f"brew-and-paper_{old}.pdf").exists())
+        self.assertTrue((self.out / "assets" / "checklists" / FUNERAL_PDF).exists())
+        for path, text in self.all_text_files():
+            self.assertNotIn(old, text, path.relative_to(self.out))
+        self.assertEqual(self.raw[FUNERAL_PAGE].count(f'href="/assets/checklists/{FUNERAL_PDF}"'), 2)
 
     def test_felicitys_quote_is_on_its_two_guides_only_as_a_plain_quote(self):
         """17o section 3: the celebrant's words exactly, with her name and the line saying we sent her a copy, under

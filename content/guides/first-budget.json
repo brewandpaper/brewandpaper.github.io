@@ -81,17 +81,16 @@
     {"q": "What's the 50/30/20 rule?", "a": "A starting point that splits take-home pay into 50% for needs, 30% for wants and 20% for savings and debts. It doesn't suit everyone, especially where rents are high, so treat it as a guide."},
     {"q": "Where can I get free help with money?", "a": "MoneyHelper, from the government-backed Money and Pensions Service, has a free budget planner and guidance, and can point you to free debt advice if you're worried about debt."}
   ],
-  "share": "Know someone who'd find this useful? Send them this page.",
   "related": ["/money/", "/savings-challenges/", "/debt-snowball-vs-avalanche/"],
   "sources": [
-    {"text": "GOV.UK, Income Tax rates and Personal Allowances", "url": "https://www.gov.uk/income-tax-rates", "checked": "2026-12-08"},
-    {"text": "GOV.UK, National Insurance: how much you pay", "url": "https://www.gov.uk/national-insurance/how-much-you-pay", "checked": "2026-12-08"},
-    {"text": "GOV.UK, Workplace pensions: what you, your employer and the government pay", "url": "https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay", "checked": "2026-12-08"},
-    {"text": "GOV.UK, How Council Tax works: paying your bill", "url": "https://www.gov.uk/council-tax/paying-your-bill", "checked": "2026-12-08"},
-    {"text": "Citizens Advice, Check if you can pay less council tax (single person discount)", "url": "https://citizensadvice.org.uk/housing/council-tax/check-if-you-can-pay-less-council-tax", "checked": "2026-12-08"},
-    {"text": "GOV.UK, Cost of TV licence fee set for 2026/27", "url": "https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627", "checked": "2026-12-08"},
-    {"text": "MoneyHelper, Emergency savings: how much is enough?", "url": "https://www.moneyhelper.org.uk/en/savings/types-of-savings/emergency-savings-how-much-is-enough", "checked": "2026-12-08"},
-    {"text": "MoneyHelper, Budget Planner", "url": "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner", "checked": "2026-12-08"}
+    {"text": "GOV.UK: Income Tax rates and Personal Allowances", "url": "https://www.gov.uk/income-tax-rates", "checked": "2026-12-08"},
+    {"text": "GOV.UK: National Insurance: how much you pay", "url": "https://www.gov.uk/national-insurance/how-much-you-pay", "checked": "2026-12-08"},
+    {"text": "GOV.UK: Workplace pensions: what you, your employer and the government pay", "url": "https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay", "checked": "2026-12-08"},
+    {"text": "GOV.UK: How Council Tax works: paying your bill", "url": "https://www.gov.uk/council-tax/paying-your-bill", "checked": "2026-12-08"},
+    {"text": "Citizens Advice: Check if you can pay less council tax (single person discount)", "url": "https://citizensadvice.org.uk/housing/council-tax/check-if-you-can-pay-less-council-tax", "checked": "2026-12-08"},
+    {"text": "GOV.UK: Cost of TV licence fee set for 2026/27", "url": "https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627", "checked": "2026-12-08"},
+    {"text": "MoneyHelper: Emergency savings: how much is enough?", "url": "https://www.moneyhelper.org.uk/en/savings/types-of-savings/emergency-savings-how-much-is-enough", "checked": "2026-12-08"},
+    {"text": "MoneyHelper: Budget Planner", "url": "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner", "checked": "2026-12-08"}
   ],
   "published": "2026-12-09",
   "reviewed": "2026-12-09"

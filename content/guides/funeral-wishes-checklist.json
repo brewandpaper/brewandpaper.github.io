@@ -80,16 +80,15 @@
     {"q": "Do I need a pre-paid funeral plan?", "a": "No. It's one way to pay for a funeral in advance. If you buy one, check the provider is authorised by the Financial Conduct Authority. Some people set money aside in savings instead."},
     {"q": "How do I record my organ donation decision?", "a": "On the NHS Organ Donor Register, and by telling your family what you've decided."}
   ],
-  "share": "Know someone who'd find this useful? Send them this page.",
   "related": ["/getting-your-affairs-in-order/", "/what-exists-register/", "/pensions-and-inheritance-tax/"],
   "sources": [
-    {"text": "Brighton & Hove City Council, Plan your own funeral (wishes not legally binding)", "url": "https://www.brighton-hove.gov.uk/woodvale-crematorium-and-cemeteries/cemeteries-and-burial-grounds/plan-your-own-funeral", "checked": "2026-12-08"},
-    {"text": "Chesterfield Borough Council, Funeral planning (wishes in a will not legally binding)", "url": "https://chesterfield.gov.uk/living-here/people-and-families/bereavement-services/funeral-planning", "checked": "2026-12-08"},
-    {"text": "Hospice UK, How to plan your own funeral (wishes usually followed)", "url": "https://www.hospiceuk.org/information-and-support/your-guide-hospice-and-end-life-care/planning-ahead/how-plan-your-own-funeral", "checked": "2026-12-08"},
-    {"text": "Financial Conduct Authority, Setting high standards for pre-paid funeral plans", "url": "https://www.fca.org.uk/about/case-study/setting-high-standards-funeral-plans", "checked": "2026-12-08"},
-    {"text": "NHS Blood and Transplant, Organ donation laws", "url": "https://www.organdonation.nhs.uk/uk-laws/", "checked": "2026-12-08"},
-    {"text": "NHS Blood and Transplant, Organ donation law in England (family still consulted)", "url": "https://www.organdonation.nhs.uk/opt-out/", "checked": "2026-12-08"},
-    {"text": "Human Tissue Authority, Body donation (written, witnessed consent)", "url": "https://www.hta.gov.uk/donating-your-body", "checked": "2026-12-08"}
+    {"text": "Brighton & Hove City Council: Plan your own funeral (wishes not legally binding)", "url": "https://www.brighton-hove.gov.uk/woodvale-crematorium-and-cemeteries/cemeteries-and-burial-grounds/plan-your-own-funeral", "checked": "2026-12-08"},
+    {"text": "Chesterfield Borough Council: Funeral planning (wishes in a will not legally binding)", "url": "https://chesterfield.gov.uk/living-here/people-and-families/bereavement-services/funeral-planning", "checked": "2026-12-08"},
+    {"text": "Hospice UK: How to plan your own funeral (wishes usually followed)", "url": "https://www.hospiceuk.org/information-and-support/your-guide-hospice-and-end-life-care/planning-ahead/how-plan-your-own-funeral", "checked": "2026-12-08"},
+    {"text": "Financial Conduct Authority: Setting high standards for pre-paid funeral plans", "url": "https://www.fca.org.uk/about/case-study/setting-high-standards-funeral-plans", "checked": "2026-12-08"},
+    {"text": "NHS Blood and Transplant: Organ donation laws", "url": "https://www.organdonation.nhs.uk/uk-laws/", "checked": "2026-12-08"},
+    {"text": "NHS Blood and Transplant: Organ donation law in England (family still consulted)", "url": "https://www.organdonation.nhs.uk/opt-out/", "checked": "2026-12-08"},
+    {"text": "Human Tissue Authority: Body donation (written, witnessed consent)", "url": "https://www.hta.gov.uk/donating-your-body", "checked": "2026-12-08"}
   ],
   "published": "2026-12-09",
   "reviewed": "2026-12-09"

@@ -53,6 +53,8 @@ CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "do
 STYLES = ("checklist", "bullets")
 NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find the documents that do."
 QUOTE_KEYS = {"heading", "words", "by"}   # 17o: a person's own words in a help box, with who said them
+# 17o, and on every guide since 17p: the line asking the reader to pass the page on, just above the related links
+SHARE_LINE = "Know someone who'd find this useful? Send them this page."
 # the debt calculator (17j): our only JavaScript, on the one page that has a calculator section. The page's
 # Content-Security-Policy lets it load nothing but this site's own files and send nothing: no form sent, so the figures
 # typed in never leave the browser. 17m: Cloudflare Web Analytics' beacon, on every page, is the one exception: its
@@ -366,8 +368,10 @@ class Site:
 
     @staticmethod
     def checklist_path(g: dict) -> str:
-        """Where a guide's free printable checklist is (17l): brew-and-paper_<guide>_checklist.pdf."""
-        return f"{CHECKLISTS}/brew-and-paper_{g['slug']}_checklist.pdf"
+        """Where a guide's free printable checklist is (17l): brew-and-paper_<guide>_checklist.pdf, or
+        brew-and-paper_<guide>.pdf when the guide's name already ends in "checklist" (17p)."""
+        name = g["slug"] if g["slug"].endswith("checklist") else f"{g['slug']}_checklist"
+        return f"{CHECKLISTS}/brew-and-paper_{name}.pdf"
 
     def checklist_button(self, g: dict) -> str:
         return (f'<p class="checklist-pdf"><a class="button button-outline" href="{self.checklist_path(g)}">'
@@ -433,8 +437,7 @@ class Site:
         # an answer's web addresses are links (17e), written [words](https://...) like any other
         faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{self.inline(q["a"])}</p>\n' for q in g["faq"])
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
-        if g.get("share"):          # 17o: a line asking the reader to pass the page on, just above the related links
-            parts.append(f'<p class="share">{esc(g["share"])}</p>')
+        parts.append(f'<p class="share">{esc(SHARE_LINE)}</p>')     # 17p: every guide; not printed, not in the PDF
         if g.get("related"):
             titles = {x["path"]: x["h1"] for x in self.guides}
             related = "".join(f'<li><a href="{p}">{esc(titles[p])}</a></li>' for p in g["related"])
