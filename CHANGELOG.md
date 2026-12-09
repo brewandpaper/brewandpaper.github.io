@@ -2,6 +2,29 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 9 December 2026: the funeral wishes and first budget guides, and a celebrant's words (prompt 17o)
+
+- **Two new guides**, in HQ's words, published and reviewed 9 December 2026:
+  - `/funeral-wishes-checklist/`, "Funeral wishes checklist: what would you want your family to know?", after the
+    pensions guide in the home page's list, with three lists to tick, a 20-minute first draft and seven sources;
+  - `/first-budget/`, "How do you make your first budget in the UK?", among the money guides just before the debt
+    guide, with one list to tick (Bills to plan for), three plain-bullet lists, a 15-minute payday check-in and eight
+    sources.
+  Each has its own free printable checklist PDF, with the Arimo figures, and is in the sitemap, llms.txt, the home
+  page's list and About's, with the Article, breadcrumb and questions-and-answers structured data every guide has.
+- **Related links:** the funeral wishes guide is under "More guides" on Getting your affairs in order; the first
+  budget guide on the money guide and the savings challenges guide.
+- **A share line**, "Know someone who'd find this useful? Send them this page.", ends the two new guides, just above
+  their related links. It isn't printed.
+- **What a celebrant said:** Felicity Harvest's words, as she gave them, with her name and the line saying we sent
+  her a copy to try, in the help box just above the product cards on the funeral wishes guide and Getting your
+  affairs in order. A plain quote: no stars, no rating, and nothing in the structured data. It appears nowhere else.
+- Tests: both guides' words, lists, routines, questions, products, related links, sources, dates and places in the
+  list; their Article structured data; the share line on those two guides only, just above the related links; the
+  quote exactly as given, on its two guides only, above the cards, with no review markup and her name nowhere else.
+- **To review:** the pay figures and the TV Licence fee are for the 2026 to 2027 tax year. HQ will update them after
+  the April 2027 changes.
+
 ## 7 December 2026: plain zeros, and two small tidy-ups (prompt 17n)
 
 - **Plain zeros.** Atkinson Hyperlegible's slashed zero read as "Ø" in prices, years and form names. The figures 0 to

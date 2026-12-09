@@ -236,6 +236,13 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .callout, .not-a-will { background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--green);
   border-radius: 0.6rem; padding: var(--s2) var(--s3); font-size: 1rem; }
 .not-a-will { border-left-color: var(--brew); }
+/* 17o: a plain quote in a guide's help box, above the cards (no stars: a quote, not a review), and the share line */
+.quote-heading { margin-top: var(--s3); }
+.quote { margin: 0 0 var(--s3); padding: var(--s1) 0 var(--s1) var(--s3); border-left: 4px solid var(--green); }
+.quote blockquote { margin: 0; }
+.quote blockquote p { margin: 0 0 var(--s1); }
+.quote figcaption { color: var(--muted); font-size: 1rem; }
+.share { font-weight: 700; margin-top: var(--s4); }
 
 /* a checklist's tick boxes: real ones. The whole line is the label, so it is all there to tap, 44 px tall or more */
 .checklist { list-style: none; padding-left: 0; }
@@ -367,7 +374,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
 @media print {
   @page { margin: 16mm; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
-  .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .facts,
+  .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .share, .facts,
   .hero-actions, .hero-picture, .calculator, .checklist-pdf { display: none; }
   .wrap, .narrow { width: auto; }
   h1, h2, h3, a, .eyebrow, .reviewed, .card-kicker { color: #000; }

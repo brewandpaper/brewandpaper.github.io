@@ -1,5 +1,5 @@
 {
-  "order": 6,
+  "order": 7,
   "path": "/savings-challenges/",
   "lang": "en-GB",
   "title": "2027 savings challenges: 52-week, 100 envelope and 1p a day",
@@ -72,7 +72,7 @@
     {"q": "Does it work in dollars or euros?", "a": "Yes. The numbers are the same in any currency: $1,378 for the 52-week challenge."},
     {"q": "What if I can't keep up?", "a": "Do a smaller version: half the 100 envelopes, or the 52-week challenge in 50p steps, which saves £689."}
   ],
-  "related": ["/money/", "/debt-snowball-vs-avalanche/"],
+  "related": ["/money/", "/debt-snowball-vs-avalanche/", "/first-budget/"],
   "sources": [],
   "no_sources": "This guide is arithmetic and a routine, so it doesn't rely on any official facts. We worked out every total ourselves.",
   "published": "2026-12-04",

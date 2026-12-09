@@ -1,0 +1,96 @@
+{
+  "order": 4,
+  "path": "/funeral-wishes-checklist/",
+  "lang": "en-GB",
+  "title": "Funeral wishes checklist: what to write down for your family",
+  "description": "A calm checklist of funeral wishes to write down, from burial or cremation to music and who to tell, so your family isn't left guessing.",
+  "summary": "The choices worth writing down, and how to make sure your family can find them.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "Funeral wishes checklist",
+  "h1": "Funeral wishes checklist: what would you want your family to know?",
+  "answer": "Writing down your funeral wishes saves your family from guessing at a hard time. In England and Wales your wishes aren't legally binding, even in a will, but families usually follow them. Start with the big choices, such as burial or cremation and the kind of service, then keep your list somewhere your family knows about.",
+  "sections": [
+    {
+      "h2": "The big choices",
+      "list": [
+        "Burial, cremation, or a simpler option such as a direct cremation with no service",
+        "What kind of service, if any: religious, humanist, led by a celebrant, or something informal",
+        "Where you'd like it to be held",
+        "A funeral director you'd like to use, if you have one in mind",
+        "If you have a pre-paid funeral plan: the provider, the plan number and where the paperwork is",
+        "Roughly what you'd like it to cost, and how it could be paid for"
+      ]
+    },
+    {
+      "h2": "The personal touches",
+      "list": [
+        "Music for arriving, during the service and leaving",
+        "Readings, poems or words you'd like said, and who might say them",
+        "Flowers, or donations to a cause instead",
+        "What you'd like to wear, and anything you'd like others to wear",
+        "Where your ashes should go, if you're cremated",
+        "Anything you'd rather not have"
+      ]
+    },
+    {
+      "h2": "The people",
+      "list": [
+        "Who should be told, with their contact details",
+        "Anyone you'd like to help plan the day or to speak",
+        "Where you'd like people to gather afterwards"
+      ]
+    },
+    {
+      "h2": "Donating your organs or your body",
+      "paras": ["All four UK nations now have an opt-out system for organ donation, but your family will still be asked, so tell them what you've decided and record it on the NHS Organ Donor Register. Donating your whole body to a medical school is separate: you must give written, witnessed consent before you die, using the medical school's own form."]
+    },
+    {
+      "h2": "If you have a pre-paid funeral plan",
+      "paras": ["Since 29 July 2022, firms selling pre-paid funeral plans must be authorised by the Financial Conduct Authority. Write down the provider and plan number and keep the paperwork with your wishes, so your family knows the funeral is already arranged and paid for."]
+    },
+    {
+      "h2": "Where to keep your wishes",
+      "paras": ["A will isn't always read before the funeral is arranged, so keep a separate copy of your wishes somewhere your family knows about, and give one to your executor or next of kin."]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a 20-minute first draft",
+    "intro": "You don't need to decide everything at once. Start with what matters most to you:",
+    "steps": [
+      "Make a brew and sit somewhere quiet.",
+      "Note the big choices: burial or cremation, and the kind of service.",
+      "Add one or two personal touches, such as a song or a reading.",
+      "Tell someone where your list is kept."
+    ],
+    "after": "Come back to it once a year, or after a big change in your life."
+  },
+  "callout": "has space for your wishes already laid out.",
+  "help": {
+    "intro": "Our If Anything Happens File has space for your wishes, alongside the practical details someone would need if anything happened to you.",
+    "quote": {
+      "heading": "What a celebrant said",
+      "words": "I also encourage people to plan ahead, leaving all the information in one place, using a framework like that provided by Brew & Paper.",
+      "by": "Felicity Harvest, funeral celebrant, East Sussex. We sent Felicity a copy to try."
+    },
+    "products": ["if-anything-happens-file", "what-exists-register"]
+  },
+  "faq": [
+    {"q": "Are funeral wishes legally binding?", "a": "In England and Wales, no, even if they're in your will. But families usually follow wishes that are written down."},
+    {"q": "Should I put my funeral wishes in my will?", "a": "You can, but a will isn't always read before the funeral is arranged, so keep a separate copy your family can find quickly."},
+    {"q": "Do I need a pre-paid funeral plan?", "a": "No. It's one way to pay for a funeral in advance. If you buy one, check the provider is authorised by the Financial Conduct Authority. Some people set money aside in savings instead."},
+    {"q": "How do I record my organ donation decision?", "a": "On the NHS Organ Donor Register, and by telling your family what you've decided."}
+  ],
+  "share": "Know someone who'd find this useful? Send them this page.",
+  "related": ["/getting-your-affairs-in-order/", "/what-exists-register/", "/pensions-and-inheritance-tax/"],
+  "sources": [
+    {"text": "Brighton & Hove City Council, Plan your own funeral (wishes not legally binding)", "url": "https://www.brighton-hove.gov.uk/woodvale-crematorium-and-cemeteries/cemeteries-and-burial-grounds/plan-your-own-funeral", "checked": "2026-12-08"},
+    {"text": "Chesterfield Borough Council, Funeral planning (wishes in a will not legally binding)", "url": "https://chesterfield.gov.uk/living-here/people-and-families/bereavement-services/funeral-planning", "checked": "2026-12-08"},
+    {"text": "Hospice UK, How to plan your own funeral (wishes usually followed)", "url": "https://www.hospiceuk.org/information-and-support/your-guide-hospice-and-end-life-care/planning-ahead/how-plan-your-own-funeral", "checked": "2026-12-08"},
+    {"text": "Financial Conduct Authority, Setting high standards for pre-paid funeral plans", "url": "https://www.fca.org.uk/about/case-study/setting-high-standards-funeral-plans", "checked": "2026-12-08"},
+    {"text": "NHS Blood and Transplant, Organ donation laws", "url": "https://www.organdonation.nhs.uk/uk-laws/", "checked": "2026-12-08"},
+    {"text": "NHS Blood and Transplant, Organ donation law in England (family still consulted)", "url": "https://www.organdonation.nhs.uk/opt-out/", "checked": "2026-12-08"},
+    {"text": "Human Tissue Authority, Body donation (written, witnessed consent)", "url": "https://www.hta.gov.uk/donating-your-body", "checked": "2026-12-08"}
+  ],
+  "published": "2026-12-09",
+  "reviewed": "2026-12-09"
+}

@@ -26,7 +26,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import (DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, GUIDES, PAGES, PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
+from test_site import (BUDGET_PAGE, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
+                       PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
                        Page, build_into)
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
@@ -56,7 +57,7 @@ PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
 # lists are plain bullets. 17j's pensions guide is a checklist with HQ's seven, and its "Short of time?" line says
 # "this list"
 CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE)]
-FEWEST_TICKS = {PENSIONS_PAGE: 7}
+FEWEST_TICKS = {PENSIONS_PAGE: 7, BUDGET_PAGE: 9}     # 17o: Bills to plan for
 CALCULATOR = re.compile(r'<section class="calculator".*?</section>', re.S)     # 17j: the debt calculator's own form
 
 
@@ -64,7 +65,9 @@ def offer(name: str) -> str:
     """What a guide's "Short of time?" line says its product does."""
     if name not in CHECKLISTS:
         return "does the working out for you"
-    return "has this list already laid out" if name == PENSIONS_PAGE else "has this checklist already laid out"
+    return {PENSIONS_PAGE: "has this list already laid out",                                # 17j
+            FUNERAL_PAGE: "has space for your wishes already laid out",                     # 17o
+            BUDGET_PAGE: "has these categories ready to fill in"}.get(name, "has this checklist already laid out")
 # 17f: the longest kicker that fits on one line at four across on a 1366 px screen ("End of life planner · fillable
 # PDF", "Emergency contact card · printable"); no kicker may be longer. The browser test keeps the number honest
 KICKER_MAX = 34
@@ -536,8 +539,10 @@ class Design(unittest.TestCase):
             if name in (EW_PAGE, US_PAGE):
                 help_section = raw[raw.index('<section class="help" id="help">'):]
                 self.assertLess(help_section.index(line), help_section.index('<div class="cards">'), name)
-                self.assertLess(help_section.index('<div class="cards">') - help_section.index(line), len(line) + 5,
-                                f"{name}: right beside the cards")
+                # right beside the cards, but for the celebrant's quote, which 17o puts just above them
+                between = help_section[help_section.index(line) + len(line):help_section.index('<div class="cards">')]
+                between = re.sub(r'<h3 class="quote-heading">.*?</figure>', "", between, flags=re.S)
+                self.assertEqual(between.strip(), "", f"{name}: right beside the cards")
 
     def test_the_print_stylesheet_hides_the_site_and_keeps_the_tick_boxes(self):
         block = print_block(self.css)

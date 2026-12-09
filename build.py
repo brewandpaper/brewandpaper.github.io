@@ -52,6 +52,7 @@ CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "do
 # a section's list style (17i): tick boxes, the default, or plain bullets for a list that explains rather than asks
 STYLES = ("checklist", "bullets")
 NOT_A_WILL = "It isn't a will and has no legal force. It helps your family find the documents that do."
+QUOTE_KEYS = {"heading", "words", "by"}   # 17o: a person's own words in a help box, with who said them
 # the debt calculator (17j): our only JavaScript, on the one page that has a calculator section. The page's
 # Content-Security-Policy lets it load nothing but this site's own files and send nothing: no form sent, so the figures
 # typed in never leave the browser. 17m: Cloudflare Web Analytics' beacon, on every page, is the one exception: its
@@ -427,11 +428,13 @@ class Site:
                      f'{self.checklist_button(g)}\n</section>')
         not_a_will = f'<p class="not-a-will">{esc(NOT_A_WILL)}</p>\n' if g.get("not_a_will") else ""
         parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
-                     f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}'
+                     f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}{self.quote(g)}'
                      f'{self.cards(g["help"]["products"], current=g["path"], sizes="guide")}\n</section>')
         # an answer's web addresses are links (17e), written [words](https://...) like any other
         faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{self.inline(q["a"])}</p>\n' for q in g["faq"])
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
+        if g.get("share"):          # 17o: a line asking the reader to pass the page on, just above the related links
+            parts.append(f'<p class="share">{esc(g["share"])}</p>')
         if g.get("related"):
             titles = {x["path"]: x["h1"] for x in self.guides}
             related = "".join(f'<li><a href="{p}">{esc(titles[p])}</a></li>' for p in g["related"])
@@ -462,6 +465,20 @@ class Site:
         return self.page(g["path"], g["title"], g["description"], body, lang=g["lang"],
                          jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
                          script=any(s.get("calculator") for s in g["sections"]))
+
+    @staticmethod
+    def quote(g: dict) -> str:
+        """17o: a plain quote in a guide's help box, above the product cards, under its own heading: the person's words
+        as they gave them, then their name and what we sent them. No stars, no rating and nothing in the structured
+        data: it's a quote, not a review."""
+        q = g["help"].get("quote")
+        if not q:
+            return ""
+        if set(q) != QUOTE_KEYS:
+            raise ValueError(f"{g['path']}: a quote has {sorted(q)}, not {sorted(QUOTE_KEYS)}")
+        return (f'<h3 class="quote-heading">{esc(q["heading"])}</h3>\n<figure class="quote">\n'
+                f'<blockquote><p>“{esc(q["words"])}”</p></blockquote>\n'
+                f'<figcaption>{esc(q["by"])}</figcaption>\n</figure>\n')
 
     def calculator(self, c: dict) -> str:
         """The debt calculator (17j), from a section's `calculator`: its words, how many debts it starts with (`rows`)

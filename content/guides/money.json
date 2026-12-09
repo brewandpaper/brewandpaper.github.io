@@ -1,5 +1,5 @@
 {
-  "order": 5,
+  "order": 6,
   "path": "/money/",
   "lang": "en-GB",
   "title": "A 15-minute Sunday money check-in, with a brew",
@@ -83,7 +83,7 @@
     {"q": "How long does it take to set up?", "a": "With our Money Kit, your first Sunday gives you a first win in about 15 minutes: your settings and a first small save. Building a plan from three months of statements takes about 35 minutes more."},
     {"q": "Does it work outside the UK?", "a": "Yes. The routine works anywhere. Our Money Kit has a UK edition, with UK bills built in, and a US and Global edition in dollars, pounds or euros."}
   ],
-  "related": ["/what-exists-register/", "/savings-challenges/", "/debt-snowball-vs-avalanche/"],
+  "related": ["/what-exists-register/", "/savings-challenges/", "/debt-snowball-vs-avalanche/", "/first-budget/"],
   "sources": [],
   "no_sources": "This guide is a routine rather than a set of rules, so it doesn't rely on any official facts.",
   "published": "2026-12-02",

@@ -109,6 +109,11 @@
   "not_a_will": true,
   "help": {
     "intro": "Our If Anything Happens File is this checklist already laid out: 41 pages to type into or print on A4, with an “Open this first” page for your family, four short sittings and a filled-in example to follow. If you'd like the detail in a spreadsheet too, the Register and File set adds the What Exists Register for Excel and Google Sheets.",
+    "quote": {
+      "heading": "What a celebrant said",
+      "words": "I also encourage people to plan ahead, leaving all the information in one place, using a framework like that provided by Brew & Paper.",
+      "by": "Felicity Harvest, funeral celebrant, East Sussex. We sent Felicity a copy to try."
+    },
     "products": ["if-anything-happens-file", "register-and-file-set"]
   },
   "faq": [
@@ -118,7 +123,7 @@
     {"q": "Who should know the file exists?", "a": "One or two people you trust, such as your executor or your next of kin. Tell them where the printed copy and the digital copy are kept."},
     {"q": "Does it work in Scotland or Northern Ireland?", "a": "Much of the checklist works anywhere, but this guide and our file are written for England and Wales, and some rules differ. Tell Us Once is for people who lived in England, Scotland or Wales, and joint ownership works differently in Scotland."}
   ],
-  "related": ["/what-exists-register/", "/pensions-and-inheritance-tax/", "/moving-in-later-life/"],
+  "related": ["/what-exists-register/", "/pensions-and-inheritance-tax/", "/moving-in-later-life/", "/funeral-wishes-checklist/"],
   "sources": [
     {"text": "GOV.UK: Find pension contact details (the Pension Tracing Service)", "url": "https://www.gov.uk/find-pension-contact-details", "checked": "2026-10-01"},
     {"text": "NS&I: prize checker", "url": "https://www.nsandi.com/prize-checker", "checked": "2026-10-01", "address_confirmed": "2026-12-02"},

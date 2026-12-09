@@ -47,10 +47,18 @@ EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-
 SAVINGS_PAGE = "savings-challenges/index.html"          # 17h
 DEBT_PAGE = "debt-snowball-vs-avalanche/index.html"      # 17h
 PENSIONS_PAGE = "pensions-and-inheritance-tax/index.html"  # 17j
-PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE,
-         "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, DEBT_PAGE,
+FUNERAL_PAGE = "funeral-wishes-checklist/index.html"      # 17o
+BUDGET_PAGE = "first-budget/index.html"                    # 17o
+PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE, FUNERAL_PAGE,
+         "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, BUDGET_PAGE, DEBT_PAGE,
          "us/emergency-binder/index.html", "about/index.html", "404.html"]
-GUIDES = PAGES[1:9]
+GUIDES = PAGES[1:11]
+QUOTED = (EW_PAGE, FUNERAL_PAGE)                          # 17o: the celebrant's quote, on these two guides only
+SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o: two guides, for now
+CELEBRANT = ("What a celebrant said",
+             "I also encourage people to plan ahead, leaving all the information in one place, using a framework like "
+             "that provided by Brew & Paper.",
+             "Felicity Harvest, funeral celebrant, East Sussex. We sent Felicity a copy to try.")
 US_PAGE = "us/emergency-binder/index.html"
 EMAIL = "hello@brewandpaper.co.uk"                # 17d: the only email address anywhere in the site or the repo
 OWNER = "Dominic Howarth"     # 17d: the only personal name; 17l: in About's "Who we are" and each guide's byline
@@ -531,8 +539,9 @@ class Built(unittest.TestCase):
         for name in ("what-exists-register/index.html", "moving-in-later-life/index.html"):
             self.assertIn(f'href="{new}"', self.raw[name], f"{name}: its link in the text and under More guides")
         self.assertEqual([g["path"] for g in self.site.guides],
-                         [new, "/what-exists-register/", "/pensions-and-inheritance-tax/", "/moving-in-later-life/",
-                          "/money/", "/savings-challenges/", "/debt-snowball-vs-avalanche/", "/us/emergency-binder/"],
+                         [new, "/what-exists-register/", "/pensions-and-inheritance-tax/",
+                          "/funeral-wishes-checklist/", "/moving-in-later-life/", "/money/", "/savings-challenges/",
+                          "/first-budget/", "/debt-snowball-vs-avalanche/", "/us/emergency-binder/"],
                          "the other guides keep their addresses")
 
     def test_the_excel_year_is_only_claimed_for_the_files_that_state_it(self):
@@ -667,7 +676,8 @@ class Built(unittest.TestCase):
             else:
                 self.assert_no_claims_or_prices(text, name)
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
-            self.assertNotIn("<blockquote", self.raw[name], name)
+            # 17o: the one quote HQ allows, the celebrant's, on its two guides only (test_felicitys_quote)
+            self.assertEqual(self.raw[name].count("<blockquote"), 1 if name in QUOTED else 0, name)
             self.assertNotIn("<q>", self.raw[name], name)
             for product in NOT_LIVE:
                 self.assertNotIn(product.lower(), text.lower(), f"{name}: {product} isn't live")
@@ -1091,9 +1101,9 @@ class Built(unittest.TestCase):
 
     def test_the_verification_file_is_in_no_sitemap_llms_txt_or_page(self):
         """17g section 1: it isn't a page, so the sitemap lists exactly the pages (seven then, nine since 17h, ten
-        since 17j), and neither the sitemap, llms.txt nor any page names it."""
+        since 17j, twelve since 17o), and neither the sitemap, llms.txt nor any page names it."""
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertEqual(sitemap.count("<loc>"), 10)
+        self.assertEqual(sitemap.count("<loc>"), 12)
         for path, text in self.all_text_files():
             if path.name != GOOGLE_FILE:
                 for word in (GOOGLE_FILE, GOOGLE_FILE.removesuffix(".html"), "google-site-verification"):
@@ -1216,7 +1226,7 @@ class Built(unittest.TestCase):
         self.assertEqual(in_order(re.findall(r'<a href="(/[^"#]*)"', about[about.index('<section id="guides">'):])), want)
         money = self.new_guide("/money/")
         self.assertEqual(money["related"], ["/what-exists-register/", "/savings-challenges/",
-                                            "/debt-snowball-vs-avalanche/"])
+                                            "/debt-snowball-vs-avalanche/", "/first-budget/"])     # 17o: and the last
         more = self.raw["money/index.html"]
         more = more[more.index('id="more-guides"'):]
         for path in ("/savings-challenges/", "/debt-snowball-vs-avalanche/"):
@@ -1312,7 +1322,9 @@ class Built(unittest.TestCase):
     BULLETS = {SAVINGS_PAGE: ["The three challenges, side by side", "Making the 100 envelope challenge fit",
                               "Which one to pick"],
                DEBT_PAGE: ["How each method works", "A worked example"],
-               PENSIONS_PAGE: ["What changes on 6 April 2027"]}          # 17j: its other list keeps its tick boxes
+               PENSIONS_PAGE: ["What changes on 6 April 2027"],          # 17j: its other list keeps its tick boxes
+               BUDGET_PAGE: ["What comes off your pay (2026 to 2027)", "Everyday spending",
+                             "A simple order for your money"]}                # 17o: Bills to plan for keeps them
     EXPLAINERS = (SAVINGS_PAGE, DEBT_PAGE)
 
     def test_hqs_explainer_lists_are_plain_bullets_and_nothing_else_changes(self):
@@ -1362,10 +1374,12 @@ class Built(unittest.TestCase):
             else:
                 self.assertNotIn("kind", g, name)
                 self.assertIn(PRINT_TIP, text)
-                own = "has this list already laid out." if name == PENSIONS_PAGE else "has this checklist already laid out."
+                own = {PENSIONS_PAGE: "has this list already laid out.",                       # 17j
+                       FUNERAL_PAGE: "has space for your wishes already laid out.",            # 17o
+                       BUDGET_PAGE: "has these categories ready to fill in."}.get(name, "has this checklist already laid out.")
                 self.assertIn(own, text)
                 self.assertNotIn("does the working out for you", text)
-        self.assertEqual(len(explainers) + 6, len(self.site.guides))
+        self.assertEqual(len(explainers) + 8, len(self.site.guides))
         g = json.loads(json.dumps(self.new_guide("/savings-challenges/")))
         g["kind"] = "essay"
         with self.assertRaises(ValueError):
@@ -1403,6 +1417,137 @@ class Built(unittest.TestCase):
     # 17j: the pensions and inheritance tax guide, structured data on every page --------------------------------
     def pensions(self) -> dict:
         return next(g for g in self.site.guides if g["path"] == "/pensions-and-inheritance-tax/")
+
+    # 17o: two new guides, the share line and the celebrant's quote -----------------------------------------------
+    def test_the_two_17o_guides_are_built_with_hqs_words(self):
+        """17o: the schema every guide has, HQ's words as written (8 December 2026), published and reviewed the day
+        they were built, each in its place in the home page's list, with its related links, its products, its own
+        "Short of time?" line, its sources as HQ checked them, the "guidance, not advice" note and one canonical
+        address."""
+        want = {
+            FUNERAL_PAGE: dict(
+                path="/funeral-wishes-checklist/",
+                title="Funeral wishes checklist: what to write down for your family",
+                h1="Funeral wishes checklist: what would you want your family to know?",
+                crumb="Funeral wishes checklist",
+                sections=[("The big choices", "checklist", 6), ("The personal touches", "checklist", 6),
+                          ("The people", "checklist", 3), ("Donating your organs or your body", None, 0),
+                          ("If you have a pre-paid funeral plan", None, 0), ("Where to keep your wishes", None, 0)],
+                ritual="The routine: a 20-minute first draft", faq=4,
+                products=["if-anything-happens-file", "what-exists-register"],
+                related=["/getting-your-affairs-in-order/", "/what-exists-register/", "/pensions-and-inheritance-tax/"],
+                callout="Short of time? Our If Anything Happens File has space for your wishes already laid out. "
+                        "See it on Etsy.",
+                sources=7, after="/pensions-and-inheritance-tax/"),
+            BUDGET_PAGE: dict(
+                path="/first-budget/",
+                title="Your first budget in the UK: a simple way to start",
+                h1="How do you make your first budget in the UK?",
+                crumb="Your first budget",
+                sections=[("What comes off your pay (2026 to 2027)", "bullets", 5), ("Bills to plan for", "checklist", 9),
+                          ("Everyday spending", "bullets", 4), ("A simple order for your money", "bullets", 4),
+                          ("Starting your savings", None, 0)],
+                ritual="The routine: a 15-minute payday check-in", faq=3,
+                products=["simple-budget", "money-kit"],
+                related=["/money/", "/savings-challenges/", "/debt-snowball-vs-avalanche/"],
+                callout="Short of time? Our Simple Budget has these categories ready to fill in. See the UK edition on "
+                        "Etsy",
+                sources=8, before="/debt-snowball-vs-avalanche/"),
+        }
+        order = [g["path"] for g in self.site.guides]
+        home = self.raw["index.html"]
+        guide_list = home[home.index('<ul class="guide-list">'):]
+        listed = re.findall(r'<a href="(/[^"#]*)"', guide_list[:guide_list.index("</ul>")])
+        self.assertEqual(listed, order)
+        for name, w in want.items():
+            g = next(x for x in self.site.guides if x["path"] == w["path"])
+            page, raw = self.pages[name], self.raw[name]
+            self.assertEqual((g["title"], g["h1"], g["crumb"], g["eyebrow"]),
+                             (w["title"], w["h1"], w["crumb"], "A guide for the UK"))
+            self.assertEqual(page.headings["h1"], [w["h1"]])
+            self.assertEqual((g["published"], g["reviewed"]), ("2026-12-09", "2026-12-09"))
+            self.assertNotIn("kind", g, "a checklist guide, with the checklist guides' lines")
+            self.assertEqual([(s["h2"], s.get("style", "checklist") if s.get("list") else None, len(s.get("list", [])))
+                              for s in g["sections"]], w["sections"])
+            ticks = sum(n for _, style, n in w["sections"] if style == "checklist")
+            self.assertEqual(raw.count('type="checkbox"'), ticks, name)
+            self.assertEqual((g["ritual"]["h2"], len(g["ritual"]["steps"]), len(g["faq"])), (w["ritual"], 4, w["faq"]))
+            self.assertEqual(g["help"]["products"], w["products"])
+            self.assertEqual(g["related"], w["related"])
+            callout = re.search(r'<p class="callout">(.*?)</p>', raw, re.S).group(1)
+            self.assertTrue(html.unescape(re.sub(r"<[^>]+>", "", callout)).startswith(w["callout"]), callout)
+            self.assertEqual(len(g["sources"]), w["sources"])
+            for s in g["sources"]:
+                self.assertEqual(s["checked"], "2026-12-08", s["text"])
+                self.assertTrue(s["url"].startswith("https://"), s["url"])
+                self.assertIn(f'{build.esc(s["text"])}</a>, checked 8 December 2026', raw)
+            self.assertIn(build.GUIDANCE, page.visible)
+            self.assertIn(PRINT_TIP, page.visible)
+            self.assertNotIn("noindex", raw)
+            canonical = [a["href"] for tag, a in page.tags if tag == "link" and a.get("rel") == "canonical"]
+            self.assertEqual(canonical, [f"https://brewandpaper.co.uk{w['path']}"])
+            if "after" in w:
+                self.assertEqual(order[order.index(w["after"]) + 1], w["path"])
+            else:
+                self.assertEqual(order[order.index(w["before"]) - 1], w["path"])
+            for where in ("sitemap.xml", "llms.txt"):
+                self.assertIn(f"https://brewandpaper.co.uk{w['path']}", (self.out / where).read_text(encoding="utf-8"))
+        self.assertIn("/funeral-wishes-checklist/", self.new_guide("/getting-your-affairs-in-order/")["related"])
+        for path in ("/money/", "/savings-challenges/"):
+            self.assertIn("/first-budget/", self.new_guide(path)["related"], path)
+        self.assertIn("£180 a year in 2026 to 2027", self.pages[BUDGET_PAGE].visible)
+
+    def test_the_two_17o_guides_articles_are_in_their_structured_data(self):
+        """17o: 17j's Article picks up both guides: headline, description, language, dates, address and author."""
+        for name in (FUNERAL_PAGE, BUDGET_PAGE):
+            g = next(x for x in self.site.guides if x["path"].lstrip("/") + "index.html" == name)
+            graph = [item for _, b in self.pages[name].jsonld for item in json.loads(b)["@graph"]]
+            article = next(i for i in graph if i["@type"] == "Article")
+            url = f"https://brewandpaper.co.uk{g['path']}"
+            self.assertEqual((article["headline"], article["description"], article["inLanguage"]),
+                             (g["h1"], g["description"], "en-GB"), name)
+            self.assertEqual((article["datePublished"], article["dateModified"], article["url"]),
+                             ("2026-12-09", "2026-12-09", url), name)
+            self.assertEqual(article["author"]["name"], OWNER)
+            self.assertEqual(len(next(i for i in graph if i["@type"] == "FAQPage")["mainEntity"]), len(g["faq"]))
+
+    def test_the_share_line_is_just_above_the_related_links_on_the_two_17o_guides(self):
+        """17o: "Know someone who'd find this useful? Send them this page." ends each of the two guides, just above
+        its related links; no other guide has it yet (HQ asked whether every guide should). It doesn't print."""
+        line = f'<p class="share">{build.esc(SHARE)}</p>'
+        for name in GUIDES:
+            raw = self.raw[name]
+            self.assertEqual(raw.count(line), 1 if name in (FUNERAL_PAGE, BUDGET_PAGE) else 0, name)
+            if name in (FUNERAL_PAGE, BUDGET_PAGE):
+                self.assertIn(line + '\n<section class="related" id="more-guides">', raw, name)
+                self.assertLess(raw.index('<section class="faq"'), raw.index(line), name)
+
+    def test_felicitys_quote_is_on_its_two_guides_only_as_a_plain_quote(self):
+        """17o section 3: the celebrant's words exactly, with her name and the line saying we sent her a copy, under
+        "What a celebrant said", in the help box just above the product cards of the funeral wishes guide and the
+        England and Wales guide. A plain quote: no stars, no rating and no review in the structured data. Her name is
+        nowhere else in the built site."""
+        heading, words, by = CELEBRANT
+        block = (f'<h3 class="quote-heading">{build.esc(heading)}</h3>\n<figure class="quote">\n'
+                 f'<blockquote><p>\u201c{build.esc(words)}\u201d</p></blockquote>\n'
+                 f'<figcaption>{build.esc(by)}</figcaption>\n</figure>\n<div class="cards">')
+        for name in QUOTED:
+            raw = self.raw[name]
+            self.assertEqual(raw.count(block), 1, name)
+            help_section = raw[raw.index('<section class="help" id="help">'):]
+            help_section = help_section[:help_section.index("</section>")]
+            self.assertIn(block, help_section, f"{name}: in the help box, just above the cards")
+            self.assertEqual(next(g for g in self.site.guides if g["path"].lstrip("/") + "index.html" == name)
+                             ["help"]["quote"], dict(zip(("heading", "words", "by"), CELEBRANT)))
+            ld = " ".join(b for _, b in self.pages[name].jsonld)
+            self.assertNotIn("Felicity", ld, name)
+            for word in ('"Review"', "reviewRating", "aggregateRating", '"Rating"'):
+                self.assertNotIn(word, ld, name)
+            self.assertNotRegex(self.pages[name].visible, r"★|☆|\bstars?\b|\brating", name)
+        for path, text in self.all_text_files():
+            where = path.relative_to(self.out).as_posix()
+            self.assertEqual(text.count("Felicity Harvest"), 1 if where in QUOTED else 0, where)
+            self.assertEqual(text.count("Felicity"), 2 if where in QUOTED else 0, where)
 
     def test_the_pensions_guide_builds_as_a_guide_with_hqs_words(self):
         """17j: the schema every guide has, HQ's words as written, published and reviewed the day it was built,
@@ -1620,7 +1765,7 @@ class Launch(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "each once")
         noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
         self.assertEqual(noindex, ["404.html"])
-        self.assertEqual(len(served), 10, "17j: home, eight guides and About")
+        self.assertEqual(len(served), 12, "17o: home, ten guides and About")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:

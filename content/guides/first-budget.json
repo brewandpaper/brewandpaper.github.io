@@ -1,0 +1,98 @@
+{
+  "order": 8,
+  "path": "/first-budget/",
+  "lang": "en-GB",
+  "title": "Your first budget in the UK: a simple way to start",
+  "description": "A calm, step-by-step guide to your first budget in the UK: what comes off your pay, the bills to plan for, and how to start saving.",
+  "summary": "What comes off your pay, the bills people forget, and a simple order for your money.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "Your first budget",
+  "h1": "How do you make your first budget in the UK?",
+  "answer": "Start with what actually lands in your account each month, not your salary. List your bills, set money aside for food, travel and savings, and see what's left. Even a small amount saved regularly helps, and MoneyHelper suggests building up to three to six months of essential costs over time.",
+  "sections": [
+    {
+      "h2": "What comes off your pay (2026 to 2027)",
+      "style": "bullets",
+      "list": [
+        "Income Tax: most people pay nothing on the first £12,570 a year, then 20% up to £50,270. Rates are different in Scotland.",
+        "National Insurance: 8% on pay between £1,048 and £4,189 a month, then 2% above that.",
+        "A workplace pension: if you've been automatically enrolled, at least 8% of your qualifying earnings goes in, and your employer pays at least 3% of that.",
+        "Student loan repayments, if you have a loan, once you earn over your plan's threshold.",
+        "Your payslip shows each of these. Your take-home pay is the number to budget with."
+      ]
+    },
+    {
+      "h2": "Bills to plan for",
+      "list": [
+        "Rent or mortgage",
+        "Council Tax: usually paid in 10 monthly instalments from April, but you can ask to spread it over 12. If you're the only adult at home, you get 25% off. In Northern Ireland you pay rates instead.",
+        "Gas and electricity",
+        "Water",
+        "Broadband and mobile phone",
+        "A TV Licence, if you need one (£180 a year in 2026 to 2027)",
+        "Travel: bus or train fares, or fuel, insurance, tax and MOT for a car",
+        "Insurance, such as contents insurance",
+        "Subscriptions"
+      ]
+    },
+    {
+      "h2": "Everyday spending",
+      "style": "bullets",
+      "list": [
+        "Food shopping and household bits",
+        "Toiletries, haircuts and clothes",
+        "Going out, takeaways and gifts",
+        "Something for yearly costs, such as birthdays, Christmas and holidays, so they don't land all at once"
+      ]
+    },
+    {
+      "h2": "A simple order for your money",
+      "style": "bullets",
+      "list": [
+        "First, your home, Council Tax and energy.",
+        "Then at least the minimum payment on any debts.",
+        "Then something into savings, even a small amount, by standing order on payday.",
+        "Then split what's left between food, travel and everyday spending."
+      ]
+    },
+    {
+      "h2": "Starting your savings",
+      "paras": ["MoneyHelper suggests keeping three to six months of essential costs in an easy-access savings account for emergencies. That takes time, so start small: a standing order on payday, even for a few pounds, builds the habit."]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a 15-minute payday check-in",
+    "intro": "Each payday, with a brew:",
+    "steps": [
+      "Check what landed in your account.",
+      "Make sure your bills and savings went out as planned.",
+      "Look at last month's spending and note anything that surprised you.",
+      "Change one thing for next month."
+    ],
+    "after": "Your first budget won't be perfect, and it doesn't need to be. Each month it gets a little closer."
+  },
+  "callout": "has these categories ready to fill in.",
+  "help": {
+    "intro": "Our Simple Budget is a one-page spreadsheet to get you started. When you want more detail, our Money Kit has room to grow.",
+    "products": ["simple-budget", "money-kit"]
+  },
+  "faq": [
+    {"q": "How much should I save each month?", "a": "There's no fixed amount. Start with what you can manage regularly, even a few pounds, and build up. MoneyHelper suggests three to six months of essential costs as an emergency fund over time."},
+    {"q": "What's the 50/30/20 rule?", "a": "A starting point that splits take-home pay into 50% for needs, 30% for wants and 20% for savings and debts. It doesn't suit everyone, especially where rents are high, so treat it as a guide."},
+    {"q": "Where can I get free help with money?", "a": "MoneyHelper, from the government-backed Money and Pensions Service, has a free budget planner and guidance, and can point you to free debt advice if you're worried about debt."}
+  ],
+  "share": "Know someone who'd find this useful? Send them this page.",
+  "related": ["/money/", "/savings-challenges/", "/debt-snowball-vs-avalanche/"],
+  "sources": [
+    {"text": "GOV.UK, Income Tax rates and Personal Allowances", "url": "https://www.gov.uk/income-tax-rates", "checked": "2026-12-08"},
+    {"text": "GOV.UK, National Insurance: how much you pay", "url": "https://www.gov.uk/national-insurance/how-much-you-pay", "checked": "2026-12-08"},
+    {"text": "GOV.UK, Workplace pensions: what you, your employer and the government pay", "url": "https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay", "checked": "2026-12-08"},
+    {"text": "GOV.UK, How Council Tax works: paying your bill", "url": "https://www.gov.uk/council-tax/paying-your-bill", "checked": "2026-12-08"},
+    {"text": "Citizens Advice, Check if you can pay less council tax (single person discount)", "url": "https://citizensadvice.org.uk/housing/council-tax/check-if-you-can-pay-less-council-tax", "checked": "2026-12-08"},
+    {"text": "GOV.UK, Cost of TV licence fee set for 2026/27", "url": "https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627", "checked": "2026-12-08"},
+    {"text": "MoneyHelper, Emergency savings: how much is enough?", "url": "https://www.moneyhelper.org.uk/en/savings/types-of-savings/emergency-savings-how-much-is-enough", "checked": "2026-12-08"},
+    {"text": "MoneyHelper, Budget Planner", "url": "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner", "checked": "2026-12-08"}
+  ],
+  "published": "2026-12-09",
+  "reviewed": "2026-12-09"
+}
