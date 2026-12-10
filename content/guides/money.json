@@ -47,7 +47,8 @@
         "100 envelopes: envelopes numbered 1 to 100, saved in any order. It adds up to 5,050.",
         "1p a day: 1p on day 1, rising by 1p a day for 365 days. It adds up to 667.95 in pounds, or the same in dollars with 1¢ a day."
       ],
-      "after": ["Prefer pencils? Our [2027 Savings Challenge pack](etsy:savings-challenge-pack-uk) has eight challenges to colour in."]
+      "after": ["Prefer pencils? Our [2027 Savings Challenge pack](etsy:savings-challenge-pack-uk) has eight challenges to colour in.",
+                "Starting with the 52-week challenge? [Print our free chart](/52-week-savings-challenge/): one page, with each week's amount and your running total."]
     },
     {
       "h2": "When subscriptions creep up",

@@ -71,7 +71,15 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `SECTIONS` in `tests/test_design.py`, and build.
 - `content/prices.json`: each home page section's "From" price (17l), the lowest in the section, with "UK prices, as
   shown on Etsy." under the first. HQ updates these if prices change; the lowest price in each section must stay
-  true. They're the only prices on the site.
+  true. They're the only prices on the site, with one more since 17q: under `products`, the Savings Challenge
+  Tracker's, shown as "From …" on the free chart's page. It's the launch price, £3.49 until 31 January 2027; change
+  it here when the listing's price changes.
+- `assets/charts/` (17q): the free 52-week savings chart for 2027, `52-week-savings-challenge-2027-uk-a4.pdf` and
+  `52-week-savings-challenge-2027-us-letter.pdf`, one fillable page each, with the page's share picture
+  `assets/og-52-week-savings-challenge.png`. `tools/make_chart.py --brand …` makes all three (it needs reportlab,
+  fontTools, Pillow and pypdfium2); the words and arithmetic are in `tools/chart_words.py`, which the page's table
+  reads too. As with the checklists, a fingerprint in each PDF fails a test when they change and the charts haven't
+  been made again. The page is `content/pages/52-week-savings-challenge.json`.
 - `assets/checklists/`: each guide's free printable checklist (17l), `brew-and-paper_<guide>_checklist.pdf`, one or
   two pages, A4 (the US guide's US Letter), in the guide's own words. `tools/make_checklists.py --brand …` makes
   them (it needs reportlab and fontTools; the build doesn't). Each file carries a fingerprint of the words it was

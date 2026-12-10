@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import (BUDGET_PAGE, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
+from test_site import (BUDGET_PAGE, CHART_PAGE, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
                        PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
                        Page, build_into)
 
@@ -198,7 +198,9 @@ class Design(unittest.TestCase):
             guides = '<a href="/#guides" aria-current="true">Guides</a>' in nav
             about = '<a href="/about/" aria-current="page">About</a>' in nav
             home = '<a class="logo" href="/" aria-current="page">' in raw
-            self.assertEqual((home, guides, about), (name == "index.html", name in GUIDES, name == "about/index.html"),
+            # 17q: the free chart's page sits with the guides, in a guide's layout
+            self.assertEqual((home, guides, about),
+                             (name == "index.html", name in GUIDES or name == CHART_PAGE, name == "about/index.html"),
                              name)
             self.assertEqual(raw.count("aria-current="), 0 if name == "404.html" else 1, name)
         self.assertRegex(self.css, r"\.site-nav a\[aria-current\] \{ text-decoration: underline;")
@@ -314,7 +316,8 @@ class Design(unittest.TestCase):
                 self.assertEqual(action.count("<a "), 1, f"{name}: one button")
                 self.assertIn('<a class="button" href="https://brewandpaper.etsy.com/listing/', action, name)
                 self.assertEqual(card.count('class="button"'), 1, name)
-        self.assertEqual(cards, PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides))
+        # 17q: and the Savings Challenge Tracker's card on the free chart's page
+        self.assertEqual(cards, PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides) + 1)
         self.assertEqual(waiting, set(), "17f: HQ gave the Debt Payoff Tracker's sentence")
         self.assertIn("grid-template-rows: subgrid; grid-row: span 7; }", self.css)
         self.assertIn(".card-text { display: contents; }", self.css)
@@ -996,7 +999,8 @@ class InABrowser(unittest.TestCase):
             table = self.browser.js("document.querySelectorAll('.which')[1].getBoundingClientRect().height")
             self.assertLess(story, 600, f"{width} px: the story")
             self.assertLess(table, 800, f"{width} px: the money section's table")
-            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 2900, f"{width} px")
+            # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone)
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 2960, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():

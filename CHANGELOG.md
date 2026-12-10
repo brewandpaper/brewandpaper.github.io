@@ -2,6 +2,31 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 10 December 2026: a free 52-week savings chart for 2027, and its page (prompt 17q)
+
+- **The chart:** one fillable page in two editions, `/assets/charts/52-week-savings-challenge-2027-uk-a4.pdf` (A4,
+  pounds, en-GB) and `/assets/charts/52-week-savings-challenge-2027-us-letter.pdf` (US Letter, dollars, en-US), in
+  HQ's words and order: the title, the line under it, "Saving for:" and "Started on:", 52 weeks in two columns of 26
+  (week, amount, running total and a tick box, the last total 1,378), the tip line and the footer, with
+  "© 2026 Brew & Paper" at the right of its last line. Fraunces, Atkinson Hyperlegible and Arimo's figures, embedded;
+  Slate Blue headings and boxes on a white page with no fills, so it's low ink and prints in greyscale. The two lines
+  and the 52 boxes are fields, in week order. Made by the new `tools/make_chart.py`; about 80 KB each.
+- **The page:** `/52-week-savings-challenge/`, in a guide's layout: HQ's title, h1 and description, the two download
+  buttons straight after the two-sentence answer, "How it adds up" (a table worked out from the chart's own
+  arithmetic), "The catch, and two ways round it", the Savings Challenge Tracker's card under its "From" price, a
+  line for the 2027 pack (UK and US), "More on savings challenges", the guidance line and the footer's AI line. Its
+  own share picture is a render of the UK chart. Article and breadcrumb structured data, published by the shop. No
+  byline, so Dom's name stays where it was. No form, no script of its own, nothing to sign up for.
+- **Links to it:** a line under the home page's money section, a line under the money guide's savings challenges,
+  and "Just want the chart? It's free here." under the savings guide's answer. In the sitemap (13 pages) and
+  llms.txt.
+- Tests (`tests/test_chart.py`, 23): the arithmetic (1 to 52, every running total, 91, 351, 780, 1,378 and 202) in
+  both PDFs and on the page; each PDF one page on its paper, its title and language, every font embedded, the 54
+  working fields in reading order, nothing within 10 mm of the edge, under 300 KB, no links or scripts, and made
+  from the words as they are now; HQ's words, order and links on the page, 400 to 600 words, Share & Save links only,
+  and the three links to it. The existing tests know the page (13 pages, its share picture, its card, its one
+  "From" line).
+
 ## 9 December 2026: the share line on every guide, and two tidy-ups (prompt 17p)
 
 - **The share line on every guide:** "Know someone who'd find this useful? Send them this page." now ends all ten

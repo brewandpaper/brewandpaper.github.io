@@ -85,6 +85,9 @@
       "line": ""
     }
   ],
+  "free": [
+    {"after": "money", "line": "Free to print: [our 52-week savings chart for 2027](/52-week-savings-challenge/), one page, with no sign-up."}
+  ],
   "guides_heading": "Free guides",
   "guides_line": "Each guide is a checklist you can use with a notebook, plus a short routine to keep it up to date.",
   "files_line": "Our spreadsheets work in Excel and Google Sheets, and our PDFs print on A4 or US Letter. [How our files work](/about/#how-our-files-work).",

@@ -392,3 +392,22 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .sources a { text-decoration: none; }
   .sources a::after { content: " (" attr(href) ")"; font-size: 9pt; }
 }
+
+/* 17q: the free 52-week savings chart's page: its two download buttons side by side (one above the other on a
+   narrow phone), the line under them, its table and the pack's line; the free line on the home page and the
+   savings guide's line near its top */
+.downloads { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin: var(--s3) 0 var(--s1); }
+.download-note { margin-top: 0; color: var(--muted); font-size: 1rem; }
+.adds-up { border-collapse: collapse; margin: var(--s1) 0 var(--s2); min-width: min(100%, 20rem); }
+.adds-up th, .adds-up td { text-align: left; padding: var(--s1) var(--s3) var(--s1) 0;
+  border-top: 1px solid var(--line); }
+.adds-up thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.adds-up tbody th { font-weight: 400; }
+.adds-up td { font-weight: 600; }
+.chart .help .from { margin-top: var(--s2); }
+.pack-line { margin-top: var(--s3); }
+.free-line { margin: var(--s3) 0 0; }
+.top-line { font-weight: 600; }
+@media print {
+  .downloads, .download-note { display: none; }
+}

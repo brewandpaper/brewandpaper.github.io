@@ -49,9 +49,10 @@ DEBT_PAGE = "debt-snowball-vs-avalanche/index.html"      # 17h
 PENSIONS_PAGE = "pensions-and-inheritance-tax/index.html"  # 17j
 FUNERAL_PAGE = "funeral-wishes-checklist/index.html"      # 17o
 BUDGET_PAGE = "first-budget/index.html"                    # 17o
+CHART_PAGE = "52-week-savings-challenge/index.html"        # 17q: the free chart's page, not a guide
 PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE, FUNERAL_PAGE,
          "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, BUDGET_PAGE, DEBT_PAGE,
-         "us/emergency-binder/index.html", "about/index.html", "404.html"]
+         "us/emergency-binder/index.html", CHART_PAGE, "about/index.html", "404.html"]
 GUIDES = PAGES[1:11]
 QUOTED = (EW_PAGE, FUNERAL_PAGE)                          # 17o: the celebrant's quote, on these two guides only
 SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o; every guide since 17p
@@ -350,7 +351,8 @@ class Built(unittest.TestCase):
             for prop in ("og:title", "og:description", "og:url", "og:image", "og:image:alt", "twitter:card"):
                 self.assertTrue(page.meta(prop), f"{name}: {prop}")
             # 17l section 9: a 1200 by 630 picture in the brand's style on every page; home's shows the new hero
-            picture = "og-home.png" if name == "index.html" else "og.png"
+            # 17q: the free chart's page shows a render of the UK chart
+            picture = {"index.html": "og-home.png", CHART_PAGE: "og-52-week-savings-challenge.png"}.get(name, "og.png")
             self.assertEqual(page.meta("og:image"), f"https://brewandpaper.co.uk/assets/{picture}", name)
             self.assertEqual((page.meta("og:image:width"), page.meta("og:image:height")), ("1200", "630"), name)
             self.assertEqual(build.image_size(self.out / "assets" / picture), (1200, 630), name)
@@ -657,7 +659,13 @@ class Built(unittest.TestCase):
         self.assertEqual(len(FROM_LINE.findall(raw)), 3)
         self.assertEqual(raw.count("UK prices, as shown on Etsy."), 1)
         for name, page_raw in self.raw.items():
-            if name != "index.html":
+            if name == CHART_PAGE:          # 17q: the Savings Challenge Tracker's "From" price, shown the same way
+                tracker = prices["products"]["savings-challenge-tracker"]
+                self.assertEqual(FROM_LINE.findall(page_raw), [
+                    f'<p class="from"><strong>From {tracker}</strong> <span class="from-note">UK prices, as shown on '
+                    f'Etsy.</span></p>'])
+                self.assertEqual(prices["products"], {"savings-challenge-tracker": "£3.49"})
+            elif name != "index.html":
                 self.assertNotIn('class="from"', page_raw, name)
 
     def test_no_claims_prices_ratings_testimonials_or_products_that_arent_live(self):
@@ -676,6 +684,13 @@ class Built(unittest.TestCase):
                 self.assert_no_claims_or_prices(Page(rest).visible, name)
             elif name == "index.html":          # 17l: the only prices are the sections' "From" lines
                 self.assert_no_claims_or_prices(Page(FROM_LINE.sub("", self.raw[name])).visible, name)
+            elif name == CHART_PAGE:
+                # 17q: the page is arithmetic, so its amounts are allowed; what it says about our files (the help
+                # section, less its "From" line) is held to the rule, and no claim appears anywhere on it
+                help_box = re.search(r'<section class="help" id="help">.*?</section>', self.raw[name], re.S).group(0)
+                self.assert_no_claims_or_prices(Page(FROM_LINE.sub("", help_box)).visible, name)
+                for phrase in CLAIMS:
+                    self.assertNotIn(phrase, text.lower(), f"{name}: {phrase}")
             else:
                 self.assert_no_claims_or_prices(text, name)
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
@@ -1106,7 +1121,7 @@ class Built(unittest.TestCase):
         """17g section 1: it isn't a page, so the sitemap lists exactly the pages (seven then, nine since 17h, ten
         since 17j, twelve since 17o), and neither the sitemap, llms.txt nor any page names it."""
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertEqual(sitemap.count("<loc>"), 12)
+        self.assertEqual(sitemap.count("<loc>"), 13)          # 17q: the free chart's page
         for path, text in self.all_text_files():
             if path.name != GOOGLE_FILE:
                 for word in (GOOGLE_FILE, GOOGLE_FILE.removesuffix(".html"), "google-site-verification"):
@@ -1712,6 +1727,19 @@ class Built(unittest.TestCase):
             elif name == "index.html":
                 self.assertEqual(types, ["Organization", "WebSite"])
                 self.assertEqual(next(i for i in graph if i["@type"] == "WebSite")["url"], canonical)
+            elif name == CHART_PAGE:            # 17q: an Article, published by the shop, and its breadcrumb
+                c = self.site.pages["52-week-savings-challenge"]
+                article = next(i for i in graph if i["@type"] == "Article")
+                self.assertEqual(article["headline"], page.headings["h1"][0], name)
+                self.assertEqual((article["datePublished"], article["dateModified"]), (c["published"], c["reviewed"]))
+                self.assertIn(f'<time datetime="{article["dateModified"]}">', self.raw[name], name)
+                self.assertEqual((article["url"], article["mainEntityOfPage"]), (canonical, canonical), name)
+                self.assertEqual(article["description"], page.meta("description"), name)
+                self.assertEqual(article["author"], {"@id": ORGANIZATION["@id"]}, name)
+                self.assertEqual(article["image"], base + "/assets/og-52-week-savings-challenge.png", name)
+                crumbs = next(i for i in graph if i["@type"] == "BreadcrumbList")["itemListElement"]
+                self.assertEqual([(c["name"], c["item"]) for c in crumbs], [("Home", base + "/"), (c["crumb"], canonical)])
+                self.assertEqual(types, ["Article", "BreadcrumbList", "Organization"], name)
             elif name == "about/index.html":
                 self.assertEqual(types, ["AboutPage", "Organization"])
                 self.assertEqual(next(i for i in graph if i["@type"] == "AboutPage")["url"], canonical)
@@ -1801,7 +1829,7 @@ class Launch(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "each once")
         noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
         self.assertEqual(noindex, ["404.html"])
-        self.assertEqual(len(served), 12, "17o: home, ten guides and About")
+        self.assertEqual(len(served), 13, "17q: home, ten guides, the free chart's page and About")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:
