@@ -397,6 +397,10 @@ p, ul, ol { margin: 0 0 var(--s2); }
    narrow phone), the line under them, its table and the pack's line; the free line on the home page and the
    savings guide's line near its top */
 .downloads { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin: var(--s3) 0 var(--s1); }
+.downloads .button { text-wrap: balance; }      /* a long button's words split evenly, never one alone */
+@media (max-width: 32.49rem) {
+  .downloads .button { flex: 1 1 100%; }
+}
 .download-note { margin-top: 0; color: var(--muted); font-size: 1rem; }
 .adds-up { border-collapse: collapse; margin: var(--s1) 0 var(--s2); min-width: min(100%, 20rem); }
 .adds-up th, .adds-up td { text-align: left; padding: var(--s1) var(--s3) var(--s1) 0;
