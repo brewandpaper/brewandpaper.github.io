@@ -2,6 +2,14 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 10 December 2026: the pensions guide's sources in the one style (HQ's prompt 20f, answer 6)
+
+- The pensions guide's six source labels read "Publisher: Title" ("GOV.UK: Technical note: Inheritance Tax on pensions
+  (HMRC tools by April 2027)"), as the other guides' do, with their notes in brackets kept. A new test holds every
+  guide's sources to the style: the publisher before the first colon, with no comma in it. A source that is its
+  publisher's home page may be named alone ("My Lost Account", "NHS Organ Donation"), and the debt guide's journal
+  paper keeps its citation.
+
 ## 10 December 2026: the 1p challenge's page and chart, the reverse 52-week chart, and the flaky calculator test (prompt 17r)
 
 - **The flaky test:** the debt calculator's font test sometimes read no fonts at all for the results it had just

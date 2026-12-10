@@ -1670,6 +1670,24 @@ class Built(unittest.TestCase):
             more = self.raw[name][self.raw[name].index('id="more-guides"'):]
             self.assertIn(f'<li><a href="{new}">{build.esc(PENSIONS_H1)}</a></li>', more, name)
 
+    def test_every_guides_sources_are_publisher_colon_title(self):
+        """20f (HQ, answer 6): every guide's sources in one style, "Publisher: Title", the publisher before the first
+        colon with no comma in it, and any notes in brackets after the title. A source whose page is its publisher's
+        own home page may be named alone ("My Lost Account"), and the debt guide's journal paper keeps its citation."""
+        citations = ("Gal, D. and McShane, B. (2012)",)
+        seen = 0
+        for g in self.site.guides:
+            for s in g.get("sources") or []:
+                seen += 1
+                text = s["text"]
+                if s.get("home_page_is_source") and ": " not in text:
+                    continue
+                if text.startswith(citations):
+                    continue
+                publisher, _, title = text.partition(": ")
+                self.assertTrue(title and publisher and "," not in publisher, f"{g['path']}: {text}")
+        self.assertGreater(seen, 50)
+
     def test_the_pensions_guides_six_sources_are_hqs(self):
         """17j: six exact https addresses, checked by HQ on 6 December 2026, each shown with its date."""
         g = self.pensions()
