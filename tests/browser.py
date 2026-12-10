@@ -225,7 +225,16 @@ class Browser:
     def fonts_drawing(self, selector: str) -> dict[str, int]:
         """The fonts that really draw the words of the first element `selector` finds, after unicode-range and the
         fallbacks, each with how many characters it draws (17n). Only the element's own words count, not its
-        children's."""
+        children's.
+
+        17r: DevTools reports the fonts from the page's layout as it stands, and doesn't lay the page out first. Words
+        a script has only just added (the debt calculator's answers) have no layout until the browser's next frame,
+        so asking straight away sometimes got nothing back (the flaky calculator test). So the element is laid out
+        first, as reading its size makes the browser do, and any font that starts loading is waited for."""
+        self.js(f"""(() => {{
+            const e = document.querySelector({json.dumps(selector)});
+            if (e) e.getBoundingClientRect();
+            return document.fonts.ready.then(() => {{ if (e) e.getBoundingClientRect(); return true; }}); }})()""")
         self.ws.call("DOM.enable")
         self.ws.call("CSS.enable")
         root = self.ws.call("DOM.getDocument", depth=0)["root"]["nodeId"]

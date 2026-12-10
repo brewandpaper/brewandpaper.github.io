@@ -13,9 +13,10 @@ Pages serves from main. Python's standard library only.
   content/prices.json: each home section's "From" price (17l), the only prices on the site.
 - assets/checklists/: each guide's free printable checklist (17l), made by tools/make_checklists.py; the build links
   each guide to its own (`checklist_path`).
-- content/pages/52-week-savings-challenge.json (17q): the free 52-week savings chart's page, in a guide's layout. Its
-  two PDFs are in assets/charts/, made by tools/make_chart.py, and their words and arithmetic are in
-  tools/chart_words.py, which the page reads for its table, so the page and the PDFs can't disagree.
+- content/pages/52-week-savings-challenge.json (17q) and content/pages/1p-savings-challenge.json (17r): the free
+  savings charts' pages, in a guide's layout (`CHART_PAGES`). Their PDFs are in assets/charts/, made by
+  tools/make_chart.py, and their words and arithmetic are in tools/chart_words.py, which the pages read for their
+  tables, so a page and its PDFs can't disagree.
 - Inline links in the content: [words](/path/) for our pages, [words](etsy:key) for Etsy, [words](https://...) for an
   official source.
 - SOURCES-TODO.md: the sources that still need an exact address, written from the guides. The site doesn't launch
@@ -76,12 +77,10 @@ PRINT_CHECKLIST = "Print the free checklist (PDF)"
 # 17l: the picture a page shows when it's shared (1200 x 630, tools/prepare_assets.py): the home page's is its hero
 SHARE = {"default": ("/assets/og.png", "The Brew & Paper logo with the words Life admin, one brew at a time."),
          "home": ("/assets/og-home.png", "The What Exists Register's Summary on a laptop, with two pages of the If "
-                                         "Anything Happens File behind it, beside the Brew & Paper logo."),
-         # 17q: the free chart's page, with a render of the UK chart (tools/make_chart.py)
-         "chart": ("/assets/og-52-week-savings-challenge.png", "The free 52-week savings chart for 2027: one page with "
-                                                               "52 weeks in two columns, each with its amount, the "
-                                                               "running total and a box to tick.")}
-CHART = "52-week-savings-challenge"      # 17q: the free chart's page, content/pages/52-week-savings-challenge.json
+                                         "Anything Happens File behind it, beside the Brew & Paper logo.")}
+# 17q, 17r: the free savings charts' pages (content/pages/<name>.json), after the guides in the sitemap and llms.txt;
+# each names its share picture, a render of its UK chart (tools/make_chart.py)
+CHART_PAGES = ("52-week-savings-challenge", "1p-savings-challenge")
 # how wide a card's picture is shown, so a browser picks the right file: four across, two across, then, below PHONE,
 # one card to a row with its picture the card's full width (17e). A guide's column is narrower, so its cards are never
 # more than two across. PHONE is the same width in assets/site.css.
@@ -271,7 +270,7 @@ class Site:
 
     def page(self, path: str, title: str, description: str, body: str, lang: str = "en-GB", jsonld: str = "",
              og_type: str = "website", index: bool = True, current: str = "", script: bool = False,
-             share: str = "default") -> str:
+             share: str | tuple = "default") -> str:
         """A whole page. Until the site is launched every page says noindex; the not-found page always does.
         `current` marks where the reader is in the header: "home", "guide" or "about". `script` is for the page with
         the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing."""
@@ -289,7 +288,7 @@ class Site:
                f'<a class="button button-small" href="{esc(self.links["shop"])}" rel="noopener">Shop on Etsy</a>')
         where = ", ".join(self.config[key] for key in ("trader_name", "address") if self.config[key])
         trader = f'<p class="small">{esc(where)}</p>\n' if where else ""
-        picture, picture_alt = SHARE[share]
+        picture, picture_alt = share if isinstance(share, tuple) else SHARE[share]      # 17q: a page's own
         return self.template.substitute(
             lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical), head=head,
             og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}{picture}",
@@ -552,40 +551,40 @@ class Site:
                           "about": {"@id": f"{self.base}/#organization"}})
         return self.page("/about/", c["title"], c["description"], body, jsonld=ld, current="about")
 
-    def chart_page(self) -> str:
-        """The free 52-week savings chart's page (17q), in a guide's layout and with its parts: the breadcrumb, the
-        eyebrow, the h1, when it was last reviewed, the two-sentence answer, then the two download buttons straight
-        away, how it adds up (a real table, its figures from tools/chart_words.py), the catch, the Savings Challenge
-        Tracker's card under its "From" price (shown as the home page shows prices, from content/prices.json), a line
-        for the 2027 pack, the related pages and the guidance line. The footer's AI line is the template's, as on
-        every page. No byline: Dom's name is only where it already was. The PDFs are plain links, so they open in
-        the browser's own viewer, with nothing to sign up for."""
-        c = self.pages[CHART]
+    def chart_page(self, key: str) -> str:
+        """A free savings chart's page (17q, 17r), in a guide's layout and with its parts: the breadcrumb, the
+        eyebrow, the h1, then straight under it the "In short" answer with the figures in it (17r), when it was last
+        reviewed, the download buttons, a few lines on the chart, how it adds up (a real table, its figures from
+        tools/chart_words.py), the catch and the ways round it (one may link to another chart, or hold a table of
+        month totals), the Savings Challenge Tracker's card under its "From" price (shown as the home page shows
+        prices, from content/prices.json) and a line for the 2027 pack, the questions (the guides' own component and
+        FAQPage markup), the related pages and the guidance line. The footer's AI line is the template's, as on every
+        page. No byline: Dom's name is only where it already was. The PDFs are plain links, so they open in the
+        browser's own viewer, with nothing to sign up for."""
+        c = self.pages[key]
         url = f"{self.base}{c['path']}"
         reviewed = f'<time datetime="{c["reviewed"]}">{long_date(c["reviewed"])}</time>'
         buttons = " ".join(
-            f'<a class="button{"" if n == 0 else " button-outline"}" href="{chart_words.path(key)}" '
-            f'type="application/pdf">{esc(c["buttons"][key])}</a>' for n, key in enumerate(chart_words.EDITIONS))
+            f'<a class="button{"" if n == 0 else " button-outline"}" href="{chart_words.path(c["chart"], ed)}" '
+            f'type="application/pdf">{esc(c["buttons"][ed])}</a>' for n, ed in enumerate(chart_words.EDITIONS))
         parts = [f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›'
                  f'</span> {esc(c["crumb"])}</nav>',
                  f'<p class="eyebrow">{esc(c["eyebrow"])}</p>', f'<h1>{esc(c["h1"])}</h1>',
+                 f'<p class="answer in-short"><strong>In short:</strong> {self.inline(c["in_short"])}</p>',
                  f'<p class="byline">Last reviewed {reviewed}</p>',
-                 f'<p class="answer">{self.inline(c["intro"])}</p>',
                  f'<p class="downloads">{buttons}</p>',
                  f'<p class="download-note">{esc(c["download_note"])}</p>',
                  "".join(f"<p>{self.inline(p)}</p>\n" for p in c["about_chart"]).rstrip("\n")]
         a = c["adds_up"]
-        rows = "".join(f'<tr><th scope="row">{w}</th><td>{chart_words.money("£", chart_words.total(w))}</td></tr>\n'
-                       for w in a["weeks"])
         head = "".join(f'<th scope="col">{esc(text)}</th>' for text in a["columns"])
         ident = slug(a["h2"])
         parts.append(f'<section id="{ident}">\n<h2 id="{ident}-heading">{esc(a["h2"])}</h2>\n'
                      f'<p>{self.inline(a["intro"])}</p>\n'
-                     f'<table class="adds-up" aria-labelledby="{ident}-heading">\n<thead>\n<tr>{head}</tr>\n</thead>\n'
-                     f'<tbody>\n{rows}</tbody>\n</table>\n<p>{self.inline(a["after"])}</p>\n</section>')
+                     + self.chart_table(a["columns"], self.adds_up_rows(c), f"{ident}-heading")
+                     + f'<p>{self.inline(a["after"])}</p>\n</section>')
         k = c["catch"]
         paras = "".join(f"<p>{self.inline(p)}</p>\n" for p in k["paras"])
-        items = "".join(f"<li>{self.inline(i)}</li>\n" for i in k["list"])
+        items = "".join(f"<li>{self.catch_item(c, i)}</li>\n" for i in k["list"])
         parts.append(f'<section id="{slug(k["h2"])}">\n<h2>{esc(k["h2"])}</h2>\n{paras}'
                      f'<ul class="bullets">\n{items}</ul>\n</section>')
         h = c["help"]
@@ -595,23 +594,66 @@ class Site:
                      f'<span class="from-note">{esc(self.prices["note"])}</span></p>\n'
                      f'{self.cards([h["product"]], current=c["path"], sizes="guide")}\n'
                      f'<p class="pack-line">{self.inline(h["pack"])}</p>\n</section>')
+        faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{self.inline(q["a"])}</p>\n' for q in c["faq"])   # 17r
+        parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
         m = c["more"]
-        guides = {g["path"]: g for g in self.guides}
-        more = "".join(f'<li><a href="{p}">{esc(guides[p]["h1"])}</a></li>' for p in m["pages"])
-        parts.append(f'<section class="related" id="{slug(m["h2"])}">\n<h2>{esc(m["h2"])}</h2>\n<ul>{more}</ul>\n'
-                     f'</section>')
+        titles = {g["path"]: g["h1"] for g in self.guides} | {self.pages[p]["path"]: self.pages[p]["h1"]
+                                                              for p in CHART_PAGES}
+        line = f'<p class="more-line">{self.inline(m["line"])}</p>\n' if m.get("line") else ""
+        more = "".join(f'<li><a href="{p}">{esc(titles[p])}</a></li>' for p in m["pages"])
+        parts.append(f'<section class="related" id="{slug(m["h2"])}">\n<h2>{esc(m["h2"])}</h2>\n{line}'
+                     f'<ul>{more}</ul>\n</section>')
         parts.append(f'<p class="guidance">{GUIDANCE}</p>')
         body = '<article class="guide chart wrap narrow">\n' + "\n".join(parts) + "\n</article>"
         org = {"@id": f"{self.base}/#organization"}
-        picture, _ = SHARE["chart"]
         article = {"@type": "Article", "headline": c["h1"], "description": c["description"], "inLanguage": c["lang"],
                    "datePublished": c["published"], "dateModified": c["reviewed"], "url": url,
-                   "mainEntityOfPage": url, "image": f"{self.base}{picture}", "author": org, "publisher": org}
+                   "mainEntityOfPage": url, "image": f"{self.base}{c['share']['picture']}", "author": org,
+                   "publisher": org}
         crumbs = {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{self.base}/"},
             {"@type": "ListItem", "position": 2, "name": c["crumb"], "item": url}]}
+        faq_ld = {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q["q"],
+             "acceptedAnswer": {"@type": "Answer", "text": LINK.sub(r"\1", q["a"])}} for q in c["faq"]]}
         return self.page(c["path"], c["title"], c["description"], body, lang=c["lang"],
-                         jsonld=self.jsonld(article, crumbs), og_type="article", current="guide", share="chart")
+                         jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
+                         share=(c["share"]["picture"], c["share"]["alt"]))
+
+    @staticmethod
+    def chart_table(columns: list[str], rows: list[tuple[str, str]], label: str, named: bool = False) -> str:
+        """A two-column table of figures on a chart's page, read out row by row: labelled by its heading's id, or
+        `named` by the words given."""
+        head = "".join(f'<th scope="col">{esc(text)}</th>' for text in columns)
+        body = "".join(f'<tr><th scope="row">{esc(a)}</th><td>{esc(b)}</td></tr>\n' for a, b in rows)
+        names = f'aria-label="{esc(label)}"' if named else f'aria-labelledby="{label}"'
+        return (f'<table class="adds-up" {names}>\n<thead>\n<tr>{head}</tr>\n</thead>\n'
+                f'<tbody>\n{body}</tbody>\n</table>\n')
+
+    @staticmethod
+    def adds_up_rows(c: dict) -> list[tuple[str, str]]:
+        """"How it adds up", worked out from tools/chart_words.py: the 52-week chart's running total after given weeks,
+        or the 1p chart's at the end of given months."""
+        a = c["adds_up"]
+        if "weeks" in a:
+            return [(str(w), chart_words.money("£", chart_words.total(w))) for w in a["weeks"]]
+        return [(chart_words.MONTHS[m - 1], chart_words.pounds("£", chart_words.through_month(m))) for m in a["months"]]
+
+    def catch_item(self, c: dict, item) -> str:
+        """One way round a chart's catch: its words, then (17r) the links to another chart's PDFs, or the table of the
+        1p chart's month totals."""
+        if isinstance(item, str):
+            return self.inline(item)
+        out = self.inline(item["text"])
+        if "downloads" in item:
+            d = item["downloads"]
+            out += "".join(f'<br><a class="chart-link" href="{chart_words.path(d["chart"], ed)}" '
+                           f'type="application/pdf">{esc(d["links"][ed])}</a>' for ed in chart_words.EDITIONS)
+        if item.get("table") == "months":
+            rows = [(name, chart_words.pounds("£", chart_words.pennies_total(chart_words.month_days(m))))
+                    for m, name in enumerate(chart_words.MONTHS, 1)]
+            out += "\n" + self.chart_table(item["columns"], rows, item["label"], named=True).rstrip("\n")
+        return out
 
     def about_photo(self) -> str:
         """About's photo, from `about_photo` in site.json: a file in assets/img/, with its words in `about_photo_alt`.
@@ -637,7 +679,7 @@ class Site:
     # ---- the other files -------------------------------------------------------------------------------------------
     def pages_with_dates(self) -> list[tuple[str, str]]:
         return ([("/", self.pages["home"]["updated"])] + [(g["path"], g["reviewed"]) for g in self.guides]
-                + [(self.pages[CHART]["path"], self.pages[CHART]["reviewed"])]                       # 17q
+                + [(self.pages[p]["path"], self.pages[p]["reviewed"]) for p in CHART_PAGES]          # 17q, 17r
                 + [("/about/", self.pages["about"]["updated"])])
 
     def sitemap(self) -> str:
@@ -656,9 +698,9 @@ class Site:
         guides = "\n".join(f"- [{g['h1']}]({self.base}{g['path']}): {g['summary']}" for g in self.guides)
         products = "\n".join(f"- {p['name']} ({p['format']})" + (f": {p['outcome']}" if p["outcome"] else "")
                              for p in self.products.values())
-        chart = self.pages[CHART]                  # 17q: the free chart
-        free = f"- [{chart['h1']}]({self.base}{chart['path']}): {chart['description']}"
-        return (f"# Brew & Paper\n\n> {c['llms_summary']}\n\n## Guides\n\n{guides}\n\n## Free printable\n\n{free}\n\n"
+        free = "\n".join(f"- [{self.pages[p]['h1']}]({self.base}{self.pages[p]['path']}): {self.pages[p]['description']}"
+                         for p in CHART_PAGES)               # 17q, 17r: the free charts
+        return (f"# Brew & Paper\n\n> {c['llms_summary']}\n\n## Guides\n\n{guides}\n\n## Free printables\n\n{free}\n\n"
                 f"## Our files\n\n{products}\n\n"
                 f"Every file is on our Etsy shop: {self.etsy('shop')}\n\n## About\n\n"
                 f"- [About Brew & Paper]({self.base}/about/): who we are, how the files work, how we use AI, and "
@@ -758,7 +800,8 @@ def build(out: Path = DOCS, root: Path = ROOT) -> Path:
     write(out, "/", site.home())
     for g in site.guides:
         write(out, g["path"], site.guide(g))
-    write(out, site.pages[CHART]["path"], site.chart_page())          # 17q
+    for key in CHART_PAGES:                                            # 17q, 17r
+        write(out, site.pages[key]["path"], site.chart_page(key))
     write(out, "/about/", site.about())
     write(out, "/404.html", site.not_found())
     write(out, "/sitemap.xml", site.sitemap())

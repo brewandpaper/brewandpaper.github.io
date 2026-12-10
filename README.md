@@ -74,12 +74,14 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   true. They're the only prices on the site, with one more since 17q: under `products`, the Savings Challenge
   Tracker's, shown as "From …" on the free chart's page. It's the launch price, £3.49 until 31 January 2027; change
   it here when the listing's price changes.
-- `assets/charts/` (17q): the free 52-week savings chart for 2027, `52-week-savings-challenge-2027-uk-a4.pdf` and
-  `52-week-savings-challenge-2027-us-letter.pdf`, one fillable page each, with the page's share picture
-  `assets/og-52-week-savings-challenge.png`. `tools/make_chart.py --brand …` makes all three (it needs reportlab,
-  fontTools, Pillow and pypdfium2); the words and arithmetic are in `tools/chart_words.py`, which the page's table
-  reads too. As with the checklists, a fingerprint in each PDF fails a test when they change and the charts haven't
-  been made again. The page is `content/pages/52-week-savings-challenge.json`.
+- `assets/charts/` (17q, 17r): the free savings charts for 2027, one fillable page each in two editions (A4 in
+  pounds, US Letter in dollars): the 52-week chart, its reverse, and the 1p chart (the US one titled "365-Day Penny
+  Challenge"), with each chart page's share picture, `assets/og-52-week-savings-challenge.png` and
+  `assets/og-1p-savings-challenge.png`. `tools/make_chart.py --brand …` makes them all (it needs reportlab, fontTools,
+  Pillow and pypdfium2); the words and arithmetic are in `tools/chart_words.py` (`CHARTS`), which the pages' tables
+  read too. As with the checklists, a fingerprint in each PDF fails a test when they change and the charts haven't
+  been made again. The pages are `content/pages/52-week-savings-challenge.json` and `1p-savings-challenge.json`
+  (`CHART_PAGES` in build.py); each opens with an "In short" line and ends with its questions (FAQPage markup).
 - `assets/checklists/`: each guide's free printable checklist (17l), `brew-and-paper_<guide>_checklist.pdf`, one or
   two pages, A4 (the US guide's US Letter), in the guide's own words. `tools/make_checklists.py --brand …` makes
   them (it needs reportlab and fontTools; the build doesn't). Each file carries a fingerprint of the words it was

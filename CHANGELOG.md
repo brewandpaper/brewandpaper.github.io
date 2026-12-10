@@ -2,6 +2,32 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 10 December 2026: the 1p challenge's page and chart, the reverse 52-week chart, and the flaky calculator test (prompt 17r)
+
+- **The flaky test:** the debt calculator's font test sometimes read no fonts at all for the results it had just
+  written. DevTools reports a node's fonts from the layout as it stands and doesn't lay the page out first, so a
+  paragraph added a moment before had no fonts yet. `tests/browser.py`'s `fonts_drawing` now makes the browser lay the
+  node out (and waits for its fonts) before asking. No retry, skip or longer wait; 20 runs in a row pass.
+- **The reverse 52-week chart:** `/assets/charts/52-week-savings-challenge-2027-reverse-uk-a4.pdf` and
+  `-reverse-us-letter.pdf`, the 17q chart's design with the weeks from £52 down to £1 (the first four weeks £202, the
+  last four £10, still 1,378), HQ's title, line and tip. Linked under "way one" on the 52-week page.
+- **The 1p chart:** `/assets/charts/1p-savings-challenge-2027-uk-a4.pdf` (A4, pence and pounds) and
+  `penny-savings-challenge-2027-us-letter.pdf` (US Letter, cents and dollars, "365-Day Penny Challenge 2027"). One
+  page each: a column for each month, a row for each day, each day's amount (7.5 pt) and a 4.5 mm tick box, and each
+  month's total under its column (£4.96 to £108.50; £667.95 in all). 367 fields in date order; about 205 KB each.
+- **The 1p page:** `/1p-savings-challenge/`, the 52-week page's layout: "In short", the two download buttons, how it
+  adds up (March £40.95 to December £667.95), "The catch, and three ways round it" (the twelve month totals in a
+  table), the Savings Challenge Tracker (what its Penny a day tracker does, said plainly), questions and answers,
+  the related pages. Its own share picture. In the sitemap (14 pages) and llms.txt.
+- **Both chart pages:** an "In short" answer with the figures straight under the h1, and three questions near the
+  foot in the guides' FAQ layout and FAQPage markup. The 52-week page links to the 1p page ("Prefer pennies? Try the
+  1p challenge."), and so do the money and savings guides. `build.py`'s `chart_page` builds both from
+  `CHART_PAGES`.
+- Tests (`tests/test_chart.py`, 29): the arithmetic of all three charts (the reverse's 202, 10 and 1,378; the 1p's
+  365 amounts, 12 month totals, 667.95 and £72.60), every PDF's paper, title, language, fonts, fields and margins, the
+  words and every amount in each PDF, the In-short lines and questions (words, figures and markup), the reverse
+  links, the month table and the links to both pages.
+
 ## 10 December 2026: a free 52-week savings chart for 2027, and its page (prompt 17q)
 
 - **The chart:** one fillable page in two editions, `/assets/charts/52-week-savings-challenge-2027-uk-a4.pdf` (A4,

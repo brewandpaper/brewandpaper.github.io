@@ -412,6 +412,12 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .pack-line { margin-top: var(--s3); }
 .free-line { margin: var(--s3) 0 0; }
 .top-line { font-weight: 600; }
+/* 17r: the reverse chart's two links under its way round the catch, the 1p chart's month totals in a list, and the
+   1p challenge's line above the related pages; each link on a line of its own, tall enough to tap */
+.chart-link { display: inline-block; padding: 0.3rem 0; font-weight: 600; text-wrap: balance; }
+.bullets .adds-up { margin-top: var(--s1); }
+.more-line { font-weight: 600; }
+.top-line a { display: inline-block; margin-right: var(--s2); }
 @media print {
   .downloads, .download-note { display: none; }
 }

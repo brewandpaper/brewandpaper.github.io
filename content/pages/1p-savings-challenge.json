@@ -1,0 +1,90 @@
+{
+  "_comment": "17r: the free 1p savings chart's page. The chart's own words and arithmetic are in tools/chart_words.py; the tables' figures are worked out from it, never typed.",
+  "path": "/1p-savings-challenge/",
+  "lang": "en-GB",
+  "title": "1p Savings Challenge 2027: Free Printable Chart",
+  "description": "A free printable 1p savings challenge chart for 2027. Save 1p on 1 January and £3.65 on 31 December, and you'll have £667.95. Print and start. No sign-up.",
+  "eyebrow": "Free printable · A4 and US Letter",
+  "crumb": "1p savings challenge",
+  "h1": "The 1p savings challenge for 2027, with a free printable chart",
+  "in_short": "the 1p savings challenge means saving 1p on 1 January, 2p on 2 January and so on, up to £3.65 on 31 December. Over the 365 days of 2027 you'll save £667.95, and December alone comes to £108.50. A free printable chart is below.",
+  "chart": "1p",
+  "buttons": {
+    "uk": "Download the UK chart (A4, £)",
+    "us": "Download the US penny challenge chart (US Letter, $)"
+  },
+  "download_note": "No sign-up. Free for your own household. To share it, please link to this page.",
+  "about_chart": [
+    "The chart is one page, with a column for each month and a row for each day. Each day has its amount and a box to tick, and each month's total sits at the foot of its column. Fill in the two lines and tick the boxes on screen, or print it at actual size and use a pen.",
+    "The US chart is the same challenge in cents, the 365-day penny challenge, and it adds up to $667.95."
+  ],
+  "adds_up": {
+    "h2": "How it adds up",
+    "intro": "Each day costs 1p more than the day before, so the amounts start tiny and most of the saving happens later in the year:",
+    "columns": [
+      "By the end of",
+      "You've saved"
+    ],
+    "months": [
+      3,
+      6,
+      9,
+      12
+    ],
+    "after": "By the end of June you've saved £164.71, about a quarter of the total. The second half of the year saves the other £503.24."
+  },
+  "catch": {
+    "h2": "The catch, and three ways round it",
+    "paras": [
+      "Because each day costs a little more, the end of the year asks the most. December costs £108.50, more than January to April put together (£72.60), just as Christmas costs arrive.",
+      "There are three ways round it:"
+    ],
+    "list": [
+      "Do it in reverse. Start at £3.65 on 1 January and save 1p less each day. You still save £667.95, and December costs just £4.96.",
+      {
+        "text": "If you're paid monthly, skip the daily saving and move each month's total on payday:",
+        "table": "months",
+        "columns": [
+          "Month",
+          "Move on payday"
+        ],
+        "label": "Each month's total"
+      },
+      "Tick any box you can afford that day, in any order, until they're all ticked. On a tight day, tick a 3p box; on a good one, a £3 box."
+    ]
+  },
+  "help": {
+    "h2": "Want it to add up for you?",
+    "intro": "Our Savings Challenge Tracker is a spreadsheet for Excel and Google Sheets. Its Penny a day tracker has 365 squares that colour themselves in, in order, as you log what you've saved, with the 52-week challenge and four more alongside. It fills in by your total rather than by date, so it suits the challenge done in order or monthly.",
+    "product": "savings-challenge-tracker",
+    "pack": "Prefer to colour in as you save? Our 2027 Savings Challenge pack has eight savings challenges to colour in: [the UK edition (A4)](etsy:savings-challenge-pack-uk) or [the US edition (US Letter)](etsy:savings-challenge-pack-us)."
+  },
+  "faq": [
+    {
+      "q": "How much does the 1p challenge save in a year?",
+      "a": "£667.95 over the 365 days of 2027: 1p on 1 January, rising by 1p a day to £3.65 on 31 December."
+    },
+    {
+      "q": "How much is December in the 1p challenge?",
+      "a": "£108.50, the most of any month. January is £4.96, and the reverse challenge swaps the two."
+    },
+    {
+      "q": "Can I do the 1p challenge monthly?",
+      "a": "Yes. Move each month's total on payday instead of saving every day, from £4.96 in January to £108.50 in December."
+    }
+  ],
+  "more": {
+    "h2": "More on savings challenges",
+    "pages": [
+      "/52-week-savings-challenge/",
+      "/savings-challenges/",
+      "/money/"
+    ]
+  },
+  "share": {
+    "picture": "/assets/og-1p-savings-challenge.png",
+    "alt": "The free 1p savings chart for 2027: one page with a column for each month, each day's amount and a box to tick, and each month's total."
+  },
+  "published": "2026-12-10",
+  "reviewed": "2026-12-10"
+}

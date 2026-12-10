@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import (BUDGET_PAGE, CHART_PAGE, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
+from test_site import (BUDGET_PAGE, CHART_PAGES, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
                        PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
                        Page, build_into)
 
@@ -200,7 +200,7 @@ class Design(unittest.TestCase):
             home = '<a class="logo" href="/" aria-current="page">' in raw
             # 17q: the free chart's page sits with the guides, in a guide's layout
             self.assertEqual((home, guides, about),
-                             (name == "index.html", name in GUIDES or name == CHART_PAGE, name == "about/index.html"),
+                             (name == "index.html", name in GUIDES or name in CHART_PAGES, name == "about/index.html"),
                              name)
             self.assertEqual(raw.count("aria-current="), 0 if name == "404.html" else 1, name)
         self.assertRegex(self.css, r"\.site-nav a\[aria-current\] \{ text-decoration: underline;")
@@ -317,7 +317,7 @@ class Design(unittest.TestCase):
                 self.assertIn('<a class="button" href="https://brewandpaper.etsy.com/listing/', action, name)
                 self.assertEqual(card.count('class="button"'), 1, name)
         # 17q: and the Savings Challenge Tracker's card on the free chart's page
-        self.assertEqual(cards, PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides) + 1)
+        self.assertEqual(cards, PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides) + 2)
         self.assertEqual(waiting, set(), "17f: HQ gave the Debt Payoff Tracker's sentence")
         self.assertIn("grid-template-rows: subgrid; grid-row: span 7; }", self.css)
         self.assertIn(".card-text { display: contents; }", self.css)
