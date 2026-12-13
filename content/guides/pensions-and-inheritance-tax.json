@@ -67,6 +67,16 @@
     {"q": "Is there anything to do before April 2027?", "a": "Make your list, check your nomination forms, and tell someone where to find them."},
     {"q": "Where can I read the official rules?", "a": "The government's policy paper is listed in the sources below. HMRC says it will publish tools to help executors by April 2027."}
   ],
+  "notice": {
+    "heading": "About this guide",
+    "paras": [
+      "This guide gives general information about how pensions will count towards inheritance tax from April 2027, based on the government's published guidance as it stood on the date this page was last reviewed. It isn't tax, legal or financial advice, and it doesn't take account of your own circumstances.",
+      "The details may still change before April 2027. For your own situation, speak to a regulated financial adviser or a solicitor.",
+      "Brew & Paper isn't connected to HMRC or the government, and isn't endorsed by them.",
+      "We take care to keep this page accurate and up to date, but we can't accept responsibility for decisions made only on the strength of it. Nothing here limits any liability that can't be limited by law.",
+      "Spotted something out of date? Message us through [our Etsy shop](https://brewandpaper.etsy.com) and we'll check it and put it right."
+    ]
+  },
   "related": ["/what-exists-register/", "/getting-your-affairs-in-order/"],
   "sources": [
     {"text": "GOV.UK: Inheritance Tax: unused pension funds and death benefits (policy paper)", "url": "https://www.gov.uk/government/publications/inheritance-tax-unused-pension-funds-and-death-benefits/inheritance-tax-unused-pension-funds-and-death-benefits", "checked": "2026-12-06"},

@@ -1,0 +1,234 @@
+{
+  "order": 10,
+  "path": "/making-tax-digital/",
+  "lang": "en-GB",
+  "title": "Making Tax Digital for Income Tax: will it affect you?",
+  "description": "Sole traders and landlords with income over £20,000 will need digital records and quarterly updates to HMRC. Who's affected, when, and who's exempt.",
+  "summary": "Who needs to use Making Tax Digital for Income Tax, from when, who's exempt, and what to do now.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "Making Tax Digital",
+  "h1": "Making Tax Digital for Income Tax: will it affect you?",
+  "answer": "Making Tax Digital for Income Tax means keeping your business or rental records in software and sending HMRC a short update every three months, as well as your yearly tax return. It applies to sole traders and landlords whose income from self-employment and property, before expenses, is over £50,000 (from April 2026), over £30,000 (from April 2027) or over £20,000 (from April 2028). Wages and pensions don't count. Some people are exempt, including people who can't reasonably use software because of their age, health or disability.",
+  "print_line": "Print this guide, or download our [free one-page year at a glance](/assets/charts/making-tax-digital-first-year-2027-uk-a4.pdf).",
+  "sections": [
+    {
+      "h2": "Who needs to use it, and when",
+      "style": "bullets",
+      "list": [
+        "From 6 April 2026, if your qualifying income on your 2024 to 2025 tax return was over £50,000.",
+        "From 6 April 2027, if it was over £30,000 on your 2025 to 2026 tax return. That's the return due by 31 January 2027.",
+        "From 6 April 2028, if it was over £20,000 on your 2026 to 2027 tax return.",
+        "If your qualifying income is £20,000 or less, you're exempt and don't need to do anything for now."
+      ]
+    },
+    {
+      "h2": "Check where you stand",
+      "checker": {
+        "intro": "A quick check using your own figures. It works in your browser and doesn't save or send anything.",
+        "question": "Do you get any income from self-employment or from renting out property?",
+        "yes": "Yes",
+        "no": "No",
+        "years": [
+          "6 April 2024 to 5 April 2025 (the tax return due by 31 January 2026)",
+          "6 April 2025 to 5 April 2026 (the tax return due by 31 January 2027)",
+          "6 April 2026 to 5 April 2027 (this tax year: an estimate is fine)"
+        ],
+        "fields": {
+          "self_employment": "Self-employment income, before expenses (£)",
+          "property": "Your share of property income, before expenses (£)"
+        },
+        "hint": "Leave a year blank if you don't know it. Started part-way through a year? HMRC scales your income up to a full year: divide it by the months you traded and multiply by 12.",
+        "notice": "A quick check, not an official decision. Only HMRC can decide whether you need to use Making Tax Digital or whether you're exempt.",
+        "button": "Check",
+        "next": {
+          "heading": "What to do next",
+          "lines": [
+            "[Choose your software](https://www.gov.uk/guidance/find-software-that-works-with-making-tax-digital-for-income-tax). GOV.UK has a tool to help you find it.",
+            "[Sign up for Making Tax Digital for Income Tax](https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax) before your start date.",
+            "Put the four quarterly deadlines in your diary: 7 August, 7 November, 7 February and 7 May."
+          ]
+        },
+        "exempt": {
+          "heading": "Could you be exempt?",
+          "link": "https://www.gov.uk/guidance/find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax",
+          "boxes": [
+            {
+              "label": "I'm dealing with the tax of someone who has died, as their executor or personal representative.",
+              "line": "GOV.UK says personal representatives are automatically exempt in that role. Any outstanding tax returns still need to be sent."
+            },
+            {
+              "label": "My 2024 to 2025 tax return claimed Married Couple's Allowance or Blind Person's Allowance.",
+              "line": "You may be automatically exempt. GOV.UK says this exemption lasts beyond April 2027."
+            },
+            {
+              "label": "I can't deal with HMRC myself, and someone acts for me under a power of attorney or as a court-appointed deputy.",
+              "line": "You may be automatically exempt. Check the conditions on GOV.UK."
+            },
+            {
+              "label": "My age, health or disability, my religious beliefs, or having no internet at home and nowhere suitable nearby make it unreasonable for me to use software.",
+              "line": "You can apply for a digital exclusion exemption by phone or in writing. HMRC aims to reply within 28 days, and a friend, family member or agent can apply for you. HMRC decides each case individually."
+            }
+          ]
+        },
+        "print": "Print my result",
+        "note": "A quick check, not an official decision. It doesn't cover living outside the UK, partnerships, trusts, averaging relief or foster care income. Before you act, or decide not to, check GOV.UK or ask HMRC or an accountant. Guidance only, not tax advice. Facts checked against GOV.UK on {reviewed}.",
+        "no_script": "Turn on JavaScript to use the checker, or read the dates above."
+      }
+    },
+    {
+      "h2": "What counts as qualifying income",
+      "paras": [
+        "Qualifying income is your income from self-employment and property before any expenses are taken off: your turnover, not your profit. If you have more than one source, add them together."
+      ],
+      "sublists": [
+        {
+          "h3": "Counts",
+          "list": [
+            "Money from self-employment, before expenses",
+            "Rent from property in the UK, and from property abroad if you were UK resident",
+            "Your share of the rent from a property you own with someone else"
+          ]
+        },
+        {
+          "h3": "Doesn't count",
+          "list": [
+            "Wages from a job",
+            "The State Pension and private pensions",
+            "Dividends",
+            "Your share of a partnership's profit, though it still goes on your tax return",
+            "Income covered by qualifying care relief, for foster and kinship carers"
+          ]
+        }
+      ],
+      "after": [
+        "HMRC's own examples help. £25,000 of rent plus £27,000 from self-employment makes £52,000. A property that earns £50,000, owned equally by two people, gives each of them £25,000. And a retired couple who own two flats together that bring in £44,000 of rent a year would each have £22,000, so both would join in April 2028 if their 2026 to 2027 tax returns showed that. Their pensions don't count."
+      ]
+    },
+    {
+      "h2": "What you'll need to do",
+      "style": "bullets",
+      "list": [
+        "Keep your income and expenses in software that works with Making Tax Digital. You can keep using a spreadsheet if you add bridging software, which connects to it and sends your updates.",
+        "Send HMRC a quarterly update by 7 August, 7 November, 7 February and 7 May. Each one is a summary of your income and expenses for three months. It isn't a tax bill.",
+        "Send your tax return and pay any tax you owe by 31 January after the end of the tax year, as now. The government plans to require the return to be sent through your software too.",
+        "Your first year is gentler. If you join in April 2026 or April 2027, there are no penalty points for late quarterly updates in your first tax year. After that, each missed deadline earns a point. Once you reach four points, there's a £200 penalty every time you miss another deadline."
+      ]
+    },
+    {
+      "h2": "Who doesn't have to use it",
+      "style": "bullets",
+      "list": [
+        "Anyone whose qualifying income is £20,000 or less.",
+        "Personal representatives, such as executors, dealing with the tax of someone who has died. Any outstanding tax returns still need to be sent.",
+        "People who can't deal with HMRC themselves and have a power of attorney, or a court-appointed deputy, acting for them. GOV.UK sets out the conditions.",
+        "People whose 2024 to 2025 tax return claimed Married Couple's Allowance or Blind Person's Allowance. GOV.UK says this exemption lasts beyond April 2027.",
+        "People who are digitally excluded. This means it isn't reasonable for you to use software because of your age, health or disability, because of your religious beliefs, or because there's no internet at your home or business and nowhere suitable nearby. You have to apply for this one. HMRC decides each case individually. It won't accept, on their own, that you've always used paper, that you don't know the software, that you have few records, or that it would cost more time or money."
+      ],
+      "after": [
+        "To apply for the digital exclusion exemption, contact HMRC by phone or in writing. If you write, use the title “Making Tax Digital for Income Tax — digitally excluded application”. HMRC aims to reply within 28 days. A friend, family member or agent can apply for you. If you're exempt, you still send a Self Assessment tax return as normal. If the reason stops applying, tell HMRC within 3 months."
+      ]
+    },
+    {
+      "h2": "Helping an older parent or relative",
+      "paras": [
+        "If someone you love might be affected, start by working out their qualifying income together, remembering that pensions don't count. If they can't reasonably use software, you can apply for the digital exclusion exemption for them. If they're not exempt, an accountant or bookkeeper can act as their agent and send the updates for them, or you could help them set up simple software and do each quarterly update together over a brew. Keep any letters from HMRC together in one place, so nothing gets missed."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a 20-minute quarterly catch-up",
+    "intro": "Four times a year, in the weeks after each quarter ends:",
+    "steps": [
+      "Make a brew and gather the last three months' bank statements, invoices and receipts.",
+      "Check every bit of income and every expense is in your software or spreadsheet.",
+      "Send the quarterly update, and write down the date you sent it.",
+      "Note anything to ask your accountant before the tax return."
+    ],
+    "after": "Doing it soon after each quarter ends means the 7th never sneaks up on you."
+  },
+  "faq": [
+    {
+      "q": "Is Making Tax Digital a new tax?",
+      "a": "No. It changes how you keep records and report to HMRC. The quarterly updates aren't tax bills, and the tax you owe is still due by 31 January."
+    },
+    {
+      "q": "Do I still need to send a tax return?",
+      "a": "Yes. You send it after the end of each tax year, by 31 January, as now."
+    },
+    {
+      "q": "Can I keep using my spreadsheet?",
+      "a": "Yes, with bridging software that connects to it and sends your updates."
+    },
+    {
+      "q": "Does my State Pension count?",
+      "a": "No. Pensions, wages and dividends aren't qualifying income."
+    },
+    {
+      "q": "I own a rental flat with my husband. Whose income is it?",
+      "a": "Each of you counts your own share of the rent, before expenses."
+    },
+    {
+      "q": "Where can I check for certain?",
+      "a": "GOV.UK has HMRC's own guidance on who needs to use it and who's exempt. Both are listed in the sources below. If you have an accountant, ask them too."
+    }
+  ],
+  "notice": {
+    "heading": "About this guide and checker",
+    "paras": [
+      "This guide and checker give general information about Making Tax Digital for Income Tax, based on HMRC's guidance on GOV.UK as it stood on the date this page was last reviewed. They aren't tax, legal or financial advice, and they don't take account of your own circumstances.",
+      "The checker works only from the figures you type in and doesn't cover every situation. Only HMRC can decide whether you need to use Making Tax Digital or whether you're exempt.",
+      "Rules, thresholds and dates can change. Before you act, or decide not to, check GOV.UK, or speak to HMRC, an accountant or a tax adviser.",
+      "Brew & Paper isn't connected to HMRC or the government, and isn't endorsed by them.",
+      "We take care to keep this page accurate and up to date, but we can't accept responsibility for decisions made only on the strength of it. Nothing here limits any liability that can't be limited by law.",
+      "Spotted something out of date? Message us through [our Etsy shop](https://brewandpaper.etsy.com) and we'll check it against GOV.UK and put it right."
+    ]
+  },
+  "related": [
+    "/money/",
+    "/first-budget/"
+  ],
+  "sources": [
+    {
+      "text": "GOV.UK: Find out if and when you need to use Making Tax Digital for Income Tax",
+      "url": "https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Work out your qualifying income for Making Tax Digital for Income Tax (last updated 11 September 2026)",
+      "url": "https://www.gov.uk/guidance/work-out-your-qualifying-income-for-making-tax-digital-for-income-tax",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Find out if you can get an exemption from Making Tax Digital for Income Tax (last updated 10 December 2026)",
+      "url": "https://www.gov.uk/guidance/find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Apply for an exemption from Making Tax Digital for Income Tax if you are digitally excluded",
+      "url": "https://www.gov.uk/guidance/apply-for-an-exemption-from-making-tax-digital-for-income-tax-if-you-are-digitally-excluded",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Choose the right software for Making Tax Digital for Income Tax (spreadsheets and bridging software)",
+      "url": "https://www.gov.uk/guidance/choose-the-right-software-for-making-tax-digital-for-income-tax",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Find software that's compatible with Making Tax Digital for Income Tax (tax return through software, agents)",
+      "url": "https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-income-tax",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Penalties for Making Tax Digital for Income Tax (last updated 19 November 2026)",
+      "url": "https://www.gov.uk/guidance/penalties-for-making-tax-digital-for-income-tax",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "HMRC: Ready, Steady, File, edition 3 (quarterly updates before the tax return)",
+      "url": "https://www.gov.uk/government/publications/edition-3-ready-steady-file/edition-3-ready-steady-file",
+      "checked": "2026-12-13"
+    }
+  ],
+  "published": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

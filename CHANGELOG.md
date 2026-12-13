@@ -2,6 +2,24 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 13 December 2026: the Making Tax Digital guide, its checker and year at a glance, and HQ's notices (prompts 17s and 17t)
+
+- A new guide, `/making-tax-digital/`, in HQ's words: who needs to use Making Tax Digital for Income Tax and when,
+  what counts, what to do, who's exempt and helping an older relative, with a quarterly catch-up routine, six
+  questions and eight sources (GOV.UK and HMRC's Ready, Steady, File). In the sitemap, llms.txt and the home page's
+  list. No product block and no "Short of time?" line; its print line links its own printable.
+- "Check where you stand": a checker in the page, from your own figures for three tax years, with HQ's results
+  ("From what you've entered, it looks as though…"), what to do next, four exemption lines, "Print my result" and a
+  note saying it's a quick check, not an official decision, with the date the facts were checked. It saves and sends
+  nothing.
+- "Making Tax Digital: your first year at a glance", a free one-page A4 printable: the four quarters with a line for
+  the date each update was sent, the tax return's tick box, "Your first year is gentler" and the 20-minute catch-up.
+- "About this guide" notices on the Making Tax Digital and pensions guides, above the guidance line, and two more lines
+  under the debt calculator (responsibility, and MoneyHelper).
+- Tests: the checker's logic under Node and in the browser, and guards against phrases such as "HMRC approved", any
+  picture named after HMRC or the Crown, a guide without "Last reviewed" or a source without its checked date, with a
+  warning once the Making Tax Digital page is more than 92 days unreviewed.
+
 ## 10 December 2026: the pensions guide's sources in the one style (HQ's prompt 20f, answer 6)
 
 - The pensions guide's six source labels read "Publisher: Title" ("GOV.UK: Technical note: Inheritance Tax on pensions

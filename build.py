@@ -65,6 +65,11 @@ SHARE_LINE = "Know someone who'd find this useful? Send them this page."
 # typed in never leave the browser. 17m: Cloudflare Web Analytics' beacon, on every page, is the one exception: its
 # script from static.cloudflareinsights.com, and its count of the visit to cloudflareinsights.com
 CALCULATOR_JS = "/assets/debt-calculator.js"
+# 17s: the Making Tax Digital checker, the second page with JavaScript, under the same policy: nothing sent or saved
+CHECKER_JS = "/assets/mtd-checker.js"
+# 17s: what a checker's typed amount may look like, for the browser to check before the script reads it: figures,
+# with an optional £ and commas or spaces between them, and an optional decimal part
+CHECKER_AMOUNT = r"\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*"
 CALCULATOR_CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; "
                   "connect-src https://cloudflareinsights.com; form-action 'none'; base-uri 'none'; object-src 'none'; "
                   "frame-src 'none'")
@@ -269,15 +274,16 @@ class Site:
         return org
 
     def page(self, path: str, title: str, description: str, body: str, lang: str = "en-GB", jsonld: str = "",
-             og_type: str = "website", index: bool = True, current: str = "", script: bool = False,
+             og_type: str = "website", index: bool = True, current: str = "", script: bool | str = False,
              share: str | tuple = "default") -> str:
         """A whole page. Until the site is launched every page says noindex; the not-found page always does.
         `current` marks where the reader is in the header: "home", "guide" or "about". `script` is for the page with
         the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing."""
         if len(title) > 60 or len(description) > 155:          # 17a; 17k: no page is let past
             raise ValueError(f"{path}: the title ({len(title)}) or description ({len(description)}) is too long")
+        script = CALCULATOR_JS if script is True else script        # 17s: or the checker's
         head = (f'<meta http-equiv="Content-Security-Policy" content="{CALCULATOR_CSP}">\n'
-                f'<script src="{CALCULATOR_JS}" defer></script>\n') if script else ""
+                f'<script src="{script}" defer></script>\n') if script else ""
         robots = "" if self.config["launched"] and index else '<meta name="robots" content="noindex">\n'
         canonical = f"{self.base}{path}"
         social = "".join(f' <span aria-hidden="true">·</span> <a href="{esc(self.config[key])}" rel="noopener">'
@@ -365,7 +371,9 @@ class Site:
 
     def callout(self, g: dict) -> str:
         """The slim line near the top of a guide for someone short of time: the guide's first product and its link.
-        A product sold as two editions names both."""
+        A product sold as two editions names both. 17s: a guide with no product block has none."""
+        if not g.get("help"):
+            return ""
         p = self.products[g["help"]["products"][0]]
         name = esc(p["name"]) + ("," if "," in p["name"] else "")
         first, *more = p["links"]
@@ -383,7 +391,15 @@ class Site:
         name = g["slug"] if g["slug"].endswith("checklist") else f"{g['slug']}_checklist"
         return f"{CHECKLISTS}/brew-and-paper_{name}.pdf"
 
+    @staticmethod
+    def has_checklist(g: dict) -> bool:
+        """17s: a guide with its own print line (and its own printable) has no checklist PDF from
+        tools/make_checklists.py."""
+        return not g.get("print_line")
+
     def checklist_button(self, g: dict) -> str:
+        if not self.has_checklist(g):          # 17s: the guide's own print line, linking its own printable
+            return f'<p class="print-line">{self.inline(g["print_line"])}</p>'
         return (f'<p class="checklist-pdf"><a class="button button-outline" href="{self.checklist_path(g)}">'
                 f'{PRINT_CHECKLIST}</a></p>')
 
@@ -411,7 +427,7 @@ class Site:
                  self.checklist_button(g),
                  f'<p class="answer">{self.inline(g["answer"])}</p>',
                  *([f'<p class="top-line">{self.inline(g["top_line"])}</p>'] if g.get("top_line") else []),  # 17q
-                 f'<p class="print-tip">{esc(PRINT_TIP)}</p>',
+                 *([f'<p class="print-tip">{esc(PRINT_TIP)}</p>'] if self.has_checklist(g) else []),
                  f'<nav class="toc" aria-label="On this page">\n<h2 class="toc-heading">On this page</h2>\n<ul>\n{toc}\n'
                  f'<li><a href="#questions">Questions and answers</a></li>\n</ul>\n</nav>',
                  self.callout(g)]
@@ -429,7 +445,15 @@ class Site:
                 body += '<ul class="checklist">\n' + "".join(
                     f'<li><label><input type="checkbox"> <span>{self.inline(i)}</span></label></li>\n'
                     for i in s["list"]) + "</ul>\n"
+            for sub in s.get("sublists", []):          # 17s: short lists under their own small headings
+                items = "".join(f"<li>{self.inline(i)}</li>\n" for i in sub["list"])
+                body += f'<h3>{esc(sub["h3"])}</h3>\n<ul class="bullets">\n{items}</ul>\n'
             body += "".join(f"<p>{self.inline(p)}</p>\n" for p in s.get("after", []))
+            if s.get("checker"):                      # 17s
+                body += self.checker(s["checker"], when(g["reviewed"]))
+                parts.append(f'<section class="checker" id="{slug(s["h2"])}">\n<h2>{esc(s["h2"])}</h2>\n{body}'
+                             f'</section>')
+                continue
             if s.get("calculator"):
                 body += self.calculator(s["calculator"])
                 parts.append(f'<section class="calculator" id="{slug(s["h2"])}">\n<h2>{esc(s["h2"])}</h2>\n{body}'
@@ -442,7 +466,8 @@ class Site:
                      f'<p>{self.inline(r["intro"])}</p>\n<ol>\n{steps}</ol>\n<p>{self.inline(r["after"])}</p>\n'
                      f'{self.checklist_button(g)}\n</section>')
         not_a_will = f'<p class="not-a-will">{esc(NOT_A_WILL)}</p>\n' if g.get("not_a_will") else ""
-        parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
+        if g.get("help"):           # 17s: a guide may have no product block
+            parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
                      f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}{self.quote(g)}'
                      f'{self.cards(g["help"]["products"], current=g["path"], sizes="guide")}\n</section>')
         # an answer's web addresses are links (17e), written [words](https://...) like any other
@@ -462,6 +487,8 @@ class Site:
             sources = f'<p>{esc(g["no_sources"])}</p>\n'
         parts.append(f'<section class="sources" id="sources">\n<h2>Sources</h2>\n{sources}'
                      f'<p class="reviewed">Last reviewed: {reviewed}</p>\n</section>')
+        if g.get("notice"):                     # 17t: on the pages that have one
+            parts.append(self.notice(g))
         parts.append(f'<p class="guidance">{GUIDANCE}</p>')
         body = '<article class="guide wrap narrow">\n' + "\n".join(parts) + "\n</article>"
         org = {"@id": f"{self.base}/#organization"}
@@ -478,7 +505,61 @@ class Site:
             for q in g["faq"]]}
         return self.page(g["path"], g["title"], g["description"], body, lang=g["lang"],
                          jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
-                         script=any(s.get("calculator") for s in g["sections"]))
+                         script=(CALCULATOR_JS if any(s.get("calculator") for s in g["sections"]) else
+                                 CHECKER_JS if any(s.get("checker") for s in g["sections"]) else False))
+
+    def notice(self, g: dict) -> str:
+        """17t: "About this guide": a small heading and HQ's paragraphs, directly above the standard guidance line."""
+        n = g.get("notice")
+        if not n:
+            return ""
+        paras = "".join(f"<p>{self.inline(p)}</p>\n" for p in n["paras"])
+        return (f'<section class="notice" id="about-this-guide">\n<h2 class="notice-heading">{esc(n["heading"])}</h2>\n'
+                f'{paras}</section>')
+
+    def checker(self, c: dict, reviewed: str) -> str:
+        """The Making Tax Digital checker (17s, with 17t's notices), from a section's `checker`: its words, as HQ wrote
+        them. assets/mtd-checker.js shows the form, the years once the first answer is Yes, and the result in the
+        live region; "What to do next" and "Could you be exempt?" after a start date; and "Print my result". Written
+        hidden, so without JavaScript there's only the line saying to turn it on. The amounts have labels but no
+        names, and the page's policy refuses to send anything."""
+        if set(c["fields"]) != {"self_employment", "property"} or len(c["years"]) != 3:
+            raise ValueError("a checker needs its two fields and three tax years")
+        choices = "".join(f'<label class="checker-choice"><input type="radio" name="mtd-income" value="{value}"> '
+                          f'{esc(c[value])}</label>\n' for value in ("yes", "no"))
+        amount = (f'type="text" inputmode="decimal" autocomplete="off" pattern="{esc(CHECKER_AMOUNT)}" '
+                  f'aria-describedby="mtd-hint"')
+        years = "".join(
+            f'<fieldset class="checker-year">\n<legend>{esc(year)}</legend>\n<div class="calc-fields">\n'
+            + "".join(f'<p class="calc-field checker-field"><label for="mtd-{n}-{key}">{esc(label)}</label>'
+                      f'<input id="mtd-{n}-{key}" {amount} data-field="{key}"></p>\n'
+                      for key, label in c["fields"].items())
+            + "</div>\n</fieldset>\n" for n, year in enumerate(c["years"], start=1))
+        lines = "".join(f"<li>{self.inline(line)}</li>\n" for line in c["next"]["lines"])
+        boxes = "".join(
+            f'<li><label><input type="checkbox" aria-controls="mtd-exempt-{n}"> <span>{esc(b["label"])}</span></label>\n'
+            f'<p class="checker-exempt-line" id="mtd-exempt-{n}" hidden><a href="{esc(c["exempt"]["link"])}" '
+            f'rel="noopener">{esc(b["line"])}</a></p></li>\n' for n, b in enumerate(c["exempt"]["boxes"], start=1))
+        return (f'<p>{esc(c["intro"])}</p>\n'
+                f'<noscript><p class="calc-no-script">{esc(c["no_script"])}</p></noscript>\n'
+                f'<form class="calc checker-form" id="mtd-checker" hidden>\n'
+                f'<fieldset class="checker-question">\n<legend>{esc(c["question"])}</legend>\n'
+                f'<div class="checker-choices">\n{choices}</div>\n</fieldset>\n'
+                f'<div class="checker-years" hidden>\n{years}'
+                f'<p class="checker-hint" id="mtd-hint">{esc(c["hint"])}</p>\n</div>\n'
+                f'<p class="checker-notice">{esc(c["notice"])}</p>\n'
+                f'<p class="calc-go checker-go" hidden><button type="submit" class="button">{esc(c["button"])}'
+                f'</button></p>\n'
+                f'<div class="calc-results checker-results" aria-live="polite"></div>\n'
+                f'<div class="checker-after" hidden>\n'
+                f'<h3 class="checker-next-heading">{esc(c["next"]["heading"])}</h3>\n'
+                f'<ul class="checker-next">\n{lines}</ul>\n'
+                f'<fieldset class="checker-exempt">\n<legend>{esc(c["exempt"]["heading"])}</legend>\n'
+                f'<ul class="checker-boxes">\n{boxes}</ul>\n</fieldset>\n</div>\n'
+                f'<p class="checker-print-action" hidden><button type="button" class="button button-outline">'
+                f'{esc(c["print"])}</button></p>\n'
+                f'<p class="calc-note checker-note">{esc(c["note"].format(reviewed=reviewed))}</p>\n</form>\n'
+                f'<div class="checker-print" id="checker-print"></div>\n')
 
     @staticmethod
     def quote(g: dict) -> str:
@@ -522,7 +603,9 @@ class Site:
                 + field("debt-extra", "extra", c["extra"], "calc-field calc-extra")
                 + f'<p class="calc-go"><button type="submit" class="button">{esc(c["compare"])}</button></p>\n'
                 f'<div class="calc-results" aria-live="polite"></div>\n'
-                f'<p class="calc-note">{esc(c["note"])}</p>\n</form>\n')
+                f'<p class="calc-note">{esc(c["note"])}</p>\n'
+                + "".join(f'<p class="calc-note">{self.inline(p)}</p>\n' for p in c.get("after_note", []))   # 17t
+                + '</form>\n')
 
     def about(self) -> str:
         c = self.pages["about"]

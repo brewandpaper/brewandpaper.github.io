@@ -245,21 +245,22 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .share { font-weight: 700; margin-top: var(--s4); }
 
 /* a checklist's tick boxes: real ones. The whole line is the label, so it is all there to tap, 44 px tall or more */
-.checklist { list-style: none; padding-left: 0; }
+.checklist, .checker-boxes { list-style: none; padding-left: 0; }   /* 17s: and the checker's "Could you be exempt?" */
 .checklist label { display: flex; align-items: flex-start; gap: 0.75rem; min-height: var(--tap); padding: 0.45rem 0;
   cursor: pointer; }
-.checklist input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center;
+.checklist input, .checker-boxes input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-content: center;
   width: 1.5rem; height: 1.5rem; margin: 0.15rem 0 0; background: var(--white); border: 2px solid var(--green);
   border-radius: 0.25rem; cursor: pointer; }
-.checklist input::before { content: ""; width: 0.9rem; height: 0.9rem; background: var(--white); transform: scale(0);
+.checklist input::before, .checker-boxes input::before { content: ""; width: 0.9rem; height: 0.9rem; background: var(--white); transform: scale(0);
   clip-path: polygon(13% 50%, 0 64%, 39% 100%, 100% 20%, 86% 8%, 37% 71%); }
 .checklist input:checked { background: var(--green); }
-.checklist input:checked::before { transform: scale(1); }
-.checklist input:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
+.checker-boxes input:checked { background: var(--green); }
+.checklist input:checked::before, .checker-boxes input:checked::before { transform: scale(1); }
+.checklist input:focus-visible, .checker-boxes input:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
 
 /* plain bullets (17i), for a list that explains rather than one to tick off */
-.bullets { padding-left: 1.4rem; }
-.bullets li { margin: var(--s1) 0; }
+.bullets, .checker-next { padding-left: 1.4rem; }
+.bullets li, .checker-next li { margin: var(--s1) 0; }
 
 /* the debt calculator (17j). Each debt is a white panel of four fields, two by two at every width, so a phone's is as
    short as it can be; a field's words sit above its box, and boxes line up whatever the length of the words. A box is
@@ -420,4 +421,59 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .top-line a { display: inline-block; margin-right: var(--s2); }
 @media print {
   .downloads, .download-note { display: none; }
+}
+/* 17s: the Making Tax Digital guide's print line, which links its free year at a glance */
+.print-line { margin: 0 0 var(--s3); }
+.ritual .print-line { margin: var(--s2) 0 var(--s1); }
+/* 17s: the Making Tax Digital checker, in the debt calculator's look (.calc): the first question's two answers as
+   big tappable lines, a white panel for each tax year, the hint, and "Could you be exempt?" as tick-box lines. Every
+   word is the body's size or bigger, the notes too */
+.checker-form fieldset.checker-question, .checker-form fieldset.checker-exempt { background: none; border: 0;
+  padding: 0; margin: 0 0 var(--s2); }
+.checker-form .checker-question legend, .checker-form .checker-exempt legend { padding: 0; margin-bottom: var(--s1);
+  font-weight: 700; font-size: 1.125rem; }
+.checker-choices { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.checker-form label.checker-choice { display: flex; align-items: center; gap: 0.6rem; min-height: var(--tap);
+  min-width: 6.5rem; padding: 0.35rem 0.9rem 0.35rem 0.6rem; font-size: 1.125rem; background: var(--white);
+  border: 1px solid var(--line); border-radius: 0.5rem; cursor: pointer; }
+.checker-choice input { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--green); }
+.checker-choice input:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
+.checker-form .checker-field label { font-size: 1.125rem; }
+.checker-form input[aria-invalid="true"] { border: 2px solid var(--brew-dark, #7F5230); }
+.checker-hint { margin-top: 0; }
+.checker-form .checker-note { font-size: 1.125rem; max-width: 34rem; }
+.checker-notice { font-weight: 600; max-width: 34rem; }
+.checker-results p { font-size: 1.125rem; font-weight: 600; }
+.checker-after { margin-bottom: var(--s2); }
+.checker-after h3 { margin-top: var(--s2); }
+.checker-exempt .checker-boxes { margin: 0; }
+.checker-boxes label { display: flex; align-items: flex-start; gap: 0.75rem; min-height: var(--tap);
+  padding: 0.45rem 0; cursor: pointer; font-size: 1.125rem; }
+.checker-form .checker-boxes input { width: 1.5rem; min-height: 0; height: 1.5rem; padding: 0; margin: 0.15rem 0 0;
+  border: 2px solid var(--green); border-radius: 0.25rem; }
+@media (max-width: 32.49rem) {       /* a phone: each year's two boxes one above the other, so the labels have room */
+  .checker-year .calc-fields { grid-template-columns: minmax(0, 1fr); }
+}
+.checker-exempt-line { margin: 0 0 var(--s1) 2.25rem; }
+.checker-print-action { margin: 0 0 var(--s2); }
+.checker-print { display: none; }
+/* 17t: "About this guide", small, just above the standard guidance line */
+.notice { margin-top: var(--s4); }
+.notice p { max-width: 34rem; }
+.notice .notice-heading { font-size: 1.15rem; margin-bottom: var(--s1); }
+@media print {
+  .print-line, .checker-question, .checker-years, .checker-go, .checker-results, .checker-after,
+  .checker-print-action, .checker-form noscript { display: none; }
+  .checker-notice, .checker-note { color: #000; }
+  /* "Print my result" (17s): the checker's own sheet and nothing else on the page */
+  body.printing-checker *:not(:has(.checker-print)):not(.checker-print):not(.checker-print *) { display: none; }
+  body.printing-checker .checker-print { display: block; }
+  body.printing-checker .checker, body.printing-checker article, body.printing-checker main { margin: 0;
+    padding: 0; border: 0; background: #fff; }
+  .checker-print p { margin: 0 0 5pt; }
+  .checker-print .checker-print-title { font-size: 16pt; font-weight: 700; }
+  .checker-print .checker-print-when { margin-bottom: 10pt; }
+  .checker-print .checker-print-year, .checker-print .checker-print-heading { font-weight: 700; margin-top: 8pt; }
+  .checker-print .checker-print-result { font-weight: 700; margin: 10pt 0; padding: 6pt 8pt; border: 1pt solid #000; }
+  .checker-print .checker-print-note { font-size: 10pt; }
 }

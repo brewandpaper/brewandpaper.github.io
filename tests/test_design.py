@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
 from test_site import (BUDGET_PAGE, CHART_PAGES, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
-                       PENSIONS_PAGE, SAVINGS_PAGE, US_PAGE,  # noqa: E402
+                       MTD_PAGE, OWN_PRINTABLE, PENSIONS_PAGE, SAVINGS_PAGE, SCRIPTED, US_PAGE,  # noqa: E402
                        Page, build_into)
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
@@ -56,9 +56,9 @@ PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
 # 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, and since 17i their
 # lists are plain bullets. 17j's pensions guide is a checklist with HQ's seven, and its "Short of time?" line says
 # "this list"
-CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE)]
+CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE, MTD_PAGE)]
 FEWEST_TICKS = {PENSIONS_PAGE: 7, BUDGET_PAGE: 9}     # 17o: Bills to plan for
-CALCULATOR = re.compile(r'<section class="calculator".*?</section>', re.S)     # 17j: the debt calculator's own form
+CALCULATOR = re.compile(r'<section class="(?:calculator|checker)".*?</section>', re.S)   # 17j, 17s: their own forms
 
 
 def offer(name: str) -> str:
@@ -179,7 +179,7 @@ class Design(unittest.TestCase):
             for tag, a in page.tags:
                 classes = set(a.get("class", "").split())
                 if "button" in " ".join(classes):
-                    self.assertEqual(tag, "button" if name == DEBT_PAGE and tag == "button" else "a", name)  # 17j
+                    self.assertEqual(tag, "button" if name in SCRIPTED and tag == "button" else "a", name)  # 17j, 17s
                     self.assertIn("button", classes, name)
                     self.assertLessEqual(classes, BUTTON_CLASSES, f"{name}: {classes}")
                     buttons += 1
@@ -317,7 +317,7 @@ class Design(unittest.TestCase):
                 self.assertIn('<a class="button" href="https://brewandpaper.etsy.com/listing/', action, name)
                 self.assertEqual(card.count('class="button"'), 1, name)
         # 17q: and the Savings Challenge Tracker's card on the free chart's page
-        self.assertEqual(cards, PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides) + 2)
+        self.assertEqual(cards, PRODUCTS + sum(len(g.get("help", {}).get("products", [])) for g in self.site.guides) + 2)
         self.assertEqual(waiting, set(), "17f: HQ gave the Debt Payoff Tracker's sentence")
         self.assertIn("grid-template-rows: subgrid; grid-row: span 7; }", self.css)
         self.assertIn(".card-text { display: contents; }", self.css)
@@ -501,7 +501,7 @@ class Design(unittest.TestCase):
             rest = CALCULATOR.sub("", raw)              # 17j: the calculator's fields are its own, on the debt guide
             self.assertEqual(rest.count("<input"), items, name)
             self.assertNotIn("<form", rest, name)
-            self.assertEqual(rest != raw, name == DEBT_PAGE, name)
+            self.assertEqual(rest != raw, name in SCRIPTED, name)
         for name in ("index.html", "about/index.html", "404.html"):
             self.assertNotIn("<input", self.raw[name], name)
         self.assertNotIn(".checklist li::before", self.css, "the drawn squares that only looked tickable are gone")
@@ -513,6 +513,12 @@ class Design(unittest.TestCase):
             name = g["path"].lstrip("/") + "index.html"
             raw, page = self.raw[name], self.pages[name]
             tip = '<p class="print-tip">Or print this whole page: use Print in your browser&#x27;s menu.</p>'  # 17n
+            if name in OWN_PRINTABLE:                # 17s: HQ's print line in its place, and no product to offer
+                self.assertNotIn(tip, raw, name)
+                self.assertLess(raw.index('<p class="byline">'), raw.index('<p class="print-line">'), name)
+                self.assertNotIn('class="callout"', raw, name)
+                self.assertNotIn('class="help"', raw, name)
+                continue
             self.assertEqual(raw.count(tip), 1, name)
             self.assertLess(raw.index('<p class="answer">'), raw.index(tip), name)
             self.assertLess(raw.index(tip), raw.index('<nav class="toc"'), name)
@@ -870,7 +876,7 @@ class InABrowser(unittest.TestCase):
         """17e: below 520 px, one card to a row, its picture as wide as the card (inside the card's own edges) and its
         words under it; from 520 px, two across. The same on every guide, which reuses the cards."""
         seen = 0
-        for path in ["/"] + [g["path"] for g in self.site.guides]:
+        for path in ["/"] + [g["path"] for g in self.site.guides if g.get("help")]:      # 17s: a guide may have none
             for width in (320, 360, 390, 519):
                 self.browser.open(path, width=width, height=844, scale=2, phone=True)
                 for grid in self.browser.js(ROWS):
@@ -885,7 +891,7 @@ class InABrowser(unittest.TestCase):
                         self.assertLess(c["pictureTop"], c["kickerTop"], where)
                         self.assertGreater(c["buttonTop"], c["formatTop"], where)
                         self.assertEqual(c["buttonLeft"], c["left"] + 17, f"{where}: the button is the card's width too")
-        self.assertEqual(seen, 4 * (PRODUCTS + sum(len(g["help"]["products"]) for g in self.site.guides)))
+        self.assertEqual(seen, 4 * (PRODUCTS + sum(len(g.get("help", {}).get("products", [])) for g in self.site.guides)))
         self.browser.open("/", width=520, height=844)
         for grid in self.browser.js(ROWS):
             self.assertEqual(len(self.rows(grid)[0]), 2, "two across from 520 px")
@@ -1197,7 +1203,7 @@ class InABrowser(unittest.TestCase):
         browser may show the 3x file anywhere once it has it."""
         js = """[...document.querySelectorAll('.card img')].map(i =>
                   [i.currentSrc.split('/').pop(), Math.round(i.getBoundingClientRect().width)])"""
-        for path in ["/"] + [g["path"] for g in self.site.guides]:
+        for path in ["/"] + [g["path"] for g in self.site.guides if g.get("help")]:   # 17s: cards only
             for width, scale, phone in ((1280, 1, False), (1900, 1, False), (1280, 2, False), (1900, 2, False),
                                         (1024, 1, False), (768, 1, False), (768, 2, False), (390, 2, True),
                                         (390, 3, True)):
@@ -1270,9 +1276,13 @@ class InABrowser(unittest.TestCase):
         boxes = """(s => [...document.querySelectorAll(s)].map(e => e.getClientRects().length))"""
         for g in self.site.guides:
             self.browser.open(g["path"], width=794, height=1123, print_media=True)
+            own = g["path"].lstrip("/") + "index.html" in OWN_PRINTABLE      # 17s: no cards, tip or callout on it
             for selector in (".site-header", "nav", ".cards", ".card", ".site-footer", ".print-tip", ".callout",
                              ".button", "img"):
                 found = self.browser.js(f"{boxes}({selector!r})")
+                if own and selector in (".cards", ".card", ".print-tip", ".callout"):
+                    self.assertEqual(found, [], f"{g['path']}: {selector}")
+                    continue
                 self.assertTrue(found, f"{g['path']}: {selector}")
                 self.assertEqual(set(found), {0}, f"{g['path']}: {selector} prints")
             ticks = self.browser.js(f"{boxes}('.checklist input')")

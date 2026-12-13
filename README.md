@@ -82,6 +82,16 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   read too. As with the checklists, a fingerprint in each PDF fails a test when they change and the charts haven't
   been made again. The pages are `content/pages/52-week-savings-challenge.json` and `1p-savings-challenge.json`
   (`CHART_PAGES` in build.py); each opens with an "In short" line and ends with its questions (FAQPage markup).
+- `assets/charts/making-tax-digital-first-year-2027-uk-a4.pdf` (17s, with 17t's footer): the Making Tax Digital
+  guide's free year at a glance, one fillable A4 page in marmalade. `tools/make_mtd_glance.py --brand …` makes it
+  (reportlab and fontTools) from `tools/glance_words.py`, with a fingerprint as the charts have. A guide with a
+  `print_line` (only this one) has that line in place of the checklist button and print tip, and no checklist PDF.
+- `assets/mtd-checker.js` (17s, 17t): the guide's "Check where you stand" checker, the site's second script, under
+  the debt calculator's policy: it saves and sends nothing. Its words are in the guide's JSON (a section's
+  `checker`); its logic is tested under Node (`tests/js/mtd-checker.test.js`) and in the browser (`tests/test_mtd.py`,
+  which also holds 17t's guards: banned phrases, no HMRC or Crown pictures, the dates, and a warning once the page is
+  92 days unreviewed). A guide's optional `notice` is "About this guide", directly above the guidance line; `help`
+  (the product block) is optional too.
 - `assets/checklists/`: each guide's free printable checklist (17l), `brew-and-paper_<guide>_checklist.pdf`, one or
   two pages, A4 (the US guide's US Letter), in the guide's own words. `tools/make_checklists.py --brand …` makes
   them (it needs reportlab and fontTools; the build doesn't). Each file carries a fingerprint of the words it was

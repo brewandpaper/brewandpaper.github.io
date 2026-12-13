@@ -53,6 +53,10 @@
         "extra": "Extra each month (£)",
         "compare": "Compare",
         "note": "An estimate only. It assumes interest is added monthly at the yearly rate divided by 12, payments stay the same and there's no new borrowing. Guidance only, not financial advice.",
+        "after_note": [
+          "We take care to keep this calculator accurate, but we can't accept responsibility for decisions made only on the strength of it. Nothing here limits any liability that can't be limited by law.",
+          "For free, impartial help with debt, MoneyHelper is backed by the government: [https://www.moneyhelper.org.uk](https://www.moneyhelper.org.uk)"
+        ],
         "no_script": "Turn on JavaScript to use the calculator."
       }
     },

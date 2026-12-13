@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import DEBT_PAGE, PAGES, Page, build_into  # noqa: E402
+from test_site import DEBT_PAGE, MTD_PAGE, PAGES, Page, build_into  # noqa: E402
 
 SCRIPT = ROOT / "assets" / "debt-calculator.js"
 NODE_TESTS = ROOT / "tests" / "js" / "debt-calculator.test.js"
@@ -213,10 +213,12 @@ class Markup(unittest.TestCase):
             beacon = [s for s in scripts if "static.cloudflareinsights.com" in s]       # 17m: on every page
             self.assertEqual(len(beacon), 1, name)
             ours = [s for s in scripts if "application/ld+json" not in s and s not in beacon]
-            self.assertEqual(ours, [' src="/assets/debt-calculator.js" defer'] if name == DEBT_PAGE else [], name)
-            self.assertEqual("Content-Security-Policy" in raw, name == DEBT_PAGE, name)
-            self.assertEqual(raw.count("<button"), 2 if name == DEBT_PAGE else 0, name)
-            self.assertEqual("<form" in raw, name == DEBT_PAGE, name)
+            mine = {DEBT_PAGE: ' src="/assets/debt-calculator.js" defer',                 # 17s: and the checker
+                    MTD_PAGE: ' src="/assets/mtd-checker.js" defer'}
+            self.assertEqual(ours, [mine[name]] if name in mine else [], name)
+            self.assertEqual("Content-Security-Policy" in raw, name in mine, name)
+            self.assertEqual(raw.count("<button"), {DEBT_PAGE: 2, MTD_PAGE: 2}.get(name, 0), name)
+            self.assertEqual("<form" in raw, name in mine, name)
         self.assertEqual([g["path"] for g in self.site.guides if any(s.get("calculator") for s in g["sections"])],
                          [PATH])
 

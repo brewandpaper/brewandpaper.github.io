@@ -307,6 +307,8 @@ def main() -> None:
     site = build.Site(ROOT)
     OUT.mkdir(parents=True, exist_ok=True)
     for g in site.guides:
+        if not site.has_checklist(g):          # 17s: a guide with its own printable (tools/make_mtd_glance.py)
+            continue
         target = ROOT / site.checklist_path(g).lstrip("/")
         print(f"{target.name}: {make(site, g, target)} page(s), {target.stat().st_size:,} bytes")
 
