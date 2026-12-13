@@ -83,3 +83,25 @@ test("the No answer to question 1", () => {
     "and savings aren't part of it.");
   assert.ok(!mtd.startDate(d));
 });
+
+// 17u: an amount the checker can't read gets HQ's line, not the browser's own message
+const UNREADABLE = "We couldn't read one of the amounts. Please type it in pounds, for example 12000 or £12,000.";
+
+test("\"12k\" and \"about 20,000\" give the line asking for pounds", () => {
+  for (const bad of ["12k", "about 20,000"]) {
+    for (const years of [[[bad, ""], blank, blank], [["10000", ""], ["", bad], blank]]) {
+      const d = check(...years);
+      assert.equal(d.result, "invalid", bad);
+      assert.equal(mtd.sentence(d), UNREADABLE, bad);
+      assert.ok(!mtd.startDate(d));
+    }
+  }
+  assert.deepEqual(check(["", ""], ["", ""], ["12k", ""]), {result: "invalid", year: 2}, "even after a blank year");
+});
+
+test("\"£12,000\" still works, and a blank box still counts as unknown", () => {
+  assert.deepEqual(mtd.parse("£12,000"), {whole: "12000", decimals: ""});
+  assert.deepEqual(check(["£12,000", "£40,000"], blank, blank), {result: "2026", year: 0});
+  assert.deepEqual(check(["£12,000", ""], ["£12,000", ""], ["£12,000", ""]), {result: "notYet"});
+  assert.deepEqual(check(blank, ["£12,000", ""], blank), {result: "unknown", year: 0});
+});

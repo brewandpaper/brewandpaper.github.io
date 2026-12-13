@@ -158,7 +158,7 @@
 <h1>Making Tax Digital for Income Tax: will it affect you?</h1>
 <p class="byline">Written by <a href="/about/#who-we-are">Dominic Howarth</a> <span aria-hidden="true">·</span> Last reviewed <time datetime="2026-12-13">13 December 2026</time></p>
 <p class="print-line">Print this guide, or download our <a href="/assets/charts/making-tax-digital-first-year-2027-uk-a4.pdf">free one-page year at a glance</a>.</p>
-<p class="answer">Making Tax Digital for Income Tax means keeping your business or rental records in software and sending HMRC a short update every three months, as well as your yearly tax return. It applies to sole traders and landlords whose income from self-employment and property, before expenses, is over £50,000 (from April 2026), over £30,000 (from April 2027) or over £20,000 (from April 2028). Wages and pensions don&#x27;t count. Some people are exempt, including people who can&#x27;t reasonably use software because of their age, health or disability.</p>
+<p class="answer">Making Tax Digital for Income Tax means keeping your business or rental records in software and sending HMRC a short update every three months, as well as your yearly tax return. It applies to sole traders and landlords whose income from self-employment and property, before expenses, is over £50,000 from April 2026, £30,000 from April 2027 or £20,000 from April 2028. Pensions don&#x27;t count. Some people are exempt.</p>
 <nav class="toc" aria-label="On this page">
 <h2 class="toc-heading">On this page</h2>
 <ul>
@@ -185,7 +185,7 @@
 <h2>Check where you stand</h2>
 <p>A quick check using your own figures. It works in your browser and doesn&#x27;t save or send anything.</p>
 <noscript><p class="calc-no-script">Turn on JavaScript to use the checker, or read the dates above.</p></noscript>
-<form class="calc checker-form" id="mtd-checker" hidden>
+<form class="calc checker-form" id="mtd-checker" novalidate hidden>
 <fieldset class="checker-question">
 <legend>Do you get any income from self-employment or from renting out property?</legend>
 <div class="checker-choices">
@@ -197,22 +197,22 @@
 <fieldset class="checker-year">
 <legend>6 April 2024 to 5 April 2025 (the tax return due by 31 January 2026)</legend>
 <div class="calc-fields">
-<p class="calc-field checker-field"><label for="mtd-1-self_employment">Self-employment income, before expenses (£)</label><input id="mtd-1-self_employment" type="text" inputmode="decimal" autocomplete="off" pattern="\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*" aria-describedby="mtd-hint" data-field="self_employment"></p>
-<p class="calc-field checker-field"><label for="mtd-1-property">Your share of property income, before expenses (£)</label><input id="mtd-1-property" type="text" inputmode="decimal" autocomplete="off" pattern="\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*" aria-describedby="mtd-hint" data-field="property"></p>
+<p class="calc-field checker-field"><label for="mtd-1-self_employment">Self-employment income, before expenses (£)</label><input id="mtd-1-self_employment" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mtd-hint" data-field="self_employment"></p>
+<p class="calc-field checker-field"><label for="mtd-1-property">Your share of property income, before expenses (£)</label><input id="mtd-1-property" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mtd-hint" data-field="property"></p>
 </div>
 </fieldset>
 <fieldset class="checker-year">
 <legend>6 April 2025 to 5 April 2026 (the tax return due by 31 January 2027)</legend>
 <div class="calc-fields">
-<p class="calc-field checker-field"><label for="mtd-2-self_employment">Self-employment income, before expenses (£)</label><input id="mtd-2-self_employment" type="text" inputmode="decimal" autocomplete="off" pattern="\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*" aria-describedby="mtd-hint" data-field="self_employment"></p>
-<p class="calc-field checker-field"><label for="mtd-2-property">Your share of property income, before expenses (£)</label><input id="mtd-2-property" type="text" inputmode="decimal" autocomplete="off" pattern="\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*" aria-describedby="mtd-hint" data-field="property"></p>
+<p class="calc-field checker-field"><label for="mtd-2-self_employment">Self-employment income, before expenses (£)</label><input id="mtd-2-self_employment" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mtd-hint" data-field="self_employment"></p>
+<p class="calc-field checker-field"><label for="mtd-2-property">Your share of property income, before expenses (£)</label><input id="mtd-2-property" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mtd-hint" data-field="property"></p>
 </div>
 </fieldset>
 <fieldset class="checker-year">
 <legend>6 April 2026 to 5 April 2027 (this tax year: an estimate is fine)</legend>
 <div class="calc-fields">
-<p class="calc-field checker-field"><label for="mtd-3-self_employment">Self-employment income, before expenses (£)</label><input id="mtd-3-self_employment" type="text" inputmode="decimal" autocomplete="off" pattern="\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*" aria-describedby="mtd-hint" data-field="self_employment"></p>
-<p class="calc-field checker-field"><label for="mtd-3-property">Your share of property income, before expenses (£)</label><input id="mtd-3-property" type="text" inputmode="decimal" autocomplete="off" pattern="\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*" aria-describedby="mtd-hint" data-field="property"></p>
+<p class="calc-field checker-field"><label for="mtd-3-self_employment">Self-employment income, before expenses (£)</label><input id="mtd-3-self_employment" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mtd-hint" data-field="self_employment"></p>
+<p class="calc-field checker-field"><label for="mtd-3-property">Your share of property income, before expenses (£)</label><input id="mtd-3-property" type="text" inputmode="decimal" autocomplete="off" aria-describedby="mtd-hint" data-field="property"></p>
 </div>
 </fieldset>
 <p class="checker-hint" id="mtd-hint">Leave a year blank if you don&#x27;t know it. Started part-way through a year? HMRC scales your income up to a full year: divide it by the months you traded and multiply by 12.</p>

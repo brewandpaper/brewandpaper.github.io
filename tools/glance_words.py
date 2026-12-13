@@ -1,6 +1,7 @@
 """The free Making Tax Digital year at a glance (prompt 17s, with 17t's footer): its words and its file, with the
 standard library only, so the site's build and tests can read them without reportlab. tools/make_mtd_glance.py draws
-the PDF from these words. HQ wrote every line (13 December 2026) and checked the facts on GOV.UK the same day.
+the PDF from these words. HQ wrote every line (13 December 2026) and checked the facts on GOV.UK the same day; the
+footer is 17u's.
 """
 
 import hashlib
@@ -25,8 +26,8 @@ CATCH_UP = ("The 20-minute catch-up", (
     "Check every bit of income and every expense is in your software or spreadsheet.",
     "Send the quarterly update, and write down the date you sent it.",
     "Note anything to ask your accountant before the tax return."))
-FOOTER = ("Guidance only, not tax advice. Not connected to or endorsed by HMRC. Check the latest on GOV.UK. · "
-          "brewandpaper.co.uk")
+FOOTER = ("Guidance only, not tax advice. Not connected to HMRC or endorsed by it. Check the latest on GOV.UK. · "
+          "brewandpaper.co.uk")                                                        # 17u
 COPYRIGHT = "© 2026 Brew & Paper"
 # what the fingerprint covers besides these words: this file and the tool that draws the page (the look)
 TOOLS = (ROOT / "tools" / "glance_words.py", ROOT / "tools" / "make_mtd_glance.py")

@@ -26,7 +26,8 @@
             "again once it is.",
     notYet: "From what you've entered, you don't need to use it yet. The threshold falls to £20,000 from April 2028, " +
             "so it's worth checking again each year.",
-    unknown: "To work out your start date, we need your figures for {year}."
+    unknown: "To work out your start date, we need your figures for {year}.",
+    invalid: "We couldn't read one of the amounts. Please type it in pounds, for example 12000 or £12,000."   // 17u
   };
 
   // what someone may type: an optional £, figures with commas or spaces between them, and an optional decimal part
@@ -182,9 +183,12 @@
       var decision = decide(answer(), all.map(function (pair) {
         return pair.map(function (input) { return input.value; });
       }));
-      if (decision.result === "invalid") {
+      if (decision.result === "invalid") {      // 17u: HQ's line in the live region, and the focus on the box
         clear();
         var bad = all[decision.year].filter(function (input) { return typeof parse(input.value) === "number"; })[0];
+        var p = document.createElement("p");
+        p.textContent = WORDS.invalid;
+        results.appendChild(p);
         bad.setAttribute("aria-invalid", "true");
         bad.focus();
         return;

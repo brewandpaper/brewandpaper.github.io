@@ -102,8 +102,8 @@ ORGANIZATION = {"@type": "Organization", "@id": "https://brewandpaper.co.uk/#org
                 "email": "hello@brewandpaper.co.uk"}              # 17j: on every page, with HQ's three sameAs links
 GUIDE_WORDS = re.compile(r'<p class="answer">.*?</p>|<section (?:class="(?:ritual|faq|checker|notice)" )?id="[^"]+">.*?'
                          r'</section>', re.S)
-# 17s: HQ's Making Tax Digital guide breaks four of the guides' house rules on purpose, each named in the report: an
-# answer of 86 words (50 to 70), six questions (3 to 5), no product block and its own printable in place of a checklist
+# 17s: HQ's Making Tax Digital guide breaks three of the guides' house rules on purpose: six questions (3 to 5), no
+# product block and its own printable in place of a checklist. 17u: its answer is back under the 50 to 70 words rule
 OWN_PRINTABLE = (MTD_PAGE,)
 
 
@@ -490,7 +490,7 @@ class Built(unittest.TestCase):
             name = g["path"].lstrip("/") + "index.html"
             page = self.pages[name]
             words = len(g["answer"].split())
-            self.assertTrue(50 <= words <= (86 if name == MTD_PAGE else 70), f"{name}: the direct answer is {words} words")
+            self.assertTrue(50 <= words <= 70, f"{name}: the direct answer is {words} words")
             self.assertGreaterEqual(len(g["sections"]), 3, name)
             self.assertTrue(g["ritual"]["steps"], name)
             if name in OWN_PRINTABLE:                    # 17s: no product block, by HQ's choice

@@ -2,6 +2,15 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 13 December 2026: three tidy-ups on the Making Tax Digital page (prompt 17u)
+
+- The guide's answer is HQ's shorter one (68 words), back under the guides' 50 to 70 words rule.
+- The year at a glance's footer says "Not connected to HMRC or endorsed by it.", and the banned-phrase guard now reads
+  the printable's whole text, with no exception.
+- An amount the checker can't read ("12k", "about 20,000") gets HQ's line in the result area, with the focus on that
+  box, marked invalid; the browser's own checking is off (`novalidate`, no pattern), and the boxes keep the number
+  keypad.
+
 ## 13 December 2026: the Making Tax Digital guide, its checker and year at a glance, and HQ's notices (prompts 17s and 17t)
 
 - A new guide, `/making-tax-digital/`, in HQ's words: who needs to use Making Tax Digital for Income Tax and when,

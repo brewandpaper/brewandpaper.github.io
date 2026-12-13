@@ -55,6 +55,7 @@ RESULTS = {
     "unknown": "To work out your start date, we need your figures for 2024 to 2025.",
 }
 NO_SCRIPT = "Turn on JavaScript to use the checker, or read the dates above."
+UNREADABLE = "We couldn't read one of the amounts. Please type it in pounds, for example 12000 or £12,000."   # 17u
 PRINT_LINE = "Print this guide, or download our free one-page year at a glance."
 ABOUT = ("About this guide and checker", [
     "This guide and checker give general information about Making Tax Digital for Income Tax, based on HMRC's guidance "
@@ -167,7 +168,8 @@ class Markup(unittest.TestCase):
 
     def test_the_form_is_hidden_until_its_script_runs_and_can_send_nothing(self):
         form = self.section(MTD_PAGE, '<section class="checker"')
-        self.assertIn('<form class="calc checker-form" id="mtd-checker" hidden>', form)
+        self.assertIn('<form class="calc checker-form" id="mtd-checker" novalidate hidden>', form)   # 17u: novalidate
+        self.assertNotIn("pattern=", form, "17u: the script checks the amounts, never the browser")
         self.assertNotRegex(form, r'<form[^>]*\baction=', "nowhere to send it")
         for tag in re.findall(r"<input\b[^>]*>", form):
             if 'type="text"' in tag:
@@ -261,17 +263,17 @@ class Guards(unittest.TestCase):
                     yield path, path.read_text(encoding="utf-8")
 
     def test_no_banned_phrase_anywhere(self):
-        """17t names the built pages. Its own footer for the printable, "Not connected to or endorsed by HMRC.", holds
-        one of the phrases, so the printable's words are checked with that one sentence taken out."""
+        """17t: the built pages and what they're built from; 17u: and the printable's full text, with no exception."""
         found = []
         for path, text in self.texts():
             low = text.lower()
             found += [f"{path.name}: {phrase}" for phrase in BANNED if phrase.lower() in low]
         self.assertEqual(found, [])
-        printable = " ".join(str(v) for v in gw.words().values())
-        self.assertEqual(printable.count("Not connected to or endorsed by HMRC."), 1, "17t's footer, as HQ wrote it")
-        printable = printable.replace("Not connected to or endorsed by HMRC.", "").lower()
+        printable = " ".join(str(v) for v in gw.words().values()).lower()
         self.assertEqual([p for p in BANNED if p.lower() in printable], [])
+        for tool in gw.TOOLS:                         # the words and the tool that draws them
+            low = tool.read_text(encoding="utf-8").lower()
+            self.assertEqual([p for p in BANNED if p.lower() in low], [], tool.name)
 
     def test_no_picture_named_after_hmrc_or_the_crown(self):
         for folder in (self.out, ROOT / "assets"):
@@ -327,8 +329,8 @@ class Printable(unittest.TestCase):
         self.assertEqual(gw.GENTLER[0], "Your first year is gentler")
         guide = json.loads(CONTENT.read_text(encoding="utf-8"))
         self.assertEqual(list(gw.CATCH_UP[1]), guide["ritual"]["steps"], "the guide's four routine steps")
-        self.assertEqual(gw.FOOTER, "Guidance only, not tax advice. Not connected to or endorsed by HMRC. Check the "
-                                    "latest on GOV.UK. · brewandpaper.co.uk")      # 17t
+        self.assertEqual(gw.FOOTER, "Guidance only, not tax advice. Not connected to HMRC or endorsed by it. Check the "
+                                    "latest on GOV.UK. · brewandpaper.co.uk")      # 17u
 
     def test_one_a4_page_made_from_these_words(self):
         self.assertTrue(self.pdf.startswith(b"%PDF-"))
@@ -434,12 +436,29 @@ class InTheBrowser(unittest.TestCase):
         self.browser.js("document.querySelectorAll('.checker-exempt input')[0].click()")
         self.assertTrue(self.browser.js("document.getElementById('mtd-exempt-1').hidden"), "and hides it again")
 
-    def test_a_typo_is_pointed_out_not_answered(self):
+    def test_an_amount_it_cant_read_gets_hqs_line_the_focus_and_aria_invalid(self):
+        """17u: "12k" or "about 20,000" says so in the live region, with the focus on that box, marked invalid, and
+        never the browser's own message (the form is novalidate, the boxes have no pattern)."""
         self.browser.open(PATH, width=1280)
+        self.assertTrue(self.browser.js("document.getElementById('mtd-checker').noValidate"))
+        self.assertEqual(self.browser.js("[...document.querySelectorAll('.checker-year input')].map(i => "
+                                         "[i.inputMode, i.pattern, i.checkValidity()])"), [["decimal", "", True]] * 6)
         self.answer("yes")
-        self.fill([("12k", ""), ("", ""), ("", "")])
-        self.assertEqual(self.check(), [], "no answer from a box it can't read")
-        self.assertFalse(self.browser.js("document.getElementById('mtd-1-self_employment').checkValidity()"))
+        for bad, box in (("12k", "mtd-1-self_employment"), ("about 20,000", "mtd-2-property")):
+            years = [("10000", "5000"), ("", ""), ("", "")]
+            n, k = int(box[4]) - 1, 0 if box.endswith("employment") else 1
+            years[n] = tuple(bad if i == k else years[n][i] for i in range(2))
+            self.fill(years)
+            self.assertEqual(self.check(), [UNREADABLE], bad)
+            self.assertEqual(self.browser.js("document.activeElement.id"), box, f"{bad}: the focus is on the box")
+            self.assertEqual(self.browser.js(f"document.getElementById('{box}').getAttribute('aria-invalid')"), "true")
+            self.assertEqual(self.browser.js("document.querySelectorAll('[aria-invalid]').length"), 1)
+            self.assertFalse(self.shown(".checker-after"))
+        self.fill([("£12,000", "£40,000"), ("", ""), ("", "")])
+        self.assertEqual(self.check(), [RESULTS["2026"]], "£12,000 still works")
+        self.assertEqual(self.browser.js("document.querySelectorAll('[aria-invalid]').length"), 0, "and the mark goes")
+        self.fill([("", ""), ("£12,000", ""), ("", "")])
+        self.assertEqual(self.check(), [RESULTS["unknown"]], "a blank box still counts as unknown")
 
     def test_it_works_from_the_keyboard(self):
         self.browser.open(PATH, width=1280)

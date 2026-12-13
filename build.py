@@ -67,9 +67,6 @@ SHARE_LINE = "Know someone who'd find this useful? Send them this page."
 CALCULATOR_JS = "/assets/debt-calculator.js"
 # 17s: the Making Tax Digital checker, the second page with JavaScript, under the same policy: nothing sent or saved
 CHECKER_JS = "/assets/mtd-checker.js"
-# 17s: what a checker's typed amount may look like, for the browser to check before the script reads it: figures,
-# with an optional £ and commas or spaces between them, and an optional decimal part
-CHECKER_AMOUNT = r"\s*£?\s*[0-9][0-9, ]*(\.[0-9]+)?\s*"
 CALCULATOR_CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; "
                   "connect-src https://cloudflareinsights.com; form-action 'none'; base-uri 'none'; object-src 'none'; "
                   "frame-src 'none'")
@@ -527,8 +524,9 @@ class Site:
             raise ValueError("a checker needs its two fields and three tax years")
         choices = "".join(f'<label class="checker-choice"><input type="radio" name="mtd-income" value="{value}"> '
                           f'{esc(c[value])}</label>\n' for value in ("yes", "no"))
-        amount = (f'type="text" inputmode="decimal" autocomplete="off" pattern="{esc(CHECKER_AMOUNT)}" '
-                  f'aria-describedby="mtd-hint"')
+        # 17u: no pattern and no browser checking (the form's novalidate): a box the script can't read gets HQ's
+        # line in the results, the focus and aria-invalid
+        amount = 'type="text" inputmode="decimal" autocomplete="off" aria-describedby="mtd-hint"'
         years = "".join(
             f'<fieldset class="checker-year">\n<legend>{esc(year)}</legend>\n<div class="calc-fields">\n'
             + "".join(f'<p class="calc-field checker-field"><label for="mtd-{n}-{key}">{esc(label)}</label>'
@@ -542,7 +540,7 @@ class Site:
             f'rel="noopener">{esc(b["line"])}</a></p></li>\n' for n, b in enumerate(c["exempt"]["boxes"], start=1))
         return (f'<p>{esc(c["intro"])}</p>\n'
                 f'<noscript><p class="calc-no-script">{esc(c["no_script"])}</p></noscript>\n'
-                f'<form class="calc checker-form" id="mtd-checker" hidden>\n'
+                f'<form class="calc checker-form" id="mtd-checker" novalidate hidden>\n'
                 f'<fieldset class="checker-question">\n<legend>{esc(c["question"])}</legend>\n'
                 f'<div class="checker-choices">\n{choices}</div>\n</fieldset>\n'
                 f'<div class="checker-years" hidden>\n{years}'
