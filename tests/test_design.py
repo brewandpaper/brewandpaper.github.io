@@ -27,7 +27,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
 from test_site import (BUDGET_PAGE, CHART_PAGES, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
-                       MTD_PAGE, OWN_PRINTABLE, PENSIONS_PAGE, SAVINGS_PAGE, SCRIPTED, US_PAGE,  # noqa: E402
+                       MONEY_FOUND_PAGE, MTD_PAGE, NO_CHECKLIST, OWN_PRINTABLE, PENSION_TAX_PAGE, PENSIONS_PAGE,
+                       SAVINGS_PAGE, SCRIPTED, US_PAGE,  # noqa: E402
                        Page, build_into)
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
@@ -56,8 +57,9 @@ PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
 # 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, and since 17i their
 # lists are plain bullets. 17j's pensions guide is a checklist with HQ's seven, and its "Short of time?" line says
 # "this list"
-CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE, MTD_PAGE)]
-FEWEST_TICKS = {PENSIONS_PAGE: 7, BUDGET_PAGE: 9}     # 17o: Bills to plan for
+CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE, *NO_CHECKLIST)]
+FEWEST_TICKS = {PENSIONS_PAGE: 7, BUDGET_PAGE: 9,    # 17o: Bills to plan for
+                MONEY_FOUND_PAGE: 8}                   # 17v: What to write down
 CALCULATOR = re.compile(r'<section class="(?:calculator|checker)".*?</section>', re.S)   # 17j, 17s: their own forms
 
 
@@ -67,7 +69,8 @@ def offer(name: str) -> str:
         return "does the working out for you"
     return {PENSIONS_PAGE: "has this list already laid out",                                # 17j
             FUNERAL_PAGE: "has space for your wishes already laid out",                     # 17o
-            BUDGET_PAGE: "has these categories ready to fill in"}.get(name, "has this checklist already laid out")
+            BUDGET_PAGE: "has these categories ready to fill in",
+            MONEY_FOUND_PAGE: "has this list already laid out"}.get(name, "has this checklist already laid out")   # 17v
 # 17f: the longest kicker that fits on one line at four across on a 1366 px screen ("End of life planner · fillable
 # PDF", "Emergency contact card · printable"); no kicker may be longer. The browser test keeps the number honest
 KICKER_MAX = 34
@@ -518,6 +521,12 @@ class Design(unittest.TestCase):
                 self.assertLess(raw.index('<p class="byline">'), raw.index('<p class="print-line">'), name)
                 self.assertNotIn('class="callout"', raw, name)
                 self.assertNotIn('class="help"', raw, name)
+                continue
+            if name in NO_CHECKLIST:                 # 17v: a product, but no print tip and no "Short of time?" line
+                self.assertNotIn(tip, raw, name)
+                self.assertNotIn('class="callout"', raw, name)
+                self.assertNotIn('class="print-line"', raw, name)
+                self.assertIn('<section class="help" id="help">', raw, name)
                 continue
             self.assertEqual(raw.count(tip), 1, name)
             self.assertLess(raw.index('<p class="answer">'), raw.index(tip), name)
@@ -1277,10 +1286,12 @@ class InABrowser(unittest.TestCase):
         for g in self.site.guides:
             self.browser.open(g["path"], width=794, height=1123, print_media=True)
             own = g["path"].lstrip("/") + "index.html" in OWN_PRINTABLE      # 17s: no cards, tip or callout on it
+            bare = g["path"].lstrip("/") + "index.html" in NO_CHECKLIST       # 17v: no tip or callout
             for selector in (".site-header", "nav", ".cards", ".card", ".site-footer", ".print-tip", ".callout",
                              ".button", "img"):
                 found = self.browser.js(f"{boxes}({selector!r})")
-                if own and selector in (".cards", ".card", ".print-tip", ".callout"):
+                if (own and selector in (".cards", ".card", ".print-tip", ".callout")) or (
+                        bare and selector in (".print-tip", ".callout")):
                     self.assertEqual(found, [], f"{g['path']}: {selector}")
                     continue
                 self.assertTrue(found, f"{g['path']}: {selector}")

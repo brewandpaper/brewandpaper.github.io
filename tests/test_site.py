@@ -47,6 +47,8 @@ EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-
 SAVINGS_PAGE = "savings-challenges/index.html"          # 17h
 DEBT_PAGE = "debt-snowball-vs-avalanche/index.html"      # 17h
 MTD_PAGE = "making-tax-digital/index.html"               # 17s: the checker; its own printable, no products
+MONEY_FOUND_PAGE = "could-your-family-find-your-money/index.html"   # 17v: a checklist guide
+PENSION_TAX_PAGE = "state-pension-tax-2027/index.html"   # 17v: plain bullets, no checklist, no "Short of time?"
 PENSIONS_PAGE = "pensions-and-inheritance-tax/index.html"  # 17j
 FUNERAL_PAGE = "funeral-wishes-checklist/index.html"      # 17o
 BUDGET_PAGE = "first-budget/index.html"                    # 17o
@@ -55,8 +57,8 @@ ONE_P_PAGE = "1p-savings-challenge/index.html"             # 17r: the free 1p ch
 CHART_PAGES = (CHART_PAGE, ONE_P_PAGE)
 PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE, FUNERAL_PAGE,
          "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, BUDGET_PAGE, DEBT_PAGE,
-         MTD_PAGE, "us/emergency-binder/index.html", CHART_PAGE, ONE_P_PAGE, "about/index.html", "404.html"]
-GUIDES = PAGES[1:12]
+         MTD_PAGE, MONEY_FOUND_PAGE, PENSION_TAX_PAGE, "us/emergency-binder/index.html", CHART_PAGE, ONE_P_PAGE, "about/index.html", "404.html"]
+GUIDES = PAGES[1:14]
 SCRIPTED = (DEBT_PAGE, MTD_PAGE)        # 17s: the two pages with a script of our own, under the calculator's policy
 QUOTED = (EW_PAGE, FUNERAL_PAGE)                          # 17o: the celebrant's quote, on these two guides only
 SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o; every guide since 17p
@@ -67,6 +69,9 @@ CELEBRANT = ("What a celebrant said",
              "Felicity Harvest, funeral celebrant, East Sussex. We sent Felicity a copy to try.")
 US_PAGE = "us/emergency-binder/index.html"
 EMAIL = "hello@brewandpaper.co.uk"                # 17d: the only email address anywhere in the site or the repo
+# 17v: but for HMRC's own public address for reporting phishing, in HQ's words on the State Pension tax guide only
+HMRC_PHISHING = "phishing@hmrc.gov.uk"
+OTHER_EMAILS = {PENSION_TAX_PAGE: HMRC_PHISHING, "content/guides/state-pension-tax-2027.json": HMRC_PHISHING}
 OWNER = "Dominic Howarth"     # 17d: the only personal name; 17l: in About's "Who we are" and each guide's byline
 GOOGLE_FILE = "googlef54aa29df9fcb142.html"       # 17g: Google Search Console's verification file, at the site's root
 GOOGLE_LINE = b"google-site-verification: googlef54aa29df9fcb142.html"
@@ -100,11 +105,14 @@ ORGANIZATION = {"@type": "Organization", "@id": "https://brewandpaper.co.uk/#org
                 "sameAs": ["https://brewandpaper.etsy.com", "https://www.instagram.com/brewandpaperuk/",
                            "https://uk.pinterest.com/brewandpaper/"],
                 "email": "hello@brewandpaper.co.uk"}              # 17j: on every page, with HQ's three sameAs links
-GUIDE_WORDS = re.compile(r'<p class="answer">.*?</p>|<section (?:class="(?:ritual|faq|checker|notice)" )?id="[^"]+">.*?'
-                         r'</section>', re.S)
+GUIDE_WORDS = re.compile(r'<p class="answer">.*?</p>|<section (?:class="(?:ritual|faq|checker|notice|sources)" )?'
+                         r'id="[^"]+">.*?</section>', re.S)      # 17v: a source's own title may hold an amount
 # 17s: HQ's Making Tax Digital guide breaks three of the guides' house rules on purpose: six questions (3 to 5), no
 # product block and its own printable in place of a checklist. 17u: its answer is back under the 50 to 70 words rule
 OWN_PRINTABLE = (MTD_PAGE,)
+# 17v: guides with no checklist PDF: the MTD guide (its own printable) and the State Pension tax guide, all plain
+# bullets, which has a product but no print line and no "Short of time?" line
+NO_CHECKLIST = (MTD_PAGE, PENSION_TAX_PAGE)
 
 
 def guide_words(g: dict) -> list[str]:
@@ -422,7 +430,7 @@ class Built(unittest.TestCase):
         for g in self.site.guides:
             name = g["path"].lstrip("/") + "index.html"
             raw = self.raw[name]
-            if name in OWN_PRINTABLE:                    # 17s: its own print line and printable (test_mtd.py)
+            if name in NO_CHECKLIST:                     # 17s: its own print line and printable (test_mtd.py); 17v
                 self.assertNotIn('class="checklist-pdf"', raw, name)
                 continue
             # 17p: a guide whose name already ends in "checklist" doesn't get the word twice
@@ -563,7 +571,7 @@ class Built(unittest.TestCase):
                          [new, "/what-exists-register/", "/pensions-and-inheritance-tax/",
                           "/funeral-wishes-checklist/", "/moving-in-later-life/", "/money/", "/savings-challenges/",
                           "/first-budget/", "/debt-snowball-vs-avalanche/", "/making-tax-digital/",
-                          "/us/emergency-binder/"],
+                          "/could-your-family-find-your-money/", "/state-pension-tax-2027/", "/us/emergency-binder/"],
                          "the other guides keep their addresses")
 
     def test_the_excel_year_is_only_claimed_for_the_files_that_state_it(self):
@@ -865,6 +873,8 @@ class Built(unittest.TestCase):
             for email in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text):
                 if path.suffix == ".svg" and email.startswith("w3.org"):
                     continue
+                if email == OTHER_EMAILS.get(path.relative_to(self.out).as_posix()):      # 17v
+                    continue
                 self.assertEqual(email, allowed_email, f"{path.relative_to(self.out)}: {email}")
         self.assertEqual(named, 1 + 2 * len(GUIDES), "once in About, and in each guide's byline and author")
         self.assertEqual(self.site.config["owner"], OWNER)
@@ -888,6 +898,8 @@ class Built(unittest.TestCase):
             for email in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text):
                 if path.suffix == ".svg" and email.startswith("w3.org"):
                     continue
+                if email == OTHER_EMAILS.get(where.removeprefix("docs/")) or email == OTHER_EMAILS.get(where):
+                    continue                                                                  # 17v
                 self.assertEqual(email, EMAIL, f"{where}: {email}")
             if where not in ["content/pages/about.json", "site.json", "docs/about/index.html"] + [f"docs/{g}" for g in GUIDES]:
                 self.assertNotIn(OWNER.split()[1], text, where)
@@ -1142,7 +1154,7 @@ class Built(unittest.TestCase):
         """17g section 1: it isn't a page, so the sitemap lists exactly the pages (seven then, nine since 17h, ten
         since 17j, twelve since 17o), and neither the sitemap, llms.txt nor any page names it."""
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertEqual(sitemap.count("<loc>"), 15)          # 17q, 17r: the free charts' pages; 17s: MTD
+        self.assertEqual(sitemap.count("<loc>"), 17)          # 17q, 17r: the free charts' pages; 17s: MTD; 17v: two
         for path, text in self.all_text_files():
             if path.name != GOOGLE_FILE:
                 for word in (GOOGLE_FILE, GOOGLE_FILE.removesuffix(".html"), "google-site-verification"):
@@ -1365,7 +1377,10 @@ class Built(unittest.TestCase):
                BUDGET_PAGE: ["What comes off your pay (2026 to 2027)", "Everyday spending",
                              "A simple order for your money"],                # 17o: Bills to plan for keeps them
                MTD_PAGE: ["Who needs to use it, and when", "What you'll need to do",     # 17s: plain bullets
-                          "Who doesn't have to use it"]}
+                          "Who doesn't have to use it"],
+               MONEY_FOUND_PAGE: ["If someone has died: free services that help"],             # 17v
+               PENSION_TAX_PAGE: ["What changes in April 2027", "How the Pension Tax Allowance works",
+                                  "Who may still pay tax"]}
     EXPLAINERS = (SAVINGS_PAGE, DEBT_PAGE)
 
     def test_hqs_explainer_lists_are_plain_bullets_and_nothing_else_changes(self):
@@ -1413,19 +1428,20 @@ class Built(unittest.TestCase):
                 self.assertIn(f"Short of time? Our {explainers[name]} does the working out for you. See it on Etsy",
                               text)
                 self.assertNotIn("this checklist", text.lower(), name)
-            elif name in OWN_PRINTABLE:                 # 17s: HQ's print line, and no "Short of time?" line
+            elif name in NO_CHECKLIST:                  # 17s: HQ's print line, and no "Short of time?" line
                 self.assertNotIn(PRINT_TIP, text)
                 self.assertNotIn("Short of time?", text)
-                self.assertEqual(self.raw[name].count('<p class="print-line">'), 2, name)
+                self.assertEqual(self.raw[name].count('<p class="print-line">'), 2 if name in OWN_PRINTABLE else 0, name)
             else:
                 self.assertNotIn("kind", g, name)
                 self.assertIn(PRINT_TIP, text)
                 own = {PENSIONS_PAGE: "has this list already laid out.",                       # 17j
                        FUNERAL_PAGE: "has space for your wishes already laid out.",            # 17o
-                       BUDGET_PAGE: "has these categories ready to fill in."}.get(name, "has this checklist already laid out.")
+                       BUDGET_PAGE: "has these categories ready to fill in.",
+                       MONEY_FOUND_PAGE: "has this list already laid out."}.get(name, "has this checklist already laid out.")
                 self.assertIn(own, text)
                 self.assertNotIn("does the working out for you", text)
-        self.assertEqual(len(explainers) + 8 + len(OWN_PRINTABLE), len(self.site.guides))
+        self.assertEqual(len(explainers) + 9 + len(NO_CHECKLIST), len(self.site.guides))      # 17v: nine checklists
         g = json.loads(json.dumps(self.new_guide("/savings-challenges/")))
         g["kind"] = "essay"
         with self.assertRaises(ValueError):
@@ -1875,7 +1891,7 @@ class Launch(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "each once")
         noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
         self.assertEqual(noindex, ["404.html"])
-        self.assertEqual(len(served), 15, "17r: home, ten guides, the two free charts' pages and About; 17s: eleven guides")
+        self.assertEqual(len(served), 17, "17r: home, the guides (13 since 17v), the two free charts' pages and About")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:

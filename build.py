@@ -53,6 +53,7 @@ SOCIAL = (("instagram_url", "Instagram"), ("pinterest_url", "Pinterest"))     # 
 KINDS = ("checklist", "explainer")
 # 17n: under each guide's introduction, now that the printable checklist PDF has its own button
 PRINT_TIP = "Or print this whole page: use Print in your browser's menu."
+BOLD = re.compile(r"\*\*(.+?)\*\*")       # 17v: a service's name in bold at the start of a line
 CALLOUT = {"checklist": "has this checklist already laid out.", "explainer": "does the working out for you."}
 # a section's list style (17i): tick boxes, the default, or plain bullets for a list that explains rather than asks
 STYLES = ("checklist", "bullets")
@@ -194,15 +195,17 @@ class Site:
         raise ValueError(f"A link must be /our-page/, etsy:key or https://: {target!r}")
 
     def inline(self, text: str) -> str:
-        """Text with its [words](target) links as HTML, everything else escaped."""
+        """Text with its [words](target) links as HTML, and (17v) its **words** in bold, everything else escaped."""
+        def plain(part: str) -> str:
+            return BOLD.sub(r"<strong>\1</strong>", esc(part))
         out, at = [], 0
         for m in LINK.finditer(text):
-            out.append(esc(text[at:m.start()]))
+            out.append(plain(text[at:m.start()]))
             label, target = m.group(1), m.group(2)
             rel = "" if target.startswith("/") else ' rel="noopener"'
             out.append(f'<a href="{esc(self.href(target))}"{rel}>{esc(label)}</a>')
             at = m.end()
-        out.append(esc(text[at:]))
+        out.append(plain(text[at:]))
         return "".join(out)
 
     # ---- pieces ----------------------------------------------------------------------------------------------------
@@ -368,8 +371,9 @@ class Site:
 
     def callout(self, g: dict) -> str:
         """The slim line near the top of a guide for someone short of time: the guide's first product and its link.
-        A product sold as two editions names both. 17s: a guide with no product block has none."""
-        if not g.get("help"):
+        A product sold as two editions names both. 17s: a guide with no product block has none; 17v: nor one whose
+        `short_of_time` is false."""
+        if not g.get("help") or g.get("short_of_time", True) is False:
             return ""
         p = self.products[g["help"]["products"][0]]
         name = esc(p["name"]) + ("," if "," in p["name"] else "")
@@ -391,12 +395,14 @@ class Site:
     @staticmethod
     def has_checklist(g: dict) -> bool:
         """17s: a guide with its own print line (and its own printable) has no checklist PDF from
-        tools/make_checklists.py."""
-        return not g.get("print_line")
+        tools/make_checklists.py; 17v: nor one whose `checklist` is false (all plain bullets, no print line)."""
+        return not g.get("print_line") and g.get("checklist", True) is not False
 
     def checklist_button(self, g: dict) -> str:
-        if not self.has_checklist(g):          # 17s: the guide's own print line, linking its own printable
+        if g.get("print_line"):                 # 17s: the guide's own print line, linking its own printable
             return f'<p class="print-line">{self.inline(g["print_line"])}</p>'
+        if not self.has_checklist(g):           # 17v: no checklist and no print line
+            return ""
         return (f'<p class="checklist-pdf"><a class="button button-outline" href="{self.checklist_path(g)}">'
                 f'{PRINT_CHECKLIST}</a></p>')
 
@@ -461,7 +467,7 @@ class Site:
         steps = "".join(f"<li>{self.inline(s)}</li>\n" for s in r["steps"])
         parts.append(f'<section class="ritual" id="{slug(r["h2"])}">\n<h2>{esc(r["h2"])}</h2>\n'
                      f'<p>{self.inline(r["intro"])}</p>\n<ol>\n{steps}</ol>\n<p>{self.inline(r["after"])}</p>\n'
-                     f'{self.checklist_button(g)}\n</section>')
+                     + (f'{self.checklist_button(g)}\n' if self.checklist_button(g) else "") + '</section>')
         not_a_will = f'<p class="not-a-will">{esc(NOT_A_WILL)}</p>\n' if g.get("not_a_will") else ""
         if g.get("help"):           # 17s: a guide may have no product block
             parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'

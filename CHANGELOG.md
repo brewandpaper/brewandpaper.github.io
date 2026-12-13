@@ -2,6 +2,18 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 13 December 2026: two new guides, "Could your family find your money?" and tax on the State Pension (prompt 17v)
+
+- `/could-your-family-find-your-money/`, in HQ's words: why money gets lost, what to write down (tick boxes, with its
+  own free checklist PDF), never writing down passwords, the free services that help after a death, a 30-minute money
+  round-up, the What Exists Register and the If Anything Happens File, four questions and eight sources.
+- `/state-pension-tax-2027/`, in HQ's words: what changes in April 2027, how the Pension Tax Allowance works, who may
+  still pay tax, how HMRC collects it and spotting scam letters, a 15-minute tax check each spring, the What Exists
+  Register, four questions and ten sources. Plain bullets, with no checklist PDF, print line or "Short of time?" line,
+  and on 17t's 92-day review warning.
+- Both have an "About this guide" notice, and are in the sitemap, llms.txt and the home page's list.
+- A guide's words may put a name in **bold**; a guide may say `"checklist": false` and `"short_of_time": false`.
+
 ## 13 December 2026: three tidy-ups on the Making Tax Digital page (prompt 17u)
 
 - The guide's answer is HQ's shorter one (68 words), back under the guides' 50 to 70 words rule.

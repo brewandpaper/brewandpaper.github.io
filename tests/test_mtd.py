@@ -30,7 +30,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import DEBT_PAGE, GUIDES, MTD_PAGE, PAGES, PENSIONS_PAGE, Page, build_into  # noqa: E402
+from test_site import (DEBT_PAGE, GUIDES, MONEY_FOUND_PAGE, MTD_PAGE, PAGES, PENSION_TAX_PAGE, PENSIONS_PAGE,  # noqa: E402
+                       Page, build_into)
 from tools import glance_words as gw  # noqa: E402
 
 SCRIPT = ROOT / "assets" / "mtd-checker.js"
@@ -80,6 +81,28 @@ PENSIONS_ABOUT = ("About this guide", [
     "We take care to keep this page accurate and up to date, but we can't accept responsibility for decisions made only "
     "on the strength of it. Nothing here limits any liability that can't be limited by law.",
     "Spotted something out of date? Message us through our Etsy shop and we'll check it and put it right."])
+# 17v: the two new guides' notices, in 17t's pattern
+MONEY_FOUND_ABOUT = ("About this guide", [
+    "This guide gives general information about keeping track of your money and what families can do after a death. It "
+    "isn't legal or financial advice.",
+    "The services named here are run by others. Brew & Paper isn't connected to them.",
+    "We take care to keep this page accurate and up to date, but we can't accept responsibility for decisions made only "
+    "on the strength of it. Nothing here limits any liability that can't be limited by law.",
+    "Spotted something out of date? Message us through our Etsy shop and we'll check it and put it right."])
+PENSION_TAX_ABOUT = ("About this guide", [
+    "This guide gives general information about income tax on the State Pension, based on government guidance as it "
+    "stood on the date this page was last reviewed. It isn't tax or financial advice, and it doesn't take account of "
+    "your own circumstances.",
+    "The Pension Tax Allowance and the new savings rates still have to pass through Parliament, and the figures can "
+    "change. Scottish income tax rates are different, so if you live in Scotland, check how this applies to you. Before "
+    "you act, check GOV.UK, or speak to HMRC or an accountant.",
+    "Brew & Paper isn't connected to HMRC or the government, and isn't endorsed by them.",
+    "We take care to keep this page accurate and up to date, but we can't accept responsibility for decisions made only "
+    "on the strength of it. Nothing here limits any liability that can't be limited by law.",
+    "Spotted something out of date? Message us through our Etsy shop and we'll check it against GOV.UK and put it "
+    "right."])
+# 17t's 92-day warning: the MTD guide, and (17v) the State Pension tax guide
+WATCHED = {"/making-tax-digital/": CONTENT, "/state-pension-tax-2027/": ROOT / "content" / "guides" / "state-pension-tax-2027.json"}
 DEBT_LINES = ["We take care to keep this calculator accurate, but we can't accept responsibility for decisions made only "
               "on the strength of it. Nothing here limits any liability that can't be limited by law.",
               "For free, impartial help with debt, MoneyHelper is backed by the government: "
@@ -105,10 +128,10 @@ def long_date(iso: str) -> str:
     return build.long_date(iso)
 
 
-def stale(reviewed: str, today: date, days: int = STALE_DAYS) -> str | None:
+def stale(reviewed: str, today: date, days: int = STALE_DAYS, path: str = PATH) -> str | None:
     """17t: a warning, not a failure, once a page's reviewed date is more than `days` old."""
     age = (today - date.fromisoformat(reviewed)).days
-    return f"{PATH} was last reviewed {age} days ago: check it against GOV.UK" if age > days else None
+    return f"{path} was last reviewed {age} days ago: check it against GOV.UK" if age > days else None
 
 
 class Logic(unittest.TestCase):
@@ -220,7 +243,8 @@ class Markup(unittest.TestCase):
             self.assertTrue(href.startswith("https://www.gov.uk/"), href)
 
     def test_about_this_guide_sits_directly_above_the_guidance_line(self):
-        for name, (heading, paras) in ((MTD_PAGE, ABOUT), (PENSIONS_PAGE, PENSIONS_ABOUT)):
+        for name, (heading, paras) in ((MTD_PAGE, ABOUT), (PENSIONS_PAGE, PENSIONS_ABOUT),
+                                       (MONEY_FOUND_PAGE, MONEY_FOUND_ABOUT), (PENSION_TAX_PAGE, PENSION_TAX_ABOUT)):
             raw = self.raw[name]
             notice = re.search(r'<section class="notice" id="about-this-guide">\n<h2 class="notice-heading">(.*?)</h2>\n'
                                r'(.*?)</section>\n<p class="guidance">', raw, re.S)
@@ -231,8 +255,8 @@ class Markup(unittest.TestCase):
             self.assertIn(f'<a href="{ETSY}" rel="noopener">our Etsy shop</a>', notice.group(2), name)
             self.assertEqual(raw.count('id="about-this-guide"'), 1, name)
         for name in GUIDES:
-            if name not in (MTD_PAGE, PENSIONS_PAGE):
-                self.assertNotIn('class="notice"', self.raw[name], f"{name}: only the two pages 17t names")
+            if name not in (MTD_PAGE, PENSIONS_PAGE, MONEY_FOUND_PAGE, PENSION_TAX_PAGE):
+                self.assertNotIn('class="notice"', self.raw[name], f"{name}: only the pages 17t and 17v name")
             self.assertIn(f'<p class="guidance">{build.GUIDANCE}</p>', self.raw[name], name)
         self.assertEqual(build.GUIDANCE, "This is general guidance, not financial, legal, tax or medical advice.")
 
@@ -304,10 +328,12 @@ class Guards(unittest.TestCase):
         reviewed = json.loads(CONTENT.read_text(encoding="utf-8"))["reviewed"]
         self.assertIsNone(stale("2026-12-13", date(2027, 3, 15)), "92 days is still fresh")
         self.assertIn("93 days ago", stale("2026-12-13", date(2027, 3, 16)))
-        message = stale(reviewed, date.today())
-        if message:
-            warnings.warn(message, stacklevel=1)
-            print(f"\nWARNING (17t): {message}", file=sys.stderr)
+        self.assertEqual(reviewed, json.loads(CONTENT.read_text(encoding="utf-8"))["reviewed"])
+        for path, content in WATCHED.items():         # 17v: and the State Pension tax guide
+            message = stale(json.loads(content.read_text(encoding="utf-8"))["reviewed"], date.today(), path=path)
+            if message:
+                warnings.warn(message, stacklevel=1)
+                print(f"\nWARNING (17t): {message}", file=sys.stderr)
 
 
 class Printable(unittest.TestCase):

@@ -1,0 +1,167 @@
+{
+  "order": 12,
+  "path": "/state-pension-tax-2027/",
+  "lang": "en-GB",
+  "title": "Will I pay tax on my State Pension from April 2027?",
+  "description": "From April 2027 the full new State Pension is more than the £12,570 Personal Allowance. Who'll pay tax, the new Pension Tax Allowance, and what to check.",
+  "summary": "How the new Pension Tax Allowance works from April 2027, who may still pay tax, and how HMRC collects it.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "Tax on the State Pension",
+  "h1": "Will I pay tax on my State Pension from April 2027?",
+  "answer": "Probably not, if your total income is no more than the full new State Pension: £13,036.40 in 2027 to 2028. A new Pension Tax Allowance takes off the small amount of tax that would be due, and HMRC applies it automatically. If a private pension, rent, savings interest or extra State Pension takes you above that, you may still pay some tax.",
+  "checklist": false,
+  "short_of_time": false,
+  "sections": [
+    {
+      "h2": "What changes in April 2027",
+      "style": "bullets",
+      "list": [
+        "The full new State Pension is due to rise to £250.70 a week, or £13,036.40 a year (the government's proposed rates, published 11 November 2026).",
+        "The Personal Allowance, the income you can have before paying tax, stays at £12,570. So the full new State Pension on its own goes over it for the first time.",
+        "A new Pension Tax Allowance starts on 6 April 2027, for people over State Pension age or who reach it during the tax year. It still has to pass through Parliament in the Finance Bill.",
+        "You don't claim it. HMRC works it out from what it already knows about your age and income."
+      ]
+    },
+    {
+      "h2": "How the Pension Tax Allowance works",
+      "style": "bullets",
+      "paras": [
+        "It's a reduction in your tax bill, not a bigger tax-free allowance. In 2027 to 2028 it's worth up to about £93: 20% of the £466.40 gap between the Personal Allowance and the full new State Pension."
+      ],
+      "list": [
+        "Total income of £12,570 or less: no income tax to pay anyway.",
+        "Total income up to £13,036.40: the full Pension Tax Allowance, so usually no tax.",
+        "Total income between £13,037 and £13,319: a smaller reduction, so a little tax.",
+        "Total income of £13,319 or more: no Pension Tax Allowance, and tax as normal on income above £12,570."
+      ],
+      "after": [
+        "The government expects about 290,000 pensioners to pay no income tax because of it in 2027 to 2028, and about 500,000 to pay less."
+      ]
+    },
+    {
+      "h2": "Who may still pay tax",
+      "style": "bullets",
+      "list": [
+        "Anyone whose total income goes over about £13,319, for example with a workplace or private pension on top of the State Pension.",
+        "People whose State Pension includes extra amounts from older schemes, such as Additional State Pension, that take them above that level.",
+        "People with rent from property, or savings interest above their Personal Savings Allowance.",
+        "From April 2027, the tax on savings interest above your allowances rises to 24% at the basic rate. This was announced in the Budget on 28 October 2026 and still has to pass through Parliament."
+      ]
+    },
+    {
+      "h2": "How HMRC collects it",
+      "paras": [
+        "The State Pension is always paid without tax taken off. If you have a workplace or private pension, HMRC usually collects any tax through that pension's tax code. If it can't, HMRC works out what you owe after the tax year ends and sends a Simple Assessment letter, also called a PA302. It comes by post or appears in your personal tax account, and it shows your income, how the tax was worked out and how to pay. Before you pay, check the figures against your P60, your bank statements and your letters from the Department for Work and Pensions."
+      ]
+    },
+    {
+      "h2": "Is that letter really from HMRC?",
+      "paras": [
+        "Scammers copy HMRC's letters, texts and emails. HMRC keeps a list of genuine contacts on GOV.UK that you can check against, and it will never threaten you with arrest. Forward a suspicious text to 60599 or a suspicious email to phishing@hmrc.gov.uk, then delete it."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a 15-minute tax check each spring",
+    "intro": "Once a year, after the tax year ends on 5 April:",
+    "steps": [
+      "Make a brew and add up the year's income: the State Pension, any other pensions, rent and savings interest.",
+      "Compare the total with £13,036.40 for 2027 to 2028.",
+      "Check any tax code letter or Simple Assessment against your P60 and statements.",
+      "If something looks wrong, contact HMRC using a number from GOV.UK."
+    ],
+    "after": "Keep the year's letters together, so next year's check is quicker."
+  },
+  "help": {
+    "intro": "Our What Exists Register keeps every pension and savings account on one list, which makes a yearly tax check quicker.",
+    "products": [
+      "what-exists-register"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Do I need to claim the Pension Tax Allowance?",
+      "a": "No. HMRC applies it automatically, using what it knows about your State Pension age and income."
+    },
+    {
+      "q": "I get the old basic State Pension. Will I pay tax?",
+      "a": "The full basic State Pension is due to be £192.10 a week from April 2027, which is below the Personal Allowance. So you'd only pay tax if other income takes your total over it."
+    },
+    {
+      "q": "What if I think my Simple Assessment is wrong?",
+      "a": "Contact HMRC using the details on the letter. The letter explains what to do if you disagree."
+    },
+    {
+      "q": "Where can I read the official details?",
+      "a": "HMRC's Pension Tax Allowance explainer and its Simple Assessment guide are listed in the sources below."
+    }
+  ],
+  "notice": {
+    "heading": "About this guide",
+    "paras": [
+      "This guide gives general information about income tax on the State Pension, based on government guidance as it stood on the date this page was last reviewed. It isn't tax or financial advice, and it doesn't take account of your own circumstances.",
+      "The Pension Tax Allowance and the new savings rates still have to pass through Parliament, and the figures can change. Scottish income tax rates are different, so if you live in Scotland, check how this applies to you. Before you act, check GOV.UK, or speak to HMRC or an accountant.",
+      "Brew & Paper isn't connected to HMRC or the government, and isn't endorsed by them.",
+      "We take care to keep this page accurate and up to date, but we can't accept responsibility for decisions made only on the strength of it. Nothing here limits any liability that can't be limited by law.",
+      "Spotted something out of date? Message us through [our Etsy shop](https://brewandpaper.etsy.com) and we'll check it against GOV.UK and put it right."
+    ]
+  },
+  "related": [
+    "/pensions-and-inheritance-tax/",
+    "/making-tax-digital/"
+  ],
+  "sources": [
+    {
+      "text": "GOV.UK: Pension Tax Allowance Explainer (28 October 2026)",
+      "url": "https://www.gov.uk/government/publications/pension-tax-allowance-explainer/pension-tax-allowance-explainer",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Reduction in Income Tax for eligible pensioners (policy paper)",
+      "url": "https://www.gov.uk/government/publications/income-tax-reduction-for-eligible-pensioners/reduction-in-income-tax-for-eligible-pensioners",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Proposed benefit and pension rates 2027 to 2028",
+      "url": "https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Income Tax: changes to tax rates for property and savings income (Budget 2026)",
+      "url": "https://www.gov.uk/government/publications/income-tax-changes-to-tax-rates-for-property-and-savings-income/income-tax-changes-to-tax-rates-for-property-and-savings-income",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Understand your Simple Assessment tax bill",
+      "url": "https://www.gov.uk/understand-simple-assessment",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "HMRC Tax Confident: Simple Assessment in retirement",
+      "url": "https://taxconfident.campaign.gov.uk/tax-in-retirement/simple-assessment-retirement",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Check a list of genuine HMRC contacts",
+      "url": "https://www.gov.uk/guidance/check-a-list-of-genuine-hmrc-contacts",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Identify tax scam phone calls, emails and text messages",
+      "url": "https://www.gov.uk/guidance/identify-hmrc-related-scam-phone-calls-emails-and-text-messages",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "CIPP: State pension amount will not pay tax (28 October 2026; no reduction above £13,319)",
+      "url": "https://www.cipp.org.uk/resources/news/state-pension-amount-will-not-pay-tax.html",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "Deloitte: Pension Tax Allowance (a tax reduction, in the Finance Bill 2026/27)",
+      "url": "https://taxscape.deloitte.com/uk-budget/budget-2026/measures-budget-2026/income-tax-reduction-for-eligible-pensioners-the-pension-tax-allowance.aspx",
+      "checked": "2026-12-13"
+    }
+  ],
+  "published": "2026-12-13",
+  "reviewed": "2026-12-13"
+}

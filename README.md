@@ -92,6 +92,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   which also holds 17t's guards: banned phrases, no HMRC or Crown pictures, the dates, and a warning once the page is
   92 days unreviewed). A guide's optional `notice` is "About this guide", directly above the guidance line; `help`
   (the product block) is optional too.
+- A guide's `"checklist": false` (17v) means plain bullets, no checklist PDF and no print line; `"short_of_time":
+  false` leaves out the "Short of time?" line. In any guide's words, `**words**` is bold.
 - `assets/checklists/`: each guide's free printable checklist (17l), `brew-and-paper_<guide>_checklist.pdf`, one or
   two pages, A4 (the US guide's US Letter), in the guide's own words. `tools/make_checklists.py --brand …` makes
   them (it needs reportlab and fontTools; the build doesn't). Each file carries a fingerprint of the words it was

@@ -1,0 +1,150 @@
+{
+  "order": 11,
+  "path": "/could-your-family-find-your-money/",
+  "lang": "en-GB",
+  "title": "Could your family find your money if you died?",
+  "description": "No one keeps a full list of your accounts for your family. What to write down now, and the free services families use to find money after a death.",
+  "summary": "What your family would need to find your accounts, pensions and policies, and the free services that help.",
+  "eyebrow": "A guide for the UK",
+  "crumb": "Could your family find your money?",
+  "h1": "Could your family find your money if you died tomorrow?",
+  "answer": "Only if they know where to look. No one keeps a complete list of your accounts for your family, so the most useful thing you can do is write one: every bank, savings, pension, investment and insurance provider, with a reference number but never a password. Free services such as My Lost Account and the Pension Tracing Service can help families find what's missing.",
+  "callout": "has this list already laid out.",
+  "sections": [
+    {
+      "h2": "Why money gets lost",
+      "paras": [
+        "Accounts get forgotten when people move house, change jobs, or when a bank merges or closes. If a bank or building society can't reach a customer, it stops writing to them and classes the account as lost. Pensions are especially easy to lose: an old workplace scheme from years ago, or a pot that moved when a company was bought or a scheme changed its name."
+      ]
+    },
+    {
+      "h2": "What to write down",
+      "list": [
+        "Each bank and building society, the type of account and the last four digits of its number",
+        "Premium Bonds and any other NS&I savings",
+        "Every pension, workplace and personal, with the provider and the policy or member number",
+        "ISAs and other investments, with the provider",
+        "Life insurance and other policies, with the policy number",
+        "Savings apps, PayPal and any cryptocurrency, and where the details are kept",
+        "Money owed to you, and any debts",
+        "Where the paperwork is kept, and who you'd like to deal with it"
+      ]
+    },
+    {
+      "h2": "Never write down passwords",
+      "paras": [
+        "Your family won't need your passwords. They need to know who to contact, and each provider then tells your executor what it needs. Writing passwords down puts your money at risk while you're alive, so list the provider and a reference number instead."
+      ]
+    },
+    {
+      "h2": "If someone has died: free services that help",
+      "style": "bullets",
+      "list": [
+        "**Tell Us Once** (England, Scotland and Wales) reports a death to most government organisations in one go, including HMRC and the Department for Work and Pensions. The registrar explains it when you register the death.",
+        "**The Death Notification Service** (deathnotificationservice.co.uk) lets you tell several banks, building societies and other financial firms about a death with one free online form.",
+        "**My Lost Account** (mylostaccount.org.uk) searches banks, building societies and NS&I for lost accounts, including for someone who has died. It's free, and banks and building societies aim to reply within three months.",
+        "**Find pension contact details** on GOV.UK, also called the Pension Tracing Service, gives you the contact details of an old workplace or personal pension scheme. It can't tell you whether there's a pension or what it's worth, so you then contact the scheme.",
+        "Never pay a fee to search for an old bank, building society or NS&I account."
+      ]
+    },
+    {
+      "h2": "Tell someone where it is",
+      "paras": [
+        "A list only helps if someone can find it. Tell your executor or next of kin where you keep it, and look at it once a year."
+      ]
+    }
+  ],
+  "ritual": {
+    "h2": "The routine: a 30-minute money round-up",
+    "intro": "Once a year, with a brew:",
+    "steps": [
+      "Gather this year's statements and any letters from banks, pension schemes and insurers.",
+      "Write each provider on one line of your list, with a reference number.",
+      "Cross off anything you've closed, and add anything new.",
+      "Tell your executor or next of kin where the list is."
+    ],
+    "after": "Found an account you'd forgotten? My Lost Account can check for others."
+  },
+  "help": {
+    "intro": "Our What Exists Register is a spreadsheet for listing every account, pension and policy in one place, without passwords. Our If Anything Happens File adds who to call, where the paperwork is and what you'd like.",
+    "products": [
+      "what-exists-register",
+      "if-anything-happens-file"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do families find accounts they didn't know about?",
+      "a": "Usually from statements, post and banking apps. My Lost Account can then search banks, building societies and NS&I for any they've missed."
+    },
+    {
+      "q": "Should I write down my passwords?",
+      "a": "No. Your family needs to know who to contact, not how to log in. Each provider tells your executor what it needs."
+    },
+    {
+      "q": "Does my will need to list my accounts?",
+      "a": "No. A will says who gets what. A separate list, kept up to date, is easier to change and tells your executor where to look."
+    },
+    {
+      "q": "What if we can't find an old pension?",
+      "a": "Use Find pension contact details on GOV.UK to get the scheme's contact details, then ask the scheme whether there's a pension."
+    }
+  ],
+  "notice": {
+    "heading": "About this guide",
+    "paras": [
+      "This guide gives general information about keeping track of your money and what families can do after a death. It isn't legal or financial advice.",
+      "The services named here are run by others. Brew & Paper isn't connected to them.",
+      "We take care to keep this page accurate and up to date, but we can't accept responsibility for decisions made only on the strength of it. Nothing here limits any liability that can't be limited by law.",
+      "Spotted something out of date? Message us through [our Etsy shop](https://brewandpaper.etsy.com) and we'll check it and put it right."
+    ]
+  },
+  "related": [
+    "/what-exists-register/",
+    "/pensions-and-inheritance-tax/"
+  ],
+  "sources": [
+    {
+      "text": "My Lost Account: About the service (lost accounts, closed or merged banks, NS&I)",
+      "url": "https://www.mylostaccount.org.uk/about-service",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "My Lost Account: Start search (don't pay a fee)",
+      "url": "https://mylostaccount.org.uk/search",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "Which?: £4.5bn sat in lost accounts (free, replies within three months)",
+      "url": "https://www.which.co.uk/news/article/4.5bn-sat-in-lost-accounts-could-some-of-the-money-belong-to-you-a91D79X1XyYC",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "Royal London: Finding lost money you may be entitled to (tracing for someone who has died)",
+      "url": "https://www.royallondon.com/guides-tools/pension-guides/pension-basics/are-you-entitled-to-any-unclaimed-money/",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Find pension contact details",
+      "url": "https://www.gov.uk/find-lost-pension",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "GOV.UK: Tell Us Once",
+      "url": "https://www.gov.uk/after-a-death/organisations-you-need-to-contact-and-tell-us-once",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "Which?: notifying providers of a death (Tell Us Once covers England, Scotland and Wales)",
+      "url": "https://www.which.co.uk/news/article/why-arent-more-firms-signed-up-to-the-death-notification-service-aSWrE0A48Ekf",
+      "checked": "2026-12-13"
+    },
+    {
+      "text": "The Gazette: the Death Notification Service",
+      "url": "https://www.thegazette.co.uk/wills-and-probate/content/102431",
+      "checked": "2026-12-13"
+    }
+  ],
+  "published": "2026-12-13",
+  "reviewed": "2026-12-13"
+}
