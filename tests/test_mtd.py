@@ -263,7 +263,7 @@ class Markup(unittest.TestCase):
     def test_the_debt_calculators_note_has_its_two_new_lines(self):
         form = self.section(DEBT_PAGE, '<section class="calculator"')
         notes = [Page(n).visible.strip() for n in re.findall(r'<p class="calc-note">(.*?)</p>', form, re.S)]
-        self.assertEqual(notes[1:], DEBT_LINES)
+        self.assertEqual(notes[2:], DEBT_LINES, "17w: after the note and its US line")
         self.assertIn('<a href="https://www.moneyhelper.org.uk" rel="noopener">https://www.moneyhelper.org.uk</a>', form)
 
 

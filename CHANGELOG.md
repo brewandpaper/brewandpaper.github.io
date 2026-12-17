@@ -2,6 +2,19 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 17 December 2026: the debt calculator and its guide use UK rules for APR (prompt 17w)
+
+- A month's interest is the balance times (1 + APR)^(1/12) − 1, to the penny, as UK rules for APR define it (a UK APR
+  already includes compounding), in place of the APR divided by 12; the "minimum doesn't cover the interest" check
+  uses the same rate. £3,500 at 24.9% is £65.45 in a month, not £72.63. The Debt Payoff Tracker works the same way
+  when £ is picked, so the site and the spreadsheet now agree.
+- The snowball guide's worked example: 26 months both ways (was 27), about £1,669 and £1,614 of interest (was £1,946
+  and £1,873), a saving of about £55 (was £73), the first debt in month 4 against month 13 (unchanged). The answer,
+  the FAQ and the free checklist PDF say the same.
+- HQ's words: the example's line on how it was worked out, the calculator's note, a line for US readers under it and
+  a line above it on which rate to type. Three sources on how an APR is worked out (the FCA Handbook and two CFPB
+  pages), checked 17 December 2026; the guide was last reviewed on 17 December 2026.
+
 ## 13 December 2026: two new guides, "Could your family find your money?" and tax on the State Pension (prompt 17v)
 
 - `/could-your-family-find-your-money/`, in HQ's words: why money gets lost, what to write down (tick boxes, with its

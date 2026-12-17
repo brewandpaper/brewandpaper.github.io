@@ -1255,7 +1255,8 @@ class Built(unittest.TestCase):
             self.assertEqual(canonical, ["https://brewandpaper.co.uk" + path], name)
             self.assertNotIn("noindex", raw, name)
             self.assertEqual(self.new_guide(path)["published"], "2026-12-04", name)
-            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-04", name)
+            self.assertEqual(self.new_guide(path)["reviewed"],                  # 17w: the debt guide again
+                             "2026-12-17" if path == "/debt-snowball-vs-avalanche/" else "2026-12-04", name)
 
     def test_the_new_guides_come_straight_after_the_money_guide_everywhere(self):
         """17h: in the sitemap, llms.txt, the home page's guide list and About's, and among the money guide's related
@@ -1285,14 +1286,18 @@ class Built(unittest.TestCase):
 
     def test_every_source_in_the_debt_guide_is_an_absolute_https_address(self):
         """17h: five sources, each https with a host, checked by HQ on 4 December 2026; the two advice links in the
-        text go to two of them."""
+        text go to two of them. 17w: and HQ's three on how an APR is worked out, checked on 17 December 2026."""
         g = self.new_guide("/debt-snowball-vs-avalanche/")
-        self.assertEqual(len(g["sources"]), 5)
+        self.assertEqual(len(g["sources"]), 8)
         urls = [s["url"] for s in g["sources"]]
         for s in g["sources"]:
             parts = urlsplit(s["url"])
             self.assertEqual((parts.scheme, bool(parts.netloc)), ("https", True), s["text"])
-            self.assertEqual(s["checked"], "2026-12-04", s["text"])
+            self.assertEqual(s["checked"], "2026-12-04" if urls.index(s["url"]) < 5 else "2026-12-17", s["text"])
+        self.assertEqual(urls[5:], ["https://handbook.fca.org.uk/handbook/concapp1/concapp1s2",
+                                    "https://www.consumerfinance.gov/rules-policy/regulations/1026/14/",
+                                    "https://www.consumerfinance.gov/ask-cfpb/what-is-a-daily-periodic-rate-on-a-credit-"
+                                    "card-en-46/"])
         raw = self.raw[DEBT_PAGE]
         for words, url in (("GOV.UK", urls[2]), ("MoneyHelper&#x27;s debt advice locator", urls[3])):
             self.assertIn(f'<a href="{url}" rel="noopener">{words}</a>', raw)
@@ -1316,8 +1321,9 @@ class Built(unittest.TestCase):
                                   f'{listings["savings-challenge-pack-us"]}"'))
 
     def test_the_worked_example_is_hqs_to_the_month_and_the_pound(self):
-        """17h: three debts and 300 a month; interest each month at the APR divided by 12, minimums fixed, the rest on
-        one debt at a time. The guide's months and interest are what this works out."""
+        """17h: three debts and 300 a month; minimums fixed, the rest on one debt at a time. The guide's months and
+        interest are what this works out. 17w: a month's interest by UK rules for APR, (1 + APR)^(1/12) - 1, worked
+        here without rounding to the penny, gives HQ's figures to the penny."""
         debts = {"store card": (500, 0.199, 20), "card A": (2000, 0.299, 60), "card B": (3500, 0.249, 90)}
 
         def pay_off(order):
@@ -1326,7 +1332,7 @@ class Built(unittest.TestCase):
             while any(v > 0.005 for v in owed.values()):
                 month += 1
                 for k in owed:                              # a month's interest
-                    added = owed[k] * debts[k][1] / 12
+                    added = owed[k] * ((1 + debts[k][1]) ** (1 / 12) - 1)
                     owed[k] += added
                     interest += added
                 left = 300.0
@@ -1344,13 +1350,19 @@ class Built(unittest.TestCase):
 
         avalanche = pay_off(["card A", "card B", "store card"])
         snowball = pay_off(["store card", "card A", "card B"])
-        self.assertEqual((avalanche[0], round(avalanche[1]), avalanche[2]), (27, 1873, 13))
-        self.assertEqual((snowball[0], round(snowball[1]), snowball[2]), (27, 1946, 4))
+        self.assertEqual((avalanche[0], round(avalanche[1], 2), avalanche[2]), (26, 1613.92, 13))
+        self.assertEqual((snowball[0], round(snowball[1], 2), snowball[2]), (26, 1668.54, 4))
         text = self.pages[DEBT_PAGE].visible
-        self.assertIn("debt-free in 27 months, with about £1,873 in interest. The first debt clears in month 13.", text)
-        self.assertIn("debt-free in 27 months, with about £1,946 in interest. The first debt clears in month 4.", text)
-        self.assertEqual(round(snowball[1] - avalanche[1]), 73)
-        self.assertIn("The avalanche saved about £73. The snowball cleared its first debt nine months sooner.", text)
+        self.assertIn("debt-free in 26 months, with about £1,614 in interest. The first debt clears in month 13.", text)
+        self.assertIn("debt-free in 26 months, with about £1,669 in interest. The first debt clears in month 4.", text)
+        self.assertEqual(round(snowball[1]) - round(avalanche[1]), 55)
+        self.assertIn("The avalanche saved about £55. The snowball cleared its first debt nine months sooner.", text)
+        self.assertIn("We worked this out with UK rules for APR: a UK APR already includes compounding, so a month's "
+                      "interest is a little under the APR divided by 12. The minimum payments stay fixed. Real cards "
+                      "add interest daily, so a lender's own figures will differ a little.", text)
+        self.assertIn("in our example, both took 26 months.", text)
+        for old in ("1,873", "1,946", "£73", "27 months", "divided by 12, and"):
+            self.assertNotIn(old, self.raw[DEBT_PAGE], old)
         self.assertEqual(avalanche[2] - snowball[2], 9)
 
     def test_the_savings_totals_are_the_arithmetic(self):
@@ -1405,7 +1417,7 @@ class Built(unittest.TestCase):
             self.assertIn("<ol>", ritual, name)
             self.assertNotIn("<input", ritual, name)
         debt = self.raw[DEBT_PAGE]
-        for result in ("<li>Avalanche, card A first: debt-free in 27 months", "<li>Snowball, store card first: "):
+        for result in ("<li>Avalanche, card A first: debt-free in 26 months", "<li>Snowball, store card first: "):
             self.assertIn(result, debt)
         for name in self.EXPLAINERS:
             self.assertNotIn('type="checkbox"', self.raw[name], f"{name}: every list on it is bullets")

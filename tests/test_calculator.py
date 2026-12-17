@@ -36,8 +36,13 @@ HEADING = "Try it with your own debts"
 INTRO = ("Add up to eight debts and any extra you can pay each month. It works in your browser and doesn't save or send "
          "anything.")
 FIELDS = ["Name (optional)", "Balance (£)", "Interest rate (APR %)", "Minimum payment (£ a month)"]
-NOTE = ("An estimate only. It assumes interest is added monthly at the yearly rate divided by 12, payments stay the same "
-        "and there's no new borrowing. Guidance only, not financial advice.")
+NOTE = ("An estimate only. It uses UK rules for APR (a yearly rate with compounding included), and assumes your payments "
+        "stay the same and there's no new borrowing. Your lender's own figures will differ a little. Guidance only, not "
+        "financial advice.")
+# 17w: HQ's two lines near the calculator, as written: which rate to type, above the form, and one for US readers, under
+# the note
+RATE_LINE = "If your statement shows a simple rate and an effective (or compound) rate, use the effective one, or the APR."
+US_LINE = "In the US, an APR is the monthly rate times 12, so US figures come out a little higher than these."
 NO_SCRIPT = "Turn on JavaScript to use the calculator."
 RESULT = "{method}: debt-free in {months}, with about {interest} in interest. Order: {names}."
 WARNINGS = ["The minimum payment on {name} doesn't cover its interest, so it would never clear. Check the amount.",
@@ -50,18 +55,24 @@ FIRST_DEBT = ["The snowball clears your first debt in {snowball}, against {avala
 EXAMPLE = [("Store card", "500", "19.9", "20"), ("Card A", "2000", "29.9", "60"), ("Card B", "3500", "24.9", "90")]
 EXTRA = "130"
 EXAMPLE_LINES = [
-    "Snowball (smallest balance first): debt-free in 27 months, with about £1,946 in interest. Order: Store card, "
+    "Snowball (smallest balance first): debt-free in 26 months, with about £1,669 in interest. Order: Store card, "
     "Card A, Card B.",
-    "Avalanche (highest rate first): debt-free in 27 months, with about £1,873 in interest. Order: Card A, Card B, "
+    "Avalanche (highest rate first): debt-free in 26 months, with about £1,614 in interest. Order: Card A, Card B, "
     "Store card.",
-    "The avalanche saves about £73 in interest. The snowball clears your first debt in 4 months, against 13 months."]
+    "The avalanche saves about £55 in interest. The snowball clears your first debt in 4 months, against 13 months."]
 
 
-def pay_off(debts: list[tuple], extra: float, method: str):
+def monthly_rate(apr: float) -> float:
+    """17w: a month's rate by UK rules for APR, which include compounding: (1 + APR)^(1/12) - 1."""
+    return (1 + apr / 100) ** (1 / 12) - 1
+
+
+def pay_off(debts: list[tuple], extra: float, method: str, pennies: bool = True):
     """A second working of one method, in whole pennies, written from HQ's description rather than from the script:
-    each month, interest on every balance (balance x APR / 1,200, to the penny), every minimum, then the extra and the
-    freed-up minimums on one debt at a time in the method's order, never more than a balance. Returns (months or None
-    past 600, interest in pennies, the month the first debt clears)."""
+    each month, interest on every balance (balance x the month's rate, to the penny), every minimum, then the extra and
+    the freed-up minimums on one debt at a time in the method's order, never more than a balance. Returns (months or
+    None past 600, interest in pennies, the month the first debt clears). With `pennies` off, the interest isn't
+    rounded, as in HQ's own figures."""
     def pence(x):
         return int(x * 100 + 0.5)
 
@@ -72,12 +83,12 @@ def pay_off(debts: list[tuple], extra: float, method: str):
     plan = sorted(range(len(debts)), key=key)
     budget = pence(extra) + sum(minimums)
     interest, month, first = 0, 0, None
-    while any(owed):
+    while any(o > (0 if pennies else 1e-6) for o in owed):
         if month == 600:
             return None, interest, first
         month += 1
         for i, o in enumerate(owed):
-            added = int(o * rates[i] / 1200 + 0.5) if o else 0
+            added = (int(o * monthly_rate(rates[i]) + 0.5) if pennies else o * monthly_rate(rates[i])) if o > 0 else 0
             owed[i] += added
             interest += added
         left = budget
@@ -89,7 +100,7 @@ def pay_off(debts: list[tuple], extra: float, method: str):
             paid = min(owed[i], left)
             owed[i] -= paid
             left -= paid
-        if first is None and 0 in owed:
+        if first is None and any(o <= (0 if pennies else 1e-6) for o in owed):
             first = month
     return month, interest, first
 
@@ -121,7 +132,7 @@ class Sums(unittest.TestCase):
             for i in range(rng.randint(1, 8)):
                 balance = round(rng.uniform(20, 9000), 2)
                 rate = round(rng.uniform(0, 40), 1)
-                debts.append((f"D{i}", balance, rate, round(balance * rate / 1200 + rng.uniform(1, 150), 2)))
+                debts.append((f"D{i}", balance, rate, round(balance * monthly_rate(rate) + rng.uniform(1, 150), 2)))
             cases.append((debts, round(rng.uniform(0, 300), 2)))
         program = (f"const c = require({json.dumps(str(SCRIPT))});"
                    "const cases = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
@@ -136,8 +147,26 @@ class Sums(unittest.TestCase):
             self.assertEqual(snowball, list(pay_off(debts, extra, "snowball")), (debts, extra))
             self.assertEqual(avalanche, list(pay_off(debts, extra, "avalanche")), (debts, extra))
         snowball, avalanche = got[0]
-        self.assertEqual((snowball[0], round(snowball[1] / 100), snowball[2]), (27, 1946, 4), "the guide's snowball")
-        self.assertEqual((avalanche[0], round(avalanche[1] / 100), avalanche[2]), (27, 1873, 13), "and its avalanche")
+        self.assertEqual((snowball[0], round(snowball[1] / 100), snowball[2]), (26, 1669, 4), "the guide's snowball")
+        self.assertEqual((avalanche[0], round(avalanche[1] / 100), avalanche[2]), (26, 1614, 13), "and its avalanche")
+
+    def test_hqs_known_answers(self):
+        """17w (HQ): £3,500 at 24.9% is £65.45 of interest in a month, not £72.63; and the guide's three debts with
+        £300 a month are debt-free in 26 months both ways, with £1,668.54 and £1,613.92 of interest before any rounding
+        to the penny, the first debt clearing in month 4 and month 13. The calculator's own pennies are within £1."""
+        self.assertEqual(int(350000 * monthly_rate(24.9) + 0.5), 6545)
+        self.assertEqual(int(350000 * 24.9 / 1200 + 0.5), 7263, "the old method, APR divided by 12")
+        example = [("Store card", 500, 19.9, 20), ("Card A", 2000, 29.9, 60), ("Card B", 3500, 24.9, 90)]
+        for method, hq, first in (("snowball", 166854, 4), ("avalanche", 161392, 13)):
+            months, interest, cleared = pay_off(example, 130, method, pennies=False)
+            self.assertEqual((months, round(interest), cleared), (26, hq, first), method)
+            months, interest, cleared = pay_off(example, 130, method)
+            self.assertEqual((months, cleared), (26, first), method)
+            self.assertLessEqual(abs(interest - hq), 100, method)
+        program = (f"const c = require({json.dumps(str(SCRIPT))});"
+                   "console.log(JSON.stringify([c.monthsInterest(350000, 24.9), c.monthsInterest(350000, 0)]));")
+        run = subprocess.run([node(), "-e", program], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(json.loads(run.stdout), [6545, 0], run.stderr)
 
 
 class Markup(unittest.TestCase):
@@ -169,6 +198,11 @@ class Markup(unittest.TestCase):
         self.assertEqual(re.findall(r"<button [^>]*>([^<]+)</button>", form), ["Add another debt", "Compare"])
         self.assertIn('<label for="debt-extra">Extra each month (£)</label>', form)
         self.assertIn(NOTE, text)
+        notes = [Page(n).visible.strip() for n in re.findall(r'<p class="calc-note">(.*?)</p>', form, re.S)]
+        self.assertEqual(notes[:2], [NOTE, US_LINE], "the US line is right under the note")
+        before = self.raw[DEBT_PAGE][self.raw[DEBT_PAGE].index(f"<h2>{HEADING}</h2>"):
+                                     self.raw[DEBT_PAGE].index('<form class="calc"')]
+        self.assertIn(f"<p>{build.esc(RATE_LINE)}</p>", before, "which rate to type is above the form")
         self.assertIn(f'<noscript><p class="calc-no-script">{NO_SCRIPT}</p></noscript>', form)
         script = SCRIPT.read_text(encoding="utf-8")
         for words in [RESULT, *WARNINGS, "Snowball (smallest balance first)", "Avalanche (highest rate first)",
@@ -317,7 +351,7 @@ class InTheBrowser(unittest.TestCase):
         self.browser.open(PATH, width=1280)
         self.fill([("Car loan", "5000", "24", "50"), ("Card", "800", "20", "25")], "200")
         self.assertEqual(self.compare(), [WARNINGS[0].format(name="Car loan")])
-        self.fill([("Card", "1200", "10", "10")])
+        self.fill([("Card", "1000", "12", "9.49")])          # 17w: £9.49 is a month's interest, so it never clears
         self.assertEqual(self.compare(), [WARNINGS[1]])
         self.assertEqual(self.browser.js("[...document.querySelectorAll('.calc-results p')].map(p => p.className)"),
                          ["calc-warning"])

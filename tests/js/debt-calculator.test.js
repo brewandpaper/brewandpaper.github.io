@@ -20,35 +20,46 @@ test("one debt with no extra", () => {
   assert.equal(free.snowball.months, 10);
   assert.equal(free.snowball.interest, 0);
   const card = calc.compare([debt("Card", 1000, 12, 100)], 0);
-  // 1% a month, rounded to the penny each month: worked out on its own in tests/test_calculator.py's comment
-  assert.deepEqual([card.snowball.months, card.snowball.interest, card.snowball.first], [11, 5898, 11]);
+  // 12% APR by UK rules is 0.9489% a month, rounded to the penny each month: tests/test_calculator.py's second
+  // working agrees to the penny
+  assert.deepEqual([card.snowball.months, card.snowball.interest, card.snowball.first], [11, 5576, 11]);
   assert.deepEqual(card.avalanche, card.snowball, "with one debt both methods are the same");
   assert.deepEqual(calc.lines([debt("Card", 1000, 12, 100)], card), [
-    "Snowball (smallest balance first): debt-free in 11 months, with about £59 in interest. Order: Card.",
-    "Avalanche (highest rate first): debt-free in 11 months, with about £59 in interest. Order: Card.",
+    "Snowball (smallest balance first): debt-free in 11 months, with about £56 in interest. Order: Card.",
+    "Avalanche (highest rate first): debt-free in 11 months, with about £56 in interest. Order: Card.",
     "Both cost about the same in interest. Both clear your first debt in 11 months."]);
 });
 
-test("the guide's worked example, to the month and the pound", () => {
+// 17w: a month's interest by UK rules for APR, (1 + APR)^(1/12) − 1, not the APR divided by 12
+test("a month's interest by UK rules for APR: HQ's known answer", () => {
+  assert.equal(calc.monthsInterest(350000, 24.9), 6545, "£3,500 at 24.9% is £65.45 in a month");
+  assert.notEqual(calc.monthsInterest(350000, 24.9), 7263, "not £72.63, the APR divided by 12");
+  assert.equal(calc.monthsInterest(350000, 0), 0);
+  assert.equal(calc.monthsInterest(10000, 10), 80, "£100 at 10% is 79.74p: 80p");
+});
+
+test("the guide's worked example, to the month and the pound, within £1 of HQ's figures", () => {
   const result = calc.compare(EXAMPLE, 130);
-  assert.equal(result.snowball.months, 27);
-  assert.equal(Math.round(result.snowball.interest / 100), 1946);
+  assert.equal(result.snowball.months, 26);
   assert.equal(result.snowball.first, 4);
-  assert.equal(result.avalanche.months, 27);
-  assert.equal(Math.round(result.avalanche.interest / 100), 1873);
+  assert.equal(result.avalanche.months, 26);
   assert.equal(result.avalanche.first, 13);
+  // HQ's figures (17w), before the calculator's own penny rounding: £1,668.54 and £1,613.92
+  assert.ok(Math.abs(result.snowball.interest - 166854) <= 100, String(result.snowball.interest));
+  assert.ok(Math.abs(result.avalanche.interest - 161392) <= 100, String(result.avalanche.interest));
+  assert.deepEqual([result.snowball.interest, result.avalanche.interest], [166858, 161395], "to the penny");
   assert.deepEqual(calc.lines(EXAMPLE, result), [
-    "Snowball (smallest balance first): debt-free in 27 months, with about £1,946 in interest. " +
+    "Snowball (smallest balance first): debt-free in 26 months, with about £1,669 in interest. " +
       "Order: Store card, Card A, Card B.",
-    "Avalanche (highest rate first): debt-free in 27 months, with about £1,873 in interest. " +
+    "Avalanche (highest rate first): debt-free in 26 months, with about £1,614 in interest. " +
       "Order: Card A, Card B, Store card.",
-    "The avalanche saves about £73 in interest. The snowball clears your first debt in 4 months, against 13 months."]);
+    "The avalanche saves about £55 in interest. The snowball clears your first debt in 4 months, against 13 months."]);
 });
 
 // 17k: which method clears a first debt sooner, or both in the same month; the interest line before it is as it was
 test("the first debt: the snowball sooner", () => {
   const lines = calc.lines(EXAMPLE, calc.compare(EXAMPLE, 130));
-  assert.equal(lines[2], "The avalanche saves about £73 in interest. " +
+  assert.equal(lines[2], "The avalanche saves about £55 in interest. " +
                          "The snowball clears your first debt in 4 months, against 13 months.");
 });
 
@@ -71,20 +82,22 @@ test("the first debt: the avalanche sooner", () => {
   const debts = [debt("Card", 1000, 10, 10), debt("Loan", 1100, 30, 500)];
   const result = calc.compare(debts, 100);
   assert.deepEqual([result.snowball.first, result.avalanche.first], [3, 2]);
-  assert.equal(calc.lines(debts, result)[2], "The avalanche saves about £4 in interest. " +
+  assert.equal(calc.lines(debts, result)[2], "The avalanche saves about £3 in interest. " +
                                              "The avalanche clears your first debt in 2 months, against 3 months.");
 });
 
 test("a minimum that doesn't cover the interest", () => {
-  // £5,000 at 24% is £100 of interest in the first month
+  // £5,000 at 24% is £90.44 of interest in the first month, by UK rules for APR; £900 at 30% is £19.89
   const debts = [debt("Car loan", 5000, 24, 50), debt("Card", 800, 20, 25), debt("Debt 3", 900, 30, 10)];
   const result = calc.compare(debts, 200);
   assert.deepEqual(result, {never: ["Car loan", "Debt 3"]});
   assert.deepEqual(calc.lines(debts, result), [
     "The minimum payment on Car loan doesn't cover its interest, so it would never clear. Check the amount.",
     "The minimum payment on Debt 3 doesn't cover its interest, so it would never clear. Check the amount."]);
-  const exactly = calc.compare([debt("Card", 1200, 10, 10)], 50);       // £10 of interest, and £10 pays it
+  // £1,000 at 12% is £9.49 of interest in a month (the same rate as the check above): £9.49 pays it, £9.48 doesn't
+  const exactly = calc.compare([debt("Card", 1000, 12, 9.49)], 50);
   assert.ok(exactly.snowball, "a minimum that just covers the interest is fine");
+  assert.deepEqual(calc.compare([debt("Card", 1000, 12, 9.48)], 50), {never: ["Card"]});
 });
 
 test("the 600-month stop", () => {
@@ -95,8 +108,8 @@ test("the 600-month stop", () => {
   assert.deepEqual(calc.lines([debt("Card", 601, 0, 1)], tooLong),
                    ["This would take more than 50 years. Try paying a little more each month."]);
   // a minimum that only ever pays the interest, with nothing extra, never clears: the loop still stops
-  assert.deepEqual(calc.compare([debt("Card", 1200, 10, 10)], 0), {tooLong: true});
-  assert.equal(calc.payOff([debt("Card", 1200, 10, 10)], 0, "snowball").months, null);
+  assert.deepEqual(calc.compare([debt("Card", 1000, 12, 9.49)], 0), {tooLong: true});
+  assert.equal(calc.payOff([debt("Card", 1000, 12, 9.49)], 0, "snowball").months, null);
 });
 
 test("freed-up minimums roll to the next debt", () => {
@@ -124,7 +137,7 @@ test("the snowball goes smallest first, the avalanche highest rate first, ties i
 });
 
 test("money is rounded to the penny each month", () => {
-  // £100 at 10% is 83.33p of interest in a month: 83p
-  const one = calc.payOff([debt("Card", 100, 10, 100.83)], 0, "snowball");
-  assert.deepEqual([one.months, one.interest], [1, 83]);
+  // £100 at 10% is 79.74p of interest in a month, by UK rules for APR: 80p
+  const one = calc.payOff([debt("Card", 100, 10, 100.80)], 0, "snowball");
+  assert.deepEqual([one.months, one.interest], [1, 80]);
 });

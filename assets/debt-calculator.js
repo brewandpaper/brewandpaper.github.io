@@ -27,8 +27,14 @@
     return Math.round((Number(pounds) || 0) * 100);
   }
 
-  function monthsInterest(owed, apr) {           // a month's interest: the balance times the APR divided by 1,200
-    return Math.round(owed * (Number(apr) || 0) / 1200);
+  /* A month's rate, by UK rules for APR (17w): a UK APR already includes compounding, so a month's rate is
+     (1 + APR)^(1/12) − 1, a little under the APR divided by 12. £3,500 at 24.9% is £65.45 of interest in a month. */
+  function monthlyRate(apr) {
+    return Math.pow(1 + (Number(apr) || 0) / 100, 1 / 12) - 1;
+  }
+
+  function monthsInterest(owed, apr) {           // a month's interest on a balance in pennies, to the penny
+    return Math.round(owed * monthlyRate(apr));
   }
 
   /* The order a method pays the debts off in, as indexes: the snowball goes for the smallest balance first, the
@@ -112,7 +118,7 @@
     return Math.round(p / 100);
   }
 
-  function pounds(n) {                           // £1,873
+  function pounds(n) {                           // £1,614
     return "£" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
 
@@ -215,7 +221,8 @@
     form.hidden = false;
   }
 
-  var api = {payOff: payOff, compare: compare, lines: lines, order: order, MAX_MONTHS: MAX_MONTHS, WORDS: WORDS};
+  var api = {payOff: payOff, compare: compare, lines: lines, order: order, monthsInterest: monthsInterest,
+             MAX_MONTHS: MAX_MONTHS, WORDS: WORDS};
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   }

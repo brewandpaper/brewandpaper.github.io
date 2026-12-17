@@ -9,7 +9,7 @@
   "crumb": "Debt snowball vs avalanche",
   "kind": "explainer",
   "h1": "Debt snowball or debt avalanche: which should you use?",
-  "answer": "Both methods have you pay the minimum on every debt and put everything extra on one debt at a time. The avalanche goes for the highest interest rate first, so it costs least. The snowball goes for the smallest balance first, so you clear a debt sooner. In our example the avalanche saved about £73 in interest, and the snowball cleared its first debt nine months earlier.",
+  "answer": "Both methods have you pay the minimum on every debt and put everything extra on one debt at a time. The avalanche goes for the highest interest rate first, so it costs least. The snowball goes for the smallest balance first, so you clear a debt sooner. In our example the avalanche saved about £55 in interest, and the snowball cleared its first debt nine months earlier.",
   "sections": [
     {
       "h2": "How each method works",
@@ -27,17 +27,18 @@
         "Three debts, and £300 a month to pay them: a store card with £500 at 19.9% APR (minimum £20), card A with £2,000 at 29.9% (minimum £60) and card B with £3,500 at 24.9% (minimum £90)."
       ],
       "list": [
-        "Avalanche, card A first: debt-free in 27 months, with about £1,873 in interest. The first debt clears in month 13.",
-        "Snowball, store card first: debt-free in 27 months, with about £1,946 in interest. The first debt clears in month 4."
+        "Avalanche, card A first: debt-free in 26 months, with about £1,614 in interest. The first debt clears in month 13.",
+        "Snowball, store card first: debt-free in 26 months, with about £1,669 in interest. The first debt clears in month 4."
       ],
       "after": [
-        "The avalanche saved about £73. The snowball cleared its first debt nine months sooner. We worked this out with interest added monthly at the APR divided by 12, and with fixed minimum payments. Real cards usually work out interest daily, and their minimums change, so your own figures will differ."
+        "The avalanche saved about £55. The snowball cleared its first debt nine months sooner. We worked this out with UK rules for APR: a UK APR already includes compounding, so a month's interest is a little under the APR divided by 12. The minimum payments stay fixed. Real cards add interest daily, so a lender's own figures will differ a little."
       ]
     },
     {
       "h2": "Try it with your own debts",
       "paras": [
-        "Add up to eight debts and any extra you can pay each month. It works in your browser and doesn't save or send anything."
+        "Add up to eight debts and any extra you can pay each month. It works in your browser and doesn't save or send anything.",
+        "If your statement shows a simple rate and an effective (or compound) rate, use the effective one, or the APR."
       ],
       "calculator": {
         "rows": 3,
@@ -52,8 +53,9 @@
         "add": "Add another debt",
         "extra": "Extra each month (£)",
         "compare": "Compare",
-        "note": "An estimate only. It assumes interest is added monthly at the yearly rate divided by 12, payments stay the same and there's no new borrowing. Guidance only, not financial advice.",
+        "note": "An estimate only. It uses UK rules for APR (a yearly rate with compounding included), and assumes your payments stay the same and there's no new borrowing. Your lender's own figures will differ a little. Guidance only, not financial advice.",
         "after_note": [
+          "In the US, an APR is the monthly rate times 12, so US figures come out a little higher than these.",
           "We take care to keep this calculator accurate, but we can't accept responsibility for decisions made only on the strength of it. Nothing here limits any liability that can't be limited by law.",
           "For free, impartial help with debt, MoneyHelper is backed by the government: [https://www.moneyhelper.org.uk](https://www.moneyhelper.org.uk)"
         ],
@@ -97,7 +99,7 @@
     "products": ["debt-payoff-tracker", "debt-payoff-colouring-pack"]
   },
   "faq": [
-    {"q": "Which is faster, snowball or avalanche?", "a": "The avalanche usually costs less interest and is rarely slower, because it clears the most expensive debt first. In many real cases the difference is small: in our example, both took 27 months."},
+    {"q": "Which is faster, snowball or avalanche?", "a": "The avalanche usually costs less interest and is rarely slower, because it clears the most expensive debt first. In many real cases the difference is small: in our example, both took 26 months."},
     {"q": "What if I can't afford the minimum payments?", "a": "Don't pick a method yet. Get free debt advice first, through GOV.UK or MoneyHelper."},
     {"q": "Does this work outside the UK?", "a": "Yes, the methods work the same anywhere. The advice about priority debts is for the UK. Elsewhere, check your own country's free debt advice service."}
   ],
@@ -107,8 +109,11 @@
     {"text": "Citizens Advice: Work out which debts to deal with first", "url": "https://www.citizensadvice.org.uk/debt-and-money/help-with-debt/dealing-with-your-debts/work-out-which-debts-to-deal-with-first/", "checked": "2026-12-04"},
     {"text": "GOV.UK: Get free debt advice", "url": "https://www.gov.uk/debt-advice", "checked": "2026-12-04"},
     {"text": "MoneyHelper: Debt advice locator", "url": "https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator", "checked": "2026-12-04"},
-    {"text": "Gal, D. and McShane, B. (2012), “Can Fighting Small Battles Help Win the War? Evidence from Consumer Debt Management”, Journal of Marketing Research, pages 487 to 501", "url": "https://www.kellogg.northwestern.edu/academics-research/research/detail/2012/can-fighting-small-battles-help-win-the-war-evidence", "checked": "2026-12-04"}
+    {"text": "Gal, D. and McShane, B. (2012), “Can Fighting Small Battles Help Win the War? Evidence from Consumer Debt Management”, Journal of Marketing Research, pages 487 to 501", "url": "https://www.kellogg.northwestern.edu/academics-research/research/detail/2012/can-fighting-small-battles-help-win-the-war-evidence", "checked": "2026-12-04"},
+    {"text": "FCA Handbook: CONC App 1.2 Total charge for credit rules for other agreements (how a UK APR is worked out)", "url": "https://handbook.fca.org.uk/handbook/concapp1/concapp1s2", "checked": "2026-12-17"},
+    {"text": "CFPB: Regulation Z, § 1026.14 Determination of annual percentage rate (how a US APR is worked out)", "url": "https://www.consumerfinance.gov/rules-policy/regulations/1026/14/", "checked": "2026-12-17"},
+    {"text": "CFPB: What is a “daily periodic rate” on a credit card?", "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-daily-periodic-rate-on-a-credit-card-en-46/", "checked": "2026-12-17"}
   ],
   "published": "2026-12-04",
-  "reviewed": "2026-12-04"
+  "reviewed": "2026-12-17"
 }
