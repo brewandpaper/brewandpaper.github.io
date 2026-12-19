@@ -28,7 +28,7 @@ import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
 from test_site import (BUDGET_PAGE, CHART_PAGES, DEBT_PAGE, DIGIT_FONTS, EW_PAGE, FONTS, FUNERAL_PAGE, GUIDES, PAGES,
                        MONEY_FOUND_PAGE, MTD_PAGE, NO_CHECKLIST, OWN_PRINTABLE, PENSION_TAX_PAGE, PENSIONS_PAGE,
-                       SAVINGS_PAGE, SCRIPTED, US_PAGE,  # noqa: E402
+                       SAVINGS_PAGE, SCRIPTED, US_PAGE, VIDEO_PAGES,  # noqa: E402
                        Page, build_into)
 
 GREEN, WHITE, BLACK = "rgb(47, 93, 80)", "rgb(255, 255, 255)", "rgb(0, 0, 0)"
@@ -60,7 +60,8 @@ PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
 CHECKLISTS = [name for name in GUIDES if name not in (SAVINGS_PAGE, DEBT_PAGE, *NO_CHECKLIST)]
 FEWEST_TICKS = {PENSIONS_PAGE: 7, BUDGET_PAGE: 9,    # 17o: Bills to plan for
                 MONEY_FOUND_PAGE: 8}                   # 17v: What to write down
-CALCULATOR = re.compile(r'<section class="(?:calculator|checker)".*?</section>', re.S)   # 17j, 17s: their own forms
+CALCULATOR = re.compile(r'<section class="(?:calculator|checker|video)".*?</section>', re.S)   # 17j, 17s: their own
+                                                                                           # forms; 17x: the player
 
 
 def offer(name: str) -> str:
@@ -442,7 +443,7 @@ class Design(unittest.TestCase):
         for name, page in self.pages.items():
             for tag, a in page.tags:
                 if tag == "img" and "logo" not in a["src"]:
-                    self.assertRegex(a["src"], r"^/assets/img/(cards/[\w-]+|hero)\.webp$", name)
+                    self.assertRegex(a["src"], r"^/assets/img/(cards/[\w-]+|hero|video/[\w-]+-640)\.webp$", name)
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
         self.assertIn("card_files(image.crop((left, 0, left + width, top)), folder, key)", tool, "only the part above "
                                                                                               "the band")
@@ -504,7 +505,7 @@ class Design(unittest.TestCase):
             rest = CALCULATOR.sub("", raw)              # 17j: the calculator's fields are its own, on the debt guide
             self.assertEqual(rest.count("<input"), items, name)
             self.assertNotIn("<form", rest, name)
-            self.assertEqual(rest != raw, name in SCRIPTED, name)
+            self.assertEqual(rest != raw, name in SCRIPTED or name in VIDEO_PAGES, name)     # 17x: the player
         for name in ("index.html", "about/index.html", "404.html"):
             self.assertNotIn("<input", self.raw[name], name)
         self.assertNotIn(".checklist li::before", self.css, "the drawn squares that only looked tickable are gone")
@@ -535,7 +536,8 @@ class Design(unittest.TestCase):
             callout = re.search(r'<p class="callout">(.*?)</p>', raw, re.S)
             self.assertTrue(callout, name)
             self.assertLess(raw.index("</nav>", raw.index('<nav class="toc"')), callout.start(), "after On this page")
-            self.assertLess(callout.start(), raw.index("<section "), f"{name}: before the first section")
+            first = re.search(r'<section (?!class="video")', raw).start()     # 17x: the video sits above the tip
+            self.assertLess(callout.start(), first, f"{name}: before the first section")
             said = text_of(callout.group(1))
             comma = "," if "," in product["name"] else ""
             self.assertTrue(said.startswith(f"Short of time? Our {product['name']}{comma} {offer(name)}. "
@@ -1308,7 +1310,10 @@ class InABrowser(unittest.TestCase):
             self.assertTrue(self.browser.js(f"{boxes}({item!r})"), f"{g['path']}: {item}")
             if self.browser.js("document.querySelector('.calculator') !== null"):     # 17j: stays on the screen
                 self.assertEqual(set(self.browser.js(f"{boxes}('.calculator')")), {0}, g["path"])
-            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related):not(.calculator) > h2", item,
+            if self.browser.js("document.querySelector('.video') !== null"):         # 17x: nor does the video
+                self.assertEqual(set(self.browser.js(f"{boxes}('.video')")), {0}, g["path"])
+            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related):not(.calculator):not(.video) > h2",
+                             item,
                              ".sources li"):
                 self.assertNotIn(0, self.browser.js(f"{boxes}({selector!r})"), f"{g['path']}: {selector} is missing")
             box = "'.checklist input').borderTopColor" if checklist else "'.bullets li').color"

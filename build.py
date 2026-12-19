@@ -71,6 +71,18 @@ CHECKER_JS = "/assets/mtd-checker.js"
 CALCULATOR_CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; "
                   "connect-src https://cloudflareinsights.com; form-action 'none'; base-uri 'none'; object-src 'none'; "
                   "frame-src 'none'")
+# 17x: a guide's walkthrough video, in a player that loads nothing from YouTube until it's pressed: our own cover and a
+# play button, then, on a press, an iframe from youtube-nocookie.com, which only a page with a video lets in
+VIDEO_JS = "/assets/video.js"
+VIDEO_CSP = CALCULATOR_CSP.replace("frame-src 'none'", "frame-src https://www.youtube-nocookie.com")
+VIDEO_HEADING = "Watch it in two minutes"
+VIDEO_NOTE = ("A short walkthrough with voice-over. The player comes from YouTube and only loads when you press play.")
+VIDEO_EMBED = "https://www.youtube-nocookie.com/embed/"
+VIDEO_WATCH = "https://www.youtube.com/watch?v="
+VIDEO_KEYS = {"id", "title", "duration", "uploaded", "cover"}
+VIDEO_SIZES = "(min-width: 36rem) 34rem, calc(100vw - 2rem)"     # the guide's column (--words), or the phone's width
+PLAY = ('<svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true" focusable="false">'
+        '<rect width="68" height="48" rx="12"/><path d="M27 14v20l18-10z"/></svg>')
 CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, with <key>-2x.webp and <key>-3x.webp (17l) at two and three
                              # times each way (tools/prepare_assets.py)
 HERO_SIZE = (560, 440)       # assets/img/hero.webp, with hero-2x.webp and hero-3x.webp (17l)
@@ -100,6 +112,20 @@ ICONS = {   # the home page's three facts: small line drawings, drawn here so no
 }
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
           "November", "December"]
+
+
+# 17x: a heading never breaks a word at its hyphen ("20-" at a line's end, "minute" on the next): each hyphenated word
+# in a heading goes in a span that keeps it whole. The words stay exactly as they are
+HYPHENATED = re.compile(r"(?<![\w&#;-])(\w+(?:-\w+)+)")
+HEADING_TAG = re.compile(r"<(h[1-4])\b[^>]*>.*?</\1>", re.S)
+
+
+def keep_hyphenated_words(body: str) -> str:
+    """Every hyphenated word in the body's headings, in <span class="nobr">, outside any tag."""
+    def heading(m: re.Match) -> str:
+        return re.sub(r">([^<]+)<", lambda t: ">" + HYPHENATED.sub(r'<span class="nobr">\1</span>', t.group(1)) + "<",
+                      m.group(0))
+    return HEADING_TAG.sub(heading, body)
 
 
 def read_json(path: Path):
@@ -275,15 +301,17 @@ class Site:
 
     def page(self, path: str, title: str, description: str, body: str, lang: str = "en-GB", jsonld: str = "",
              og_type: str = "website", index: bool = True, current: str = "", script: bool | str = False,
-             share: str | tuple = "default") -> str:
+             share: str | tuple = "default", video: bool = False) -> str:
         """A whole page. Until the site is launched every page says noindex; the not-found page always does.
         `current` marks where the reader is in the header: "home", "guide" or "about". `script` is for the page with
-        the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing."""
+        the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing. 17x: a page
+        with a `video` has the player's script too, under the same policy but for the one place its player comes from."""
         if len(title) > 60 or len(description) > 155:          # 17a; 17k: no page is let past
             raise ValueError(f"{path}: the title ({len(title)}) or description ({len(description)}) is too long")
         script = CALCULATOR_JS if script is True else script        # 17s: or the checker's
-        head = (f'<meta http-equiv="Content-Security-Policy" content="{CALCULATOR_CSP}">\n'
-                f'<script src="{script}" defer></script>\n') if script else ""
+        scripts = ([script] if script else []) + ([VIDEO_JS] if video else [])
+        head = (f'<meta http-equiv="Content-Security-Policy" content="{VIDEO_CSP if video else CALCULATOR_CSP}">\n'
+                + "".join(f'<script src="{s}" defer></script>\n' for s in scripts)) if scripts else ""
         robots = "" if self.config["launched"] and index else '<meta name="robots" content="noindex">\n'
         canonical = f"{self.base}{path}"
         social = "".join(f' <span aria-hidden="true">·</span> <a href="{esc(self.config[key])}" rel="noopener">'
@@ -298,7 +326,7 @@ class Site:
         return self.template.substitute(
             lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical), head=head,
             og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}{picture}",
-            og_image_alt=esc(picture_alt), jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=body, nav=nav, trader=trader,
+            og_image_alt=esc(picture_alt), jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=keep_hyphenated_words(body), nav=nav, trader=trader,
             home_current=' aria-current="page"' if current == "home" else "")
 
     # ---- pages -----------------------------------------------------------------------------------------------------
@@ -430,6 +458,7 @@ class Site:
                  self.checklist_button(g),
                  f'<p class="answer">{self.inline(g["answer"])}</p>',
                  *([f'<p class="top-line">{self.inline(g["top_line"])}</p>'] if g.get("top_line") else []),  # 17q
+                 *([self.video(g["video"])] if g.get("video") else []),                                     # 17x
                  *([f'<p class="print-tip">{esc(PRINT_TIP)}</p>'] if self.has_checklist(g) else []),
                  f'<nav class="toc" aria-label="On this page">\n<h2 class="toc-heading">On this page</h2>\n<ul>\n{toc}\n'
                  f'<li><a href="#questions">Questions and answers</a></li>\n</ul>\n</nav>',
@@ -506,10 +535,36 @@ class Site:
             {"@type": "Question", "name": q["q"],
              "acceptedAnswer": {"@type": "Answer", "text": LINK.sub(r"\1", q["a"])}}       # the words, without links
             for q in g["faq"]]}
+        items = [article, crumbs, faq_ld]
+        if g.get("video"):                      # 17x
+            v = g["video"]
+            items.append({"@type": "VideoObject", "name": v["title"], "description": g["description"],
+                          "thumbnailUrl": f"{self.base}/assets/img/video/{v['cover']}.webp",
+                          "uploadDate": v["uploaded"], "duration": v["duration"], "embedUrl": VIDEO_EMBED + v["id"]})
         return self.page(g["path"], g["title"], g["description"], body, lang=g["lang"],
-                         jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
+                         jsonld=self.jsonld(*items), og_type="article", current="guide", video=bool(g.get("video")),
                          script=(CALCULATOR_JS if any(s.get("calculator") for s in g["sections"]) else
                                  CHECKER_JS if any(s.get("checker") for s in g["sections"]) else False))
+
+    def video(self, v: dict) -> str:
+        """17x: a walkthrough under its own heading, straight after the guide's answer. On load there's only our cover
+        (its width and height set, so nothing jumps) and, once assets/video.js has run, the play button over it; a
+        press swaps in YouTube's player. The plain link under it works without JavaScript."""
+        if set(v) != VIDEO_KEYS or not re.fullmatch(r"[\w-]{11}", v["id"]):
+            raise ValueError(f"a video needs {sorted(VIDEO_KEYS)} and an 11-character YouTube id: {v}")
+        cover = f"/assets/img/video/{v['cover']}"
+        for name in (f"{cover}.webp", f"{cover}-640.webp"):
+            if image_size(self.root / name.lstrip("/")) != ((1280, 720) if "-640" not in name else (640, 360)):
+                raise ValueError(f"{name}: not the size it should be (tools/prepare_assets.py --videos)")
+        title = esc(v["title"])
+        return (f'<section class="video" id="{slug(VIDEO_HEADING)}">\n<h2>{VIDEO_HEADING}</h2>\n'
+                f'<div class="video-player" data-video="{v["id"]}" data-title="{title}">\n'
+                f'<img src="{cover}-640.webp" srcset="{cover}-640.webp 640w, {cover}.webp 1280w" '
+                f'sizes="{VIDEO_SIZES}" width="1280" height="720" alt="" decoding="async">\n'
+                f'<button type="button" class="video-play" aria-label="Play video: {title}" hidden>{PLAY}</button>\n'
+                f'</div>\n<p class="video-note">{esc(VIDEO_NOTE)}</p>\n'
+                f'<p class="video-link"><a href="{VIDEO_WATCH}{v["id"]}" rel="noopener">Watch on YouTube</a></p>\n'
+                f'</section>')
 
     def notice(self, g: dict) -> str:
         """17t: "About this guide": a small heading and HQ's paragraphs, directly above the standard guidance line."""

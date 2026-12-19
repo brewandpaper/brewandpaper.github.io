@@ -2,6 +2,20 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 19 December 2026: walkthrough videos on three guides, pin 2b, and headings on phones (prompt 17x)
+
+- The three voiced walkthroughs, each straight after its guide's answer under "Watch it in two minutes": the debt
+  snowball guide, the savings challenges guide and the money check-in guide. Only our own cover loads (WebP, 1280 and
+  640 px wide, its size set); nothing comes from YouTube until the play button is pressed, then the player comes from
+  youtube-nocookie.com. HQ's line under it and a plain "Watch on YouTube" link. Each page's Content-Security-Policy
+  lets in that one frame and nothing wider, and its structured data has a VideoObject. About's privacy paragraph has
+  HQ's sentence about the videos.
+- Headings on a phone balance their lines, and a hyphenated word in a heading is kept whole, so the Making Tax
+  Digital routine's heading no longer breaks "20-minute" or "catch-up" at 360 px. No words changed; at 520 px and
+  wider every heading wraps as before.
+- `tools/make_pin.py` draws pin 2b again from the State Pension guide's words: "Over State Pension age:" first, the
+  headline's capitals 96 px tall and every other line 40 px type or larger. The picture isn't part of the site.
+
 ## 17 December 2026: the debt calculator and its guide use UK rules for APR (prompt 17w)
 
 - A month's interest is the balance times (1 + APR)^(1/12) − 1, to the penny, as UK rules for APR define it (a UK APR

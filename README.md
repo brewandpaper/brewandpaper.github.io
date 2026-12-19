@@ -138,6 +138,17 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   analytics, and refuses any form submission, and its fields have no names, so nothing typed can leave the browser.
   The test browser blocks the beacon, so the tests never fetch it or count a visit. A
   guide section with a `calculator` gets it; the tests fail on a script anywhere else.
+- Walkthrough videos (17x): a guide with a `video` (its YouTube id, its title exactly as on YouTube, its length as
+  `PT1M47S`, its upload date and its cover's name) shows it straight after its answer, under "Watch it in two
+  minutes". On load there's only our own cover (`assets/img/video/<cover>.webp` and `-640.webp`, from
+  `tools/prepare_assets.py --images … --videos`) and a play button; nothing at all comes from YouTube until it's
+  pressed. Then `assets/video.js` swaps in an iframe from `www.youtube-nocookie.com` and moves the focus to it. The
+  page's Content-Security-Policy is the calculator's, with `frame-src https://www.youtube-nocookie.com` in place of
+  `'none'`, and its structured data adds a VideoObject. A "Watch on YouTube" link under it works without JavaScript.
+  `tests/test_videos_17x.py` holds all of this. About's privacy paragraph says so too.
+- Headings on a phone (17x): below 520 px, headings balance their lines, and `build.keep_hyphenated_words` keeps a
+  hyphenated word in a heading whole ("20-minute" never ends a line at its hyphen); at 520 px and wider nothing
+  changes.
 - Structured data (17j): every page carries the Organization (name, site, logo, and `sameAs` the shop, Instagram and
   Pinterest); each guide adds an Article with its h1 as the headline and its published and reviewed dates, its
   author (17l: the person in its byline, with About as his page; the shop is the publisher), its breadcrumb and its

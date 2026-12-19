@@ -28,6 +28,10 @@ Writes into assets/:
 - og.png, the social-share picture: 1200 x 630, Paper, the logo, the tagline and the shop's address, drawn here in the
   brand's fonts (Fraunces and Atkinson Hyperlegible, both SIL Open Font License); and og-home.png (17l), the home
   page's, with its hero beside the logo and the home page's heading.
+- img/video/<name>.webp and <name>-640.webp (17x): each walkthrough video's cover, the same 1280 x 720 picture that's
+  on YouTube, at 1280 and 640 px wide. `--videos` makes these and nothing else:
+
+    python tools/prepare_assets.py --images "<the Brew & Paper images folder>" --videos
 
 Every picture is squeezed to a size in bytes, so the home page stays inside its 300 KB budget even when a sharp screen
 asks for every 3x file. Paths below are relative to the folders given, so nothing about the computer they came from is
@@ -89,6 +93,13 @@ CARD_BYTES, CARD_2X_BYTES, CARD_3X_BYTES = 7_000, 16_000, 30_000
 SUMMARY = "website-screens/register-summary-laptop.png"     # 17l: the register's Summary, Tab to Last checked, clean
 HERO = (560, 440)
 HERO_BYTES, HERO_2X_BYTES, HERO_3X_BYTES = 30_000, 64_000, 110_000
+# 17x: each walkthrough's cover (the guide's "video" in content/guides/*.json names it), from the YouTube covers
+VIDEO_COVERS = {
+    "debt-payoff-tracker": "youtube/v4-thumbnails/01_debt-payoff-tracker_thumbnail_v4.png",
+    "savings-challenge-tracker": "youtube/v4-thumbnails/02_savings-challenge-tracker_thumbnail_v4.png",
+    "money-kit-uk": "youtube/v4-thumbnails/03_money-kit-uk_thumbnail_v4.png",
+}
+VIDEO_WIDTHS = {1280: 90_000, 640: 32_000}     # each cover's widths, and the most bytes each may take
 PAPER, INK, GREEN, BREW = "#F6F1E7", "#22303A", "#2F5D50", "#B07A45"
 HOME_HEADING = "Calm spreadsheets and printables for life admin and money"      # 17l: og-home.png's words
 
@@ -303,6 +314,7 @@ def main() -> None:
     keys = sorted(PICTURES | SCREENS | PAGES_ON_TABLE)
     parser.add_argument("--only", nargs="+", metavar="KEY", choices=keys,
                         help="make these products' card pictures and nothing else")
+    parser.add_argument("--videos", action="store_true", help="make the walkthrough videos' covers and nothing else")
     parser.add_argument("--hero", action="store_true",
                         help="with --brand and --pages: make the home page's pictures and its share picture only")
     args = parser.parse_args()
@@ -326,6 +338,18 @@ def main() -> None:
         home_share_picture(args.brand, hero(args.images, args.pages, 2), ASSETS / "og-home.png")
         print("og-home.png written")
 
+    if args.videos:                             # 17x
+        folder = ASSETS / "img" / "video"
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, source in VIDEO_COVERS.items():
+            cover = Image.open(args.images / source).convert("RGB")
+            if cover.size != (1280, 720):
+                raise ValueError(f"{source} is {cover.size}, not 1280 x 720")
+            for width, limit in VIDEO_WIDTHS.items():
+                target = folder / (f"{name}.webp" if width == 1280 else f"{name}-{width}.webp")
+                picture = cover if width == 1280 else cover.resize((width, width * 9 // 16), Image.LANCZOS)
+                print(f"{target.name}: {squeeze(picture, target, limit):,} bytes")
+        return
     if args.only:
         for key in args.only:
             make(key)

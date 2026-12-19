@@ -43,7 +43,7 @@
       "id": "privacy",
       "h2": "Privacy",
       "paras": [
-        "This site sets no cookies. To see which pages are read, we use Cloudflare Web Analytics, which counts visits without cookies, without storing anything on your device and without tracking you across other websites. That's the only thing the site loads from another website. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for security. When you follow a link to Etsy, Etsy's own privacy policy applies."
+        "This site sets no cookies. To see which pages are read, we use Cloudflare Web Analytics, which counts visits without cookies, without storing anything on your device and without tracking you across other websites. That's the only thing the site loads from another website. Some guides show a YouTube video. Nothing loads from YouTube unless you press play; if you do, YouTube's own privacy policy applies to the video. It's hosted on GitHub Pages, and GitHub, as the host, logs visitors' IP addresses for security. When you follow a link to Etsy, Etsy's own privacy policy applies."
       ],
       "source": {"text": "GitHub Docs: What is GitHub Pages? (Data collection)", "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages", "checked": "2026-12-02"}
     }

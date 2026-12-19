@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import DEBT_PAGE, MTD_PAGE, PAGES, Page, build_into  # noqa: E402
+from test_site import DEBT_PAGE, MTD_PAGE, PAGES, VIDEO_PAGES, Page, build_into  # noqa: E402
 
 SCRIPT = ROOT / "assets" / "debt-calculator.js"
 NODE_TESTS = ROOT / "tests" / "js" / "debt-calculator.test.js"
@@ -232,7 +232,10 @@ class Markup(unittest.TestCase):
         self.assertIn('<div class="calc-results" aria-live="polite"></div>', form, "a polite live region")
         self.assertLess(form.index("calc-results"), form.index("calc-note"), "the note is under the results")
         head = self.raw[DEBT_PAGE][:self.raw[DEBT_PAGE].index("</head>")]
-        self.assertIn(f'<meta http-equiv="Content-Security-Policy" content="{build.CALCULATOR_CSP}">', head)
+        # 17x: the debt page has a walkthrough video, so its policy lets in YouTube's frame, and nothing wider
+        self.assertIn(f'<meta http-equiv="Content-Security-Policy" content="{build.VIDEO_CSP}">', head)
+        self.assertEqual(build.VIDEO_CSP, build.CALCULATOR_CSP.replace("frame-src 'none'",
+                                                                       "frame-src https://www.youtube-nocookie.com"))
         # 17m: Cloudflare Web Analytics' script and its one address for connections, and nothing else new
         self.assertEqual(build.CALCULATOR_CSP, "default-src 'self'; script-src 'self' https://static.cloudflareinsights"
                                                ".com; connect-src https://cloudflareinsights.com; form-action 'none'; "
@@ -249,9 +252,12 @@ class Markup(unittest.TestCase):
             ours = [s for s in scripts if "application/ld+json" not in s and s not in beacon]
             mine = {DEBT_PAGE: ' src="/assets/debt-calculator.js" defer',                 # 17s: and the checker
                     MTD_PAGE: ' src="/assets/mtd-checker.js" defer'}
-            self.assertEqual(ours, [mine[name]] if name in mine else [], name)
-            self.assertEqual("Content-Security-Policy" in raw, name in mine, name)
-            self.assertEqual(raw.count("<button"), {DEBT_PAGE: 2, MTD_PAGE: 2}.get(name, 0), name)
+            video = ' src="/assets/video.js" defer'                     # 17x: and the walkthroughs' player
+            want = ([mine[name]] if name in mine else []) + ([video] if name in VIDEO_PAGES else [])
+            self.assertEqual(ours, want, name)
+            self.assertEqual("Content-Security-Policy" in raw, bool(want), name)
+            self.assertEqual(raw.count("<button"), {DEBT_PAGE: 2, MTD_PAGE: 2}.get(name, 0) + (name in VIDEO_PAGES),
+                             name)
             self.assertEqual("<form" in raw, name in mine, name)
         self.assertEqual([g["path"] for g in self.site.guides if any(s.get("calculator") for s in g["sections"])],
                          [PATH])

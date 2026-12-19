@@ -394,6 +394,34 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .sources a::after { content: " (" attr(href) ")"; font-size: 9pt; }
 }
 
+/* 17x: headings on a phone (below PHONE, 520 px): lines of even length, so no short word sits alone on the last one,
+   and a hyphenated word kept whole (build.py puts it in .nobr). A word too long for the screen still wraps rather than
+   running off. At 520 px and wider nothing changes. */
+@media (max-width: 32.49rem) {
+  h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; }
+  .nobr { white-space: nowrap; }
+}
+
+/* 17x: a guide's walkthrough video. Our cover, 16:9 with its size set so nothing jumps, and over it the play button,
+   the whole cover, with a Bottle Green mark in its middle; on a press, YouTube's player in the same box. Never taller
+   than a phone's screen held sideways: the box gets narrower instead. */
+.video-player { position: relative; aspect-ratio: 16 / 9; width: 100%; max-width: calc(100vh * 16 / 9);
+  max-width: calc(100svh * 16 / 9); margin: var(--s2) 0 var(--s1); border-radius: 0.6rem; overflow: hidden;
+  background: var(--slate); box-shadow: 0 1px 4px rgba(34, 48, 58, 0.18); }
+.video-player img, .video-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-player img { object-fit: cover; }
+.video-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  min-width: var(--tap); min-height: var(--tap); padding: 0; border: 0; background: transparent; cursor: pointer; }
+.video-play[hidden] { display: none; }
+.video-play svg { width: 4.5rem; height: auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.video-play rect { fill: var(--green); }
+.video-play path { fill: var(--white); }
+.video-play:hover rect { fill: var(--ink); }
+.video-play:focus-visible { outline: 4px solid var(--paper); outline-offset: -8px; box-shadow: inset 0 0 0 8px var(--slate); }
+.video-note { margin: 0; color: var(--muted); font-size: 1rem; }
+.video-link { margin-top: 0.25rem; }
+@media print { .video { display: none; } }
+
 /* 17q: the free 52-week savings chart's page: its two download buttons side by side (one above the other on a
    narrow phone), the line under them, its table and the pack's line; the free line on the home page and the
    savings guide's line near its top */

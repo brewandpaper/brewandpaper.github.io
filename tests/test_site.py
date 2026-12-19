@@ -60,6 +60,9 @@ PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE
          MTD_PAGE, MONEY_FOUND_PAGE, PENSION_TAX_PAGE, "us/emergency-binder/index.html", CHART_PAGE, ONE_P_PAGE, "about/index.html", "404.html"]
 GUIDES = PAGES[1:14]
 SCRIPTED = (DEBT_PAGE, MTD_PAGE)        # 17s: the two pages with a script of our own, under the calculator's policy
+# 17x: the three guides with a walkthrough video: its player's script, under the same policy but for YouTube's frame
+VIDEO_PAGES = {DEBT_PAGE: "1SKY97sYWz0", "savings-challenges/index.html": "TIMUlyIbyZ0", "money/index.html": "723cniRkgM8"}
+WITH_POLICY = (*SCRIPTED, *(p for p in VIDEO_PAGES if p not in SCRIPTED))
 QUOTED = (EW_PAGE, FUNERAL_PAGE)                          # 17o: the celebrant's quote, on these two guides only
 SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o; every guide since 17p
 FUNERAL_PDF = "brew-and-paper_funeral-wishes-checklist.pdf"            # 17p: "checklist" once in the name
@@ -88,7 +91,9 @@ BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='" + BEACO
           + TOKEN + "\"}'></script><!-- End Cloudflare Web Analytics -->")
 PRIVACY = ("This site sets no cookies. To see which pages are read, we use Cloudflare Web Analytics, which counts visits "
            "without cookies, without storing anything on your device and without tracking you across other websites. "
-           "That's the only thing the site loads from another website. It's hosted on GitHub Pages, and GitHub, as the "
+           "That's the only thing the site loads from another website. Some guides show a YouTube video. Nothing loads "
+           "from YouTube unless you press play; if you do, YouTube's own privacy policy applies to the video. "   # 17x
+           "It's hosted on GitHub Pages, and GitHub, as the "
            "host, logs visitors' IP addresses for security. When you follow a link to Etsy, Etsy's own privacy policy "
            "applies.")
 OLD_PRIVACY = (r"(?i)no trackers|no analytics|trackers or analytics|loads nothing from other websites|"
@@ -413,7 +418,8 @@ class Built(unittest.TestCase):
             raw, page = self.raw[name], self.pages[name]
             byline = (f'<p class="byline">Written by <a href="/about/#who-we-are">{OWNER}</a> <span aria-hidden="true">'
                       f'·</span> Last reviewed <time datetime="{g["reviewed"]}">')
-            self.assertIn(f'<h1>{html.escape(g["h1"])}</h1>\n{byline}', raw, name)
+            h1 = build.keep_hyphenated_words(f'<h1>{html.escape(g["h1"])}</h1>')      # 17x: "15-minute" kept whole
+            self.assertIn(f'{h1}\n{byline}', raw, name)
             date = (build.us_date if g["lang"] == "en-US" else build.long_date)(g["reviewed"])
             self.assertIn(f"Written by {OWNER} · Last reviewed {date}", page.visible, name)
             self.assertIn(f"Last reviewed: {date}", page.visible, name)
@@ -482,7 +488,8 @@ class Built(unittest.TestCase):
             page = self.pages[name]
             graph = [item for _, b in page.jsonld for item in json.loads(b)["@graph"]]
             types = [item["@type"] for item in graph]
-            self.assertEqual(sorted(types), ["Article", "BreadcrumbList", "FAQPage", "Organization"], name)
+            self.assertEqual(sorted(types), ["Article", "BreadcrumbList", "FAQPage", "Organization"]
+                             + (["VideoObject"] if name in VIDEO_PAGES else []), name)          # 17x
             article = next(i for i in graph if i["@type"] == "Article")
             self.assertTrue(article["dateModified"], name)
             faq = next(i for i in graph if i["@type"] == "FAQPage")
@@ -757,7 +764,9 @@ class Built(unittest.TestCase):
                 if tag in ("img", "source", "iframe", "video", "audio", "embed", "object", "script"):
                     src = a.get("src", "") + a.get("srcset", "") + a.get("data", "")
                     self.assertFalse(src.startswith(("http:", "https:", "//")), f"{name}: {tag} {src}")
-                if tag == "script" and name == DEBT_PAGE and "src" in a:      # 17j: the debt calculator, our own
+                if tag == "script" and name in VIDEO_PAGES and a.get("src") == build.VIDEO_JS:     # 17x: our own
+                    self.assertEqual(a, {"src": build.VIDEO_JS, "defer": None}, name)
+                elif tag == "script" and name == DEBT_PAGE and "src" in a:      # 17j: the debt calculator, our own
                     self.assertEqual(a, {"src": build.CALCULATOR_JS, "defer": None}, name)
                 elif tag == "script" and name == MTD_PAGE and "src" in a:     # 17s: the checker, our own
                     self.assertEqual(a, {"src": build.CHECKER_JS, "defer": None}, name)
@@ -788,7 +797,7 @@ class Built(unittest.TestCase):
                 self.assertEqual(text.count(BEACON), 1, where)
                 self.assertTrue(text.rstrip().endswith(BEACON + "\n</body>\n</html>"), f"{where}: just before </body>")
                 self.assertEqual(text.count(TOKEN), 1, where)
-                self.assertEqual(text.count("cloudflareinsights"), 1 + (where in SCRIPTED) * 2, where)
+                self.assertEqual(text.count("cloudflareinsights"), 1 + (where in WITH_POLICY) * 2, where)
             else:
                 self.assertNotIn(TOKEN, text, where)
         self.assertEqual(sorted(self.raw), sorted(PAGES))
@@ -1797,7 +1806,8 @@ class Built(unittest.TestCase):
                 self.assertEqual(article["publisher"], {"@id": ORGANIZATION["@id"]}, name)
                 crumbs = next(i for i in graph if i["@type"] == "BreadcrumbList")["itemListElement"]
                 self.assertEqual([(c["name"], c["item"]) for c in crumbs], [("Home", base + "/"), (g["crumb"], canonical)])
-                self.assertEqual(types, ["Article", "BreadcrumbList", "FAQPage", "Organization"], name)
+                self.assertEqual(types, ["Article", "BreadcrumbList", "FAQPage", "Organization"]
+                                 + (["VideoObject"] if name in VIDEO_PAGES else []), name)      # 17x
             elif name == "index.html":
                 self.assertEqual(types, ["Organization", "WebSite"])
                 self.assertEqual(next(i for i in graph if i["@type"] == "WebSite")["url"], canonical)
