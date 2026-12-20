@@ -32,15 +32,18 @@ BASE = "https://brewandpaper.co.uk"
 # HQ's table (17x), as written
 VIDEOS = {
     "debt-snowball-vs-avalanche/index.html": {
-        "id": "1SKY97sYWz0", "duration": "PT1M47S", "cover": "debt-payoff-tracker",
+        "id": "1SKY97sYWz0", "duration": "PT1M47S", "cover": "debt-payoff-tracker", "uploaded": "2026-12-14T20:53:00+00:00",
         "title": "Debt payoff spreadsheet: how to find your debt-free date (snowball or avalanche)"},
     "savings-challenges/index.html": {
         "id": "TIMUlyIbyZ0", "duration": "PT1M43S", "cover": "savings-challenge-tracker",
+        "uploaded": "2026-12-14T20:53:00+00:00",
         "title": "2027 savings challenge tracker: how to track the 52-week challenge in a spreadsheet"},
     "money/index.html": {
-        "id": "723cniRkgM8", "duration": "PT2M3S", "cover": "money-kit-uk",
+        "id": "723cniRkgM8", "duration": "PT2M3S", "cover": "money-kit-uk", "uploaded": "2026-12-14T20:54:00+00:00",
         "title": "UK budget spreadsheet: a 15-minute Sunday money check-in (Money Kit, UK edition)"},
 }
+# 17y: Search Console wants a time and a time zone (HQ's pattern, as written)
+UPLOAD_DATE = r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$"
 HEADING = "Watch it in two minutes"
 NOTE = "A short walkthrough with voice-over. The player comes from YouTube and only loads when you press play."
 PRIVACY_LINE = ("Some guides show a YouTube video. Nothing loads from YouTube unless you press play; if you do, "
@@ -75,7 +78,7 @@ class Markup(unittest.TestCase):
         with_video = {g["path"].lstrip("/") + "index.html": g["video"] for g in site.guides if g.get("video")}
         self.assertEqual(sorted(with_video), sorted(VIDEOS))
         for name, v in with_video.items():
-            self.assertEqual(v, VIDEOS[name] | {"uploaded": "2026-12-14"}, name)
+            self.assertEqual(v, VIDEOS[name], name)
 
     def test_it_sits_straight_after_the_answer_under_hqs_heading(self):
         for name in VIDEOS:
@@ -155,10 +158,40 @@ class Markup(unittest.TestCase):
             v = VIDEOS[name]
             self.assertEqual(videos, [{
                 "@type": "VideoObject", "name": v["title"], "description": page.meta("description"),
-                "thumbnailUrl": f"{BASE}/assets/img/video/{v['cover']}.webp", "uploadDate": "2026-12-14",
+                "thumbnailUrl": f"{BASE}/assets/img/video/{v['cover']}.webp", "uploadDate": v["uploaded"],
                 "duration": v["duration"], "embedUrl": f"https://www.youtube-nocookie.com/embed/{v['id']}"}], name)
             self.assertRegex(v["duration"], r"^PT(\d+M)?(\d+S)?$")
             self.assertTrue((self.out / videos[0]["thumbnailUrl"][len(BASE) + 1:]).is_file(), name)
+
+    def test_every_upload_date_has_a_time_and_a_time_zone(self):
+        """17y: every VideoObject's uploadDate, on every page, has its time and time zone; HQ's three are on their
+        own pages."""
+        found = {}
+        for name, page in self.pages.items():
+            for _, block in page.jsonld:
+                for item in json.loads(block)["@graph"]:
+                    if item["@type"] == "VideoObject":
+                        self.assertRegex(item["uploadDate"], UPLOAD_DATE, name)
+                        found[name] = item["uploadDate"]
+        self.assertEqual(found, {"debt-snowball-vs-avalanche/index.html": "2026-12-14T20:53:00+00:00",
+                                 "savings-challenges/index.html": "2026-12-14T20:53:00+00:00",
+                                 "money/index.html": "2026-12-14T20:54:00+00:00"})
+        for name, when in found.items():
+            self.assertIn(f'"uploadDate": "{when}"', self.raw[name], name)
+
+    def test_the_build_refuses_an_upload_date_without_a_time_zone(self):
+        site = build.Site(ROOT)
+        good = VIDEOS["money/index.html"]
+        site.video(good)
+        for wrong in ("2026-12-14", "2026-12-14T20:54:00", "2026-12-14T20:54", "2026-12-14 20:54:00+00:00",
+                      "2026-12-14T20:54:00 GMT", "2026-13-14T20:54:00+00:00", "", None):
+            with self.assertRaises(ValueError, msg=wrong):
+                site.video(good | {"uploaded": wrong})
+        without = {k: v for k, v in good.items() if k != "uploaded"}
+        with self.assertRaises(ValueError):
+            site.video(without)
+        for right in ("2026-12-14T20:54Z", "2026-12-14T20:54:00-05:00", "2027-06-01T09:00:00+01:00"):
+            site.video(good | {"uploaded": right})
 
     def test_the_policy_lets_in_youtubes_frame_on_a_video_page_only(self):
         self.assertIn("frame-src https://www.youtube-nocookie.com", build.VIDEO_CSP)

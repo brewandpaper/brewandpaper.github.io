@@ -34,7 +34,7 @@ import re
 import shutil
 import string
 import struct
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -80,6 +80,8 @@ VIDEO_NOTE = ("A short walkthrough with voice-over. The player comes from YouTub
 VIDEO_EMBED = "https://www.youtube-nocookie.com/embed/"
 VIDEO_WATCH = "https://www.youtube.com/watch?v="
 VIDEO_KEYS = {"id", "title", "duration", "uploaded", "cover"}
+# 17y: when YouTube Studio says it went up, with its time zone (Google's video guide; Search Console warns without one)
+UPLOAD_DATE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})")
 VIDEO_SIZES = "(min-width: 36rem) 34rem, calc(100vw - 2rem)"     # the guide's column (--words), or the phone's width
 PLAY = ('<svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true" focusable="false">'
         '<rect width="68" height="48" rx="12"/><path d="M27 14v20l18-10z"/></svg>')
@@ -552,6 +554,10 @@ class Site:
         press swaps in YouTube's player. The plain link under it works without JavaScript."""
         if set(v) != VIDEO_KEYS or not re.fullmatch(r"[\w-]{11}", v["id"]):
             raise ValueError(f"a video needs {sorted(VIDEO_KEYS)} and an 11-character YouTube id: {v}")
+        if not isinstance(v["uploaded"], str) or not UPLOAD_DATE.fullmatch(v["uploaded"]):
+            raise ValueError(f"{v['id']}: uploaded needs a date, a time and a time zone, such as "
+                             f"2026-12-14T20:53:00+00:00, not {v['uploaded']!r}")
+        datetime.fromisoformat(v["uploaded"].replace("Z", "+00:00"))       # a real date and time
         cover = f"/assets/img/video/{v['cover']}"
         for name in (f"{cover}.webp", f"{cover}-640.webp"):
             if image_size(self.root / name.lstrip("/")) != ((1280, 720) if "-640" not in name else (640, 360)):

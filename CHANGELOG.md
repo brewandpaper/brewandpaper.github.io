@@ -2,6 +2,12 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 20 December 2026: the videos' upload times (prompt 17y)
+
+- Each walkthrough's VideoObject gives the time it went up on YouTube and its time zone, not the date alone, which
+  Search Console warned about: 20:53 GMT on 14 December for the debt snowball and savings challenges guides, 20:54
+  for the money check-in. The build refuses a video's upload date without a time and time zone.
+
 ## 19 December 2026: walkthrough videos on three guides, pin 2b, and headings on phones (prompt 17x)
 
 - The three voiced walkthroughs, each straight after its guide's answer under "Watch it in two minutes": the debt

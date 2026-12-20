@@ -139,7 +139,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   The test browser blocks the beacon, so the tests never fetch it or count a visit. A
   guide section with a `calculator` gets it; the tests fail on a script anywhere else.
 - Walkthrough videos (17x): a guide with a `video` (its YouTube id, its title exactly as on YouTube, its length as
-  `PT1M47S`, its upload date and its cover's name) shows it straight after its answer, under "Watch it in two
+  `PT1M47S`, when YouTube Studio says it went up, with its time zone, such as `2026-12-14T20:53:00+00:00` (17y: the
+  build refuses one without), and its cover's name) shows it straight after its answer, under "Watch it in two
   minutes". On load there's only our own cover (`assets/img/video/<cover>.webp` and `-640.webp`, from
   `tools/prepare_assets.py --images … --videos`) and a play button; nothing at all comes from YouTube until it's
   pressed. Then `assets/video.js` swaps in an iframe from `www.youtube-nocookie.com` and moves the focus to it. The
