@@ -102,6 +102,9 @@
   "faq": [
     {"q": "Which is faster, snowball or avalanche?", "a": "The avalanche usually costs less interest and is rarely slower, because it clears the most expensive debt first. In many real cases the difference is small: in our example, both took 26 months."},
     {"q": "What if I can't afford the minimum payments?", "a": "Don't pick a method yet. Get free debt advice first, through GOV.UK or MoneyHelper."},
+    {"q": "Should buy now, pay later go in my payoff plan?", "a": "Yes. Write each plan down as its own debt, with what's left to pay and the date of every instalment. Treat those instalments as fixed payments, like your minimums, and point anything extra at the debt you've chosen to clear first.\n\n[Missing a payment can add charges and interest](https://www.moneyhelper.org.uk/en/everyday-money/credit/what-are-buy-now-pay-later-purchases). Interest-free plans from third-party lenders taken out since 15 July 2026 are [regulated by the Financial Conduct Authority](https://www.fca.org.uk/consumers/buy-now-pay-later), so the lender has to contact you if you miss one. If you can't make a payment, tell the lender and get free debt advice."},
+    {"q": "Does snowball or avalanche matter on a debt management plan?", "a": "Usually not while you're on one. A [debt management plan](https://www.gov.uk/options-for-dealing-with-your-debts/debt-management-plans) is an agreement with the people you owe. If a company runs it, you pay the company and it shares the money out, so you aren't choosing which debt to clear first.\n\nSome companies charge a fee. If you're thinking about a plan, or yours isn't working, talk to [a free debt adviser](https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator) first."},
+    {"q": "A debt collector has written about a debt I don't recognise. Where can I get free help?", "a": "Please don't ignore it. [National Debtline](https://nationaldebtline.org/get-information/guides/how-to-deal-with-debt-collectors/) and [StepChange](https://www.stepchange.org/debt-info/your-rights/disputing-debts-with-creditors.aspx) both give free advice, and both explain how to ask for proof that a debt is yours.\n\nIf the letter is headed \"letter of claim\" or \"letter before claim\", get advice straight away. You have [30 days to reply](https://nationaldebtline.org/get-information/guides/letter-before-claim-what-it-means-and-what-to-do-next/) from the date it was sent."},
     {"q": "Does this work outside the UK?", "a": "Yes, the methods work the same anywhere. The advice about priority debts is for the UK. Elsewhere, check your own country's free debt advice service."}
   ],
   "related": ["/money/", "/savings-challenges/"],
@@ -113,8 +116,14 @@
     {"text": "Gal, D. and McShane, B. (2012), “Can Fighting Small Battles Help Win the War? Evidence from Consumer Debt Management”, Journal of Marketing Research, pages 487 to 501", "url": "https://www.kellogg.northwestern.edu/academics-research/research/detail/2012/can-fighting-small-battles-help-win-the-war-evidence", "checked": "2026-12-04"},
     {"text": "FCA Handbook: CONC App 1.2 Total charge for credit rules for other agreements (how a UK APR is worked out)", "url": "https://handbook.fca.org.uk/handbook/concapp1/concapp1s2", "checked": "2026-12-17"},
     {"text": "CFPB: Regulation Z, § 1026.14 Determination of annual percentage rate (how a US APR is worked out)", "url": "https://www.consumerfinance.gov/rules-policy/regulations/1026/14/", "checked": "2026-12-17"},
-    {"text": "CFPB: What is a “daily periodic rate” on a credit card?", "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-daily-periodic-rate-on-a-credit-card-en-46/", "checked": "2026-12-17"}
+    {"text": "CFPB: What is a “daily periodic rate” on a credit card?", "url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-daily-periodic-rate-on-a-credit-card-en-46/", "checked": "2026-12-17"},
+    {"text": "MoneyHelper: What is Buy Now Pay Later?", "url": "https://www.moneyhelper.org.uk/en/everyday-money/credit/what-are-buy-now-pay-later-purchases", "checked": "2026-12-22"},
+    {"text": "FCA: Buy Now Pay Later", "url": "https://www.fca.org.uk/consumers/buy-now-pay-later", "checked": "2026-12-22"},
+    {"text": "GOV.UK: Options for dealing with your debts, Debt Management Plans", "url": "https://www.gov.uk/options-for-dealing-with-your-debts/debt-management-plans", "checked": "2026-12-22"},
+    {"text": "National Debtline: How to deal with debt collectors", "url": "https://nationaldebtline.org/get-information/guides/how-to-deal-with-debt-collectors/", "checked": "2026-12-22"},
+    {"text": "StepChange: Disputing debts with creditors", "url": "https://www.stepchange.org/debt-info/your-rights/disputing-debts-with-creditors.aspx", "checked": "2026-12-22"},
+    {"text": "National Debtline: Letter before claim, what it means and what to do next", "url": "https://nationaldebtline.org/get-information/guides/letter-before-claim-what-it-means-and-what-to-do-next/", "checked": "2026-12-22"}
   ],
   "published": "2026-12-04",
-  "reviewed": "2026-12-17"
+  "reviewed": "2026-12-22"
 }

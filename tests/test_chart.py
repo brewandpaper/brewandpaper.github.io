@@ -52,7 +52,7 @@ PAGES_HQ = {
         "h2": ["How it adds up", "The catch, and two ways round it", "Want it to add up for you?",
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much do you save with the 52-week challenge?", "What's the reverse 52-week challenge?",
-                      "Can I do it if I'm paid monthly?"],
+                      "Can I do it if I'm paid monthly?", "What's the 52-week envelope challenge?"],       # 17z
         "more": ["/1p-savings-challenge/", "/savings-challenges/", "/money/"],
     },
     ONE_P_PAGE: {
@@ -364,7 +364,8 @@ class ThePages(unittest.TestCase):
     def test_each_question_is_answered_with_its_number_and_marked_up_as_the_guides_are(self):
         want = {CHART_PAGE: {"How much do you save with the 52-week challenge?": ["£1,378"],
                              "What's the reverse 52-week challenge?": ["£52", "£1,378", "£10"],
-                             "Can I do it if I'm paid monthly?": ["£10", "£202"]},
+                             "Can I do it if I'm paid monthly?": ["£10", "£202"],
+                             "What's the 52-week envelope challenge?": ["£52", "£1,378"]},                 # 17z
                 ONE_P_PAGE: {"How much does the 1p challenge save in a year?": ["£667.95", "£3.65"],
                              "How much is December in the 1p challenge?": ["£108.50", "£4.96"],
                              "Can I do the 1p challenge monthly?": ["£4.96", "£108.50"]}}
@@ -372,7 +373,7 @@ class ThePages(unittest.TestCase):
             answers = self.answers(name)
             self.assertEqual(list(answers), list(questions), name)
             for q, figures in questions.items():
-                self.assertLessEqual(sentence_count(answers[q]), 2, q)
+                self.assertLessEqual(sentence_count(answers[q]), 5 if "envelope" in q else 2, q)     # 17z: HQ's words
                 for figure in figures:
                     self.assertIn(figure, answers[q], q)
             graph = [i for _, b in self.page[name].jsonld for i in json.loads(b)["@graph"]]
@@ -449,7 +450,8 @@ class ThePages(unittest.TestCase):
         for name, raw in self.raw.items():
             self.assertNotIn("<form", raw, name)
             self.assertNotIn("<input", raw, name)
-            lower = self.page[name].visible.lower()
+            # 17z: "£1 in the first" envelope is arithmetic, not a claim
+            lower = self.page[name].visible.lower().replace("put £1 in the first, £2", "")
             for word in ("subscribe", "newsletter", "your email", "sign up for", "countdown", "offer ends", " was £",
                          "cookie banner", *CLAIMS):
                 self.assertNotIn(word, lower, f"{name}: {word}")

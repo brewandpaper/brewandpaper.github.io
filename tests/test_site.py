@@ -78,6 +78,35 @@ OTHER_EMAILS = {PENSION_TAX_PAGE: HMRC_PHISHING, "content/guides/state-pension-t
 OWNER = "Dominic Howarth"     # 17d: the only personal name; 17l: in About's "Who we are" and each guide's byline
 GOOGLE_FILE = "googlef54aa29df9fcb142.html"       # 17g: Google Search Console's verification file, at the site's root
 GOOGLE_LINE = b"google-site-verification: googlef54aa29df9fcb142.html"
+# 17z: the links in HQ's new answers, as (words, address), in the order they come. Every other link in an answer is the
+# address it goes to (17e)
+LINKS_17Z = {
+    "getting-your-affairs-in-order/index.html": [
+        ("usually get probate within 12 weeks", "https://www.gov.uk/applying-for-probate/after-youve-applied"),
+        ("about five weeks on average", "https://www.gov.uk/government/statistics/family-court-statistics-quarterly-"
+         "july-to-september-2026/family-court-statistics-quarterly-july-to-september-2026"),
+        ("paid by the end of the sixth month",
+         "https://www.gov.uk/guidance/applying-for-a-grant-on-credit-for-inheritance-tax"),
+        ("within 12 months", "https://www.gov.uk/valuing-estate-of-someone-who-died/inheritance-tax-to-pay"),
+        ("Solicitors Register", "https://www.sra.org.uk/consumers/register/"),
+        ("ask for them with a form", "https://www.sra.org.uk/consumers/problems/claim-papers/"),
+        ("tracing past firms", "https://www.lawsociety.org.uk/contact-or-visit-us/law-society-library/research-guides/"
+         "how-to-find-past-solicitors-and-law-firms")],
+    "debt-snowball-vs-avalanche/index.html": [
+        ("Missing a payment can add charges and interest",
+         "https://www.moneyhelper.org.uk/en/everyday-money/credit/what-are-buy-now-pay-later-purchases"),
+        ("regulated by the Financial Conduct Authority", "https://www.fca.org.uk/consumers/buy-now-pay-later"),
+        ("debt management plan",
+         "https://www.gov.uk/options-for-dealing-with-your-debts/debt-management-plans"),
+        ("a free debt adviser",
+         "https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator"),
+        ("National Debtline", "https://nationaldebtline.org/get-information/guides/how-to-deal-with-debt-collectors/"),
+        ("StepChange", "https://www.stepchange.org/debt-info/your-rights/disputing-debts-with-creditors.aspx"),
+        ("30 days to reply", "https://nationaldebtline.org/get-information/guides/letter-before-claim-what-it-means-"
+         "and-what-to-do-next/")],
+    "first-budget/index.html": [
+        ("MoneyHelper", "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner")],
+}
 CLAIMS = ("the first", "the only", "#1", "best-selling", "bestseller", "best seller")
 PRICES = (r"[£$€]\s?\d", r"\d[\d,.]*\s?(dollars|pounds|USD|GBP|EUR)\b")
 STORY = ("When one of my parents had a health scare, I realised we didn't know where anything was: the paperwork, "
@@ -190,7 +219,7 @@ class Page(HTMLParser):
             self._heading = [tag, ""]
         if tag == "script":
             self._script = [a.get("type", ""), ""]
-        if tag == "p" and self._in_faq and self.faq and self.faq[-1][1] is None:
+        if tag == "p" and self._in_faq and self.faq:
             self._faq_answer = ""
 
     def handle_endtag(self, tag):
@@ -205,7 +234,8 @@ class Page(HTMLParser):
                 self.jsonld.append(self._script)
             self._script = None
         if tag == "p" and self._faq_answer is not None:
-            self.faq[-1][1] = " ".join(self._faq_answer.split())
+            words = " ".join(self._faq_answer.split())            # 17z: an answer may have two paragraphs
+            self.faq[-1][1] = words if self.faq[-1][1] is None else f"{self.faq[-1][1]} {words}"
             self._faq_answer = None
         if tag == "section":
             self._in_faq = False
@@ -496,7 +526,8 @@ class Built(unittest.TestCase):
             marked = [(q["name"], q["acceptedAnswer"]["text"]) for q in faq["mainEntity"]]
             visible = [tuple(x) for x in page.faq]
             self.assertEqual(marked, visible, f"{name}: the FAQ markup matches the visible questions word for word")
-            self.assertTrue(3 <= len(visible) <= (6 if name == MTD_PAGE else 5), name)
+            most = {MTD_PAGE: 6, EW_PAGE: 8, DEBT_PAGE: 6}.get(name, 5)               # 17z: HQ's new questions
+            self.assertTrue(3 <= len(visible) <= most, name)
         for path, text in self.all_text_files():
             self.assertNotRegex(text, r'"@type":\s*"(Product|Offer|AggregateRating|Review)"', path.name)
 
@@ -722,8 +753,8 @@ class Built(unittest.TestCase):
                 # section, less its "From" line) is held to the rule, and no claim appears anywhere on it
                 help_box = re.search(r'<section class="help" id="help">.*?</section>', self.raw[name], re.S).group(0)
                 self.assert_no_claims_or_prices(Page(FROM_LINE.sub("", help_box)).visible, name)
-                for phrase in CLAIMS:
-                    self.assertNotIn(phrase, text.lower(), f"{name}: {phrase}")
+                for phrase in CLAIMS:           # 17z: "£1 in the first" envelope is arithmetic, not a claim
+                    self.assertNotIn(phrase, text.lower().replace("put £1 in the first, £2", ""), f"{name}: {phrase}")
             else:
                 self.assert_no_claims_or_prices(text, name)
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
@@ -745,9 +776,11 @@ class Built(unittest.TestCase):
         for name in (EW_PAGE, "what-exists-register/index.html", US_PAGE,
                      "moving-in-later-life/index.html"):
             text = self.pages[name].visible.replace(PENSIONS_H1, "")         # 17j: HQ's h1, under More guides
+            text = text.replace("What will my executor have to do?", "")     # 17z: HQ's question, as written
             for m in re.finditer(r"\b(\w+) will (\w+)", text):
                 before, after = m.group(1).lower(), m.group(2).lower()
-                self.assertIn(before, {"a", "your", "valid", "the", "their", "new", "made", "own", "living"},
+                self.assertIn(before, {"a", "your", "valid", "the", "their", "new", "made", "own", "living", "signed",
+                                       "my"},
                               f"{name}: “{m.group(0)}” reads as the verb")
 
     # 4. nothing from anyone else's server, no cookies -------------------------------------------------------------
@@ -1225,11 +1258,14 @@ class Built(unittest.TestCase):
             self.assertNotIn("](", faq, f"{name}: a link left as it was typed")
             sources = raw[raw.index('<section class="sources" id="sources">'):]
             for href, words in re.findall(r'<a href="([^"]+)" rel="noopener">([^<]+)</a>', faq):
-                self.assertEqual(href, f"https://www.{words}", f"{name}: the words are the address they go to")
+                if (words, href) not in LINKS_17Z.get(name, []):
+                    self.assertEqual(href, f"https://www.{words}", f"{name}: the words are the address they go to")
                 self.assertIn(f'<li><a href="{href}" rel="noopener">', sources, f"{name}: {href} is in Sources")
                 links.setdefault(name, []).append(href)
-        self.assertEqual(links, {EW_PAGE: ["https://www.gov.uk/make-will", "https://www.gov.uk/power-of-attorney",
-                                           "https://www.gov.uk/inherits-someone-dies-without-will"]})
+        new = {name: [url for _, url in found] for name, found in LINKS_17Z.items()}
+        self.assertEqual(links, new | {EW_PAGE: [
+            "https://www.gov.uk/make-will", "https://www.gov.uk/power-of-attorney",
+            "https://www.gov.uk/inherits-someone-dies-without-will", *new[EW_PAGE]]})
         for g in self.site.guides:                       # the same answers for a search engine, as plain words
             for q in g["faq"]:
                 plain = build.LINK.sub(r"\1", q["a"])
@@ -1264,8 +1300,7 @@ class Built(unittest.TestCase):
             self.assertEqual(canonical, ["https://brewandpaper.co.uk" + path], name)
             self.assertNotIn("noindex", raw, name)
             self.assertEqual(self.new_guide(path)["published"], "2026-12-04", name)
-            self.assertEqual(self.new_guide(path)["reviewed"],                  # 17w: the debt guide again
-                             "2026-12-17" if path == "/debt-snowball-vs-avalanche/" else "2026-12-04", name)
+            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-22", name)                        # 17z
 
     def test_the_new_guides_come_straight_after_the_money_guide_everywhere(self):
         """17h: in the sitemap, llms.txt, the home page's guide list and About's, and among the money guide's related
@@ -1297,13 +1332,15 @@ class Built(unittest.TestCase):
         """17h: five sources, each https with a host, checked by HQ on 4 December 2026; the two advice links in the
         text go to two of them. 17w: and HQ's three on how an APR is worked out, checked on 17 December 2026."""
         g = self.new_guide("/debt-snowball-vs-avalanche/")
-        self.assertEqual(len(g["sources"]), 8)
+        self.assertEqual(len(g["sources"]), 14)          # 17z: and six for its three new questions
         urls = [s["url"] for s in g["sources"]]
         for s in g["sources"]:
             parts = urlsplit(s["url"])
             self.assertEqual((parts.scheme, bool(parts.netloc)), ("https", True), s["text"])
-            self.assertEqual(s["checked"], "2026-12-04" if urls.index(s["url"]) < 5 else "2026-12-17", s["text"])
-        self.assertEqual(urls[5:], ["https://handbook.fca.org.uk/handbook/concapp1/concapp1s2",
+            at = urls.index(s["url"])
+            self.assertEqual(s["checked"], "2026-12-04" if at < 5 else "2026-12-17" if at < 8 else "2026-12-22",
+                             s["text"])
+        self.assertEqual(urls[5:8], ["https://handbook.fca.org.uk/handbook/concapp1/concapp1s2",
                                     "https://www.consumerfinance.gov/rules-policy/regulations/1026/14/",
                                     "https://www.consumerfinance.gov/ask-cfpb/what-is-a-daily-periodic-rate-on-a-credit-"
                                     "card-en-46/"])
@@ -1530,7 +1567,7 @@ class Built(unittest.TestCase):
                 sections=[("What comes off your pay (2026 to 2027)", "bullets", 5), ("Bills to plan for", "checklist", 9),
                           ("Everyday spending", "bullets", 4), ("A simple order for your money", "bullets", 4),
                           ("Starting your savings", None, 0)],
-                ritual="The routine: a 15-minute payday check-in", faq=3,
+                ritual="The routine: a 15-minute payday check-in", faq=4,
                 products=["simple-budget", "money-kit"],
                 related=["/money/", "/savings-challenges/", "/debt-snowball-vs-avalanche/"],
                 callout="Short of time? Our Simple Budget has these categories ready to fill in. See the UK edition on "
@@ -1548,7 +1585,8 @@ class Built(unittest.TestCase):
             self.assertEqual((g["title"], g["h1"], g["crumb"], g["eyebrow"]),
                              (w["title"], w["h1"], w["crumb"], "A guide for the UK"))
             self.assertEqual(page.headings["h1"], [w["h1"]])
-            self.assertEqual((g["published"], g["reviewed"]), ("2026-12-09", "2026-12-09"))
+            self.assertEqual((g["published"], g["reviewed"]),                       # 17z: the budget guide again
+                             ("2026-12-09", "2026-12-22" if name == BUDGET_PAGE else "2026-12-09"))
             self.assertNotIn("kind", g, "a checklist guide, with the checklist guides' lines")
             self.assertEqual([(s["h2"], s.get("style", "checklist") if s.get("list") else None, len(s.get("list", [])))
                               for s in g["sections"]], w["sections"])
@@ -1593,7 +1631,7 @@ class Built(unittest.TestCase):
             self.assertEqual((article["headline"], article["description"], article["inLanguage"]),
                              (g["h1"], g["description"], "en-GB"), name)
             self.assertEqual((article["datePublished"], article["dateModified"], article["url"]),
-                             ("2026-12-09", "2026-12-09", url), name)
+                             ("2026-12-09", "2026-12-22" if name == BUDGET_PAGE else "2026-12-09", url), name)
             self.assertEqual(article["author"]["name"], OWNER)
             self.assertEqual(len(next(i for i in graph if i["@type"] == "FAQPage")["mainEntity"]), len(g["faq"]))
 

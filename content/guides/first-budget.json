@@ -77,6 +77,7 @@
     "products": ["simple-budget", "money-kit"]
   },
   "faq": [
+    {"q": "How do I make December's pay last until January payday?", "a": "Count the weeks to your next payday, not the days left in the month. Take out every bill due before then, including the ones in early January, and set that money aside. Divide what's left by the number of weeks, and only spend one week's share at a time.\n\nFor example, if you were paid on 18 December and are next paid on 29 January, that's six weeks. £900 left after bills is £150 a week. If it won't stretch, contact whoever you owe before a payment is missed, and [MoneyHelper](https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner) can point you to free help."},
     {"q": "How much should I save each month?", "a": "There's no fixed amount. Start with what you can manage regularly, even a few pounds, and build up. MoneyHelper suggests three to six months of essential costs as an emergency fund over time."},
     {"q": "What's the 50/30/20 rule?", "a": "A starting point that splits take-home pay into 50% for needs, 30% for wants and 20% for savings and debts. It doesn't suit everyone, especially where rents are high, so treat it as a guide."},
     {"q": "Where can I get free help with money?", "a": "MoneyHelper, from the government-backed Money and Pensions Service, has a free budget planner and guidance, and can point you to free debt advice if you're worried about debt."}
@@ -93,5 +94,5 @@
     {"text": "MoneyHelper: Budget Planner", "url": "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner", "checked": "2026-12-08"}
   ],
   "published": "2026-12-09",
-  "reviewed": "2026-12-09"
+  "reviewed": "2026-12-22"
 }

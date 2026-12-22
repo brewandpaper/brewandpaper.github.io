@@ -218,9 +218,9 @@ class Site:
     def href(self, target: str) -> str:
         if target.startswith("etsy:"):
             return self.etsy(target[5:])
-        if target.startswith("/") or target.startswith("https://"):
+        if target.startswith(("/", "#", "https://")):        # 17z: "#" for a place on the same page
             return target
-        raise ValueError(f"A link must be /our-page/, etsy:key or https://: {target!r}")
+        raise ValueError(f"A link must be /our-page/, #a-place, etsy:key or https://: {target!r}")
 
     def inline(self, text: str) -> str:
         """Text with its [words](target) links as HTML, and (17v) its **words** in bold, everything else escaped."""
@@ -230,11 +230,25 @@ class Site:
         for m in LINK.finditer(text):
             out.append(plain(text[at:m.start()]))
             label, target = m.group(1), m.group(2)
-            rel = "" if target.startswith("/") else ' rel="noopener"'
+            rel = "" if target.startswith(("/", "#")) else ' rel="noopener"'
             out.append(f'<a href="{esc(self.href(target))}"{rel}>{esc(label)}</a>')
             at = m.end()
         out.append(plain(text[at:]))
         return "".join(out)
+
+    def questions(self, faq: list[dict]) -> str:
+        """A page's questions and answers. 17z: a blank line in an answer starts a new paragraph, and a question with
+        an `id` can be linked to from elsewhere on its page."""
+        return "".join(
+            (f'<h3 id="{esc(q["id"])}">' if q.get("id") else "<h3>") + f'{esc(q["q"])}</h3>\n'
+            + "".join(f"<p>{self.inline(p)}</p>\n" for p in q["a"].split("\n\n")) for q in faq)
+
+    @staticmethod
+    def faq_page(faq: list[dict]) -> dict:
+        """The same questions and answers as structured data: the words, without links, an answer's paragraphs run on."""
+        return {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q["q"], "acceptedAnswer": {
+                "@type": "Answer", "text": LINK.sub(r"\1", q["a"]).replace("\n\n", " ")}} for q in faq]}
 
     # ---- pieces ----------------------------------------------------------------------------------------------------
     def card(self, key: str, heading: str = "h3", current: str = "", eager: bool = False, sizes: str = "home") -> str:
@@ -505,7 +519,7 @@ class Site:
                      f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}{self.quote(g)}'
                      f'{self.cards(g["help"]["products"], current=g["path"], sizes="guide")}\n</section>')
         # an answer's web addresses are links (17e), written [words](https://...) like any other
-        faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{self.inline(q["a"])}</p>\n' for q in g["faq"])
+        faq = self.questions(g["faq"])
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
         parts.append(f'<p class="share">{esc(SHARE_LINE)}</p>')     # 17p: every guide; not printed, not in the PDF
         if g.get("related"):
@@ -533,10 +547,7 @@ class Site:
         crumbs = {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{self.base}/"},
             {"@type": "ListItem", "position": 2, "name": g["crumb"], "item": url}]}
-        faq_ld = {"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q["q"],
-             "acceptedAnswer": {"@type": "Answer", "text": LINK.sub(r"\1", q["a"])}}       # the words, without links
-            for q in g["faq"]]}
+        faq_ld = self.faq_page(g["faq"])
         items = [article, crumbs, faq_ld]
         if g.get("video"):                      # 17x
             v = g["video"]
@@ -742,7 +753,7 @@ class Site:
                      f'<span class="from-note">{esc(self.prices["note"])}</span></p>\n'
                      f'{self.cards([h["product"]], current=c["path"], sizes="guide")}\n'
                      f'<p class="pack-line">{self.inline(h["pack"])}</p>\n</section>')
-        faq = "".join(f'<h3>{esc(q["q"])}</h3>\n<p>{self.inline(q["a"])}</p>\n' for q in c["faq"])   # 17r
+        faq = self.questions(c["faq"])        # 17r
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
         m = c["more"]
         titles = {g["path"]: g["h1"] for g in self.guides} | {self.pages[p]["path"]: self.pages[p]["h1"]
@@ -761,9 +772,7 @@ class Site:
         crumbs = {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{self.base}/"},
             {"@type": "ListItem", "position": 2, "name": c["crumb"], "item": url}]}
-        faq_ld = {"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q["q"],
-             "acceptedAnswer": {"@type": "Answer", "text": LINK.sub(r"\1", q["a"])}} for q in c["faq"]]}
+        faq_ld = self.faq_page(c["faq"])
         return self.page(c["path"], c["title"], c["description"], body, lang=c["lang"],
                          jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
                          share=(c["share"]["picture"], c["share"]["alt"]))

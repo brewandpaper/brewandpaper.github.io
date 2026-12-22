@@ -147,6 +147,9 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   page's Content-Security-Policy is the calculator's, with `frame-src https://www.youtube-nocookie.com` in place of
   `'none'`, and its structured data adds a VideoObject. A "Watch on YouTube" link under it works without JavaScript.
   `tests/test_videos_17x.py` holds all of this. About's privacy paragraph says so too.
+- Questions and answers (17z): in an answer (`a`), a blank line (`\n\n`) starts a new paragraph, and a question with an
+  `id` can be linked to from its own page, as `[the questions below](#how-long-does-probate-take)`. The structured data
+  carries the same words. Each address an answer links to is also in the page's `sources`, with the day it was checked.
 - Headings on a phone (17x): below 520 px, headings balance their lines, and `build.keep_hyphenated_words` keeps a
   hyphenated word in a heading whole ("20-minute" never ends a line at its hyphen); at 520 px and wider nothing
   changes.

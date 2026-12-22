@@ -2,6 +2,18 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 22 December 2026: eight new questions and answers (prompt 17z)
+
+- Getting your affairs in order: how long probate takes and its deadlines, what an executor does, and what to do if
+  the solicitors holding a will have closed, with a line from "What your family does afterwards" to them.
+- Debt snowball or avalanche: buy now, pay later in a payoff plan, debt management plans, and a letter about a debt
+  you don't recognise, each pointing to free debt advice.
+- First budget: making December's pay last until January payday, first in its section.
+- The 52-week savings challenge: the envelope version, with a link to it from the savings challenges guide.
+- Every source was read and checked on 22 December 2026, and is in its page's Sources. A ninth question, on the
+  documents for registering a death, waits: one of its sources wouldn't open to be checked.
+- An answer can have more than one paragraph, on the page and in the structured data.
+
 ## 20 December 2026: the videos' upload times (prompt 17y)
 
 - Each walkthrough's VideoObject gives the time it went up on YouTube and its time zone, not the date alone, which
