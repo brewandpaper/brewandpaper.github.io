@@ -88,6 +88,8 @@ LINKS_17Z = {
         ("paid by the end of the sixth month",
          "https://www.gov.uk/guidance/applying-for-a-grant-on-credit-for-inheritance-tax"),
         ("within 12 months", "https://www.gov.uk/valuing-estate-of-someone-who-died/inheritance-tax-to-pay"),
+        ("straight to the registrar", "https://www.leeds.gov.uk/births-deaths-and-marriages/death/register-a-death"),                   # 17za
+        ("within five days", "https://www.citizensadvice.org.uk/family/death-and-wills/what-to-do-after-a-death/"),
         ("Solicitors Register", "https://www.sra.org.uk/consumers/register/"),
         ("ask for them with a form", "https://www.sra.org.uk/consumers/problems/claim-papers/"),
         ("tracing past firms", "https://www.lawsociety.org.uk/contact-or-visit-us/law-society-library/research-guides/"
@@ -105,7 +107,8 @@ LINKS_17Z = {
         ("30 days to reply", "https://nationaldebtline.org/get-information/guides/letter-before-claim-what-it-means-"
          "and-what-to-do-next/")],
     "first-budget/index.html": [
-        ("MoneyHelper", "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner")],
+        ("MoneyHelper",                                                                            # 17za
+         "https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator")],
 }
 CLAIMS = ("the first", "the only", "#1", "best-selling", "bestseller", "best seller")
 PRICES = (r"[£$€]\s?\d", r"\d[\d,.]*\s?(dollars|pounds|USD|GBP|EUR)\b")
@@ -526,7 +529,7 @@ class Built(unittest.TestCase):
             marked = [(q["name"], q["acceptedAnswer"]["text"]) for q in faq["mainEntity"]]
             visible = [tuple(x) for x in page.faq]
             self.assertEqual(marked, visible, f"{name}: the FAQ markup matches the visible questions word for word")
-            most = {MTD_PAGE: 6, EW_PAGE: 8, DEBT_PAGE: 6}.get(name, 5)               # 17z: HQ's new questions
+            most = {MTD_PAGE: 6, EW_PAGE: 9, DEBT_PAGE: 6}.get(name, 5)               # 17z: HQ's new questions
             self.assertTrue(3 <= len(visible) <= most, name)
         for path, text in self.all_text_files():
             self.assertNotRegex(text, r'"@type":\s*"(Product|Offer|AggregateRating|Review)"', path.name)
@@ -776,11 +779,13 @@ class Built(unittest.TestCase):
         for name in (EW_PAGE, "what-exists-register/index.html", US_PAGE,
                      "moving-in-later-life/index.html"):
             text = self.pages[name].visible.replace(PENSIONS_H1, "")         # 17j: HQ's h1, under More guides
-            text = text.replace("What will my executor have to do?", "")     # 17z: HQ's question, as written
+            for line in ("What will my executor have to do?",                # 17z, 17za: HQ's lines, as written,
+                         "What documents will my family need to register my death?",      # and only these
+                         "What if the solicitors who hold my will have closed?", "tell them where the signed will is"):
+                text = text.replace(line, "")
             for m in re.finditer(r"\b(\w+) will (\w+)", text):
                 before, after = m.group(1).lower(), m.group(2).lower()
-                self.assertIn(before, {"a", "your", "valid", "the", "their", "new", "made", "own", "living", "signed",
-                                       "my"},
+                self.assertIn(before, {"a", "your", "valid", "the", "their", "new", "made", "own", "living"},
                               f"{name}: “{m.group(0)}” reads as the verb")
 
     # 4. nothing from anyone else's server, no cookies -------------------------------------------------------------
@@ -1572,7 +1577,7 @@ class Built(unittest.TestCase):
                 related=["/money/", "/savings-challenges/", "/debt-snowball-vs-avalanche/"],
                 callout="Short of time? Our Simple Budget has these categories ready to fill in. See the UK edition on "
                         "Etsy",
-                sources=8, before="/debt-snowball-vs-avalanche/"),
+                sources=9, before="/debt-snowball-vs-avalanche/"),      # 17za: and MoneyHelper's locator
         }
         order = [g["path"] for g in self.site.guides]
         home = self.raw["index.html"]
@@ -1599,12 +1604,13 @@ class Built(unittest.TestCase):
             self.assertTrue(html.unescape(re.sub(r"<[^>]+>", "", callout)).startswith(w["callout"]), callout)
             self.assertEqual(len(g["sources"]), w["sources"])
             for s in g["sources"]:
-                self.assertEqual(s["checked"], "2026-12-08", s["text"])
+                new = s["url"].endswith("/debt-advice-locator")                                    # 17za
+                self.assertEqual(s["checked"], "2026-12-22" if new else "2026-12-08", s["text"])
                 # 17p: the other guides' style, a colon after the publisher, the notes in brackets kept
                 publisher, _, title = s["text"].partition(": ")
                 self.assertTrue(title and "," not in publisher, s["text"])
                 self.assertTrue(s["url"].startswith("https://"), s["url"])
-                self.assertIn(f'{build.esc(s["text"])}</a>, checked 8 December 2026', raw)
+                self.assertIn(f'{build.esc(s["text"])}</a>, checked {"22" if new else "8"} December 2026', raw)
             self.assertIn(build.GUIDANCE, page.visible)
             self.assertIn(PRINT_TIP, page.visible)
             self.assertNotIn("noindex", raw)

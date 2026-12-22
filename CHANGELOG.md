@@ -2,6 +2,13 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 22 December 2026: the ninth question, and two fixes (prompt 17za)
+
+- Getting your affairs in order: what documents a family needs to register a death, from Leeds City Council's and
+  Citizens Advice's pages, both read and checked on 22 December 2026.
+- The 52-week envelope answer says to tick off each week, as the free chart has boxes to tick.
+- First budget: MoneyHelper's link goes to its debt advice locator, now in the page's Sources.
+
 ## 22 December 2026: eight new questions and answers (prompt 17z)
 
 - Getting your affairs in order: how long probate takes and its deadlines, what an executor does, and what to do if

@@ -1,11 +1,11 @@
-"""Tests for prompt 17z's new questions and answers, HQ's words as written (22 December 2026): each on its own page and
-nowhere else, in HQ's order, its links and sources, the structured data in the same words, and the sums. Standard
-library only:
+"""Tests for prompts 17z and 17za's nine new questions and answers, HQ's words as written (22 December 2026): each on
+its own page and nowhere else, in HQ's order, its links and sources, the structured data in the same words, and the
+sums. Standard library only:
 
     python -m unittest discover -s tests -v
 
-HQ wrote nine. The one about the documents for registering a death isn't here: one of its two sources wouldn't open to
-be checked, and an answer goes in only once every source has been read.
+17za added the ninth, on the documents for registering a death, with Leeds City Council's page as its source: 17z's
+wouldn't open to be checked, and an answer goes in only once every source has been read.
 """
 
 import html
@@ -39,6 +39,14 @@ QUESTIONS = {
             "for probate if it's needed, pays what you owed, and passes on the rest as your will says.",
             "You can make it much easier. Tell them you've named them, tell them where the signed will is, and keep one "
             "up-to-date list of your accounts, policies, debts and the people to contact."],
+        "What documents will my family need to register my death?": [
+            "In England and Wales, the medical examiner usually sends the cause of death certificate straight to the "
+            "registrar, so your family doesn't normally have to collect it. The death then needs to be registered "
+            "within five days, unless a coroner is involved.",
+            "It helps to bring things like your birth certificate or passport, your marriage or civil partnership "
+            "certificate, a deed poll if you changed your name, a bill showing your address, and something with your NHS "
+            "number on it. It's fine if some are missing. Each register office has its own list, so your family should "
+            "check when they book. Writing down where yours are kept saves a search."],
         "What if the solicitors who hold my will have closed?": [
             "Look the firm up on the Solicitors Register, which shows firms the Solicitors Regulation Authority has "
             "closed down. If it closed yours, it may have your papers, and you can ask for them with a form. If the firm "
@@ -76,13 +84,12 @@ QUESTIONS = {
         "What's the 52-week envelope challenge?": [
             "It's the 52-week challenge done with cash. Number 52 envelopes from 1 to 52, then put £1 in the first, £2 "
             "in the second, and so on up to £52. Fill one a week, in order or picked at random, and you'll have £1,378 "
-            "by the end. Our free chart works for it too: colour in each week as you fill its envelope. It's safer to "
+            "by the end. Our free chart works for it too: tick off each week as you fill its envelope. It's safer to "
             "move the cash to the bank now and then."]},
 }
 # straight after this question, or None for first in the section
 AFTER = {EW_PAGE: "What happens if someone dies without a will?", DEBT_PAGE: "What if I can't afford the minimum payments?",
          BUDGET_PAGE: None, CHART_PAGE: "Can I do it if I'm paid monthly?"}
-LEFT_OUT = "What documents will my family need to register my death?"
 CHANGED = [EW_PAGE, DEBT_PAGE, BUDGET_PAGE, SAVINGS_PAGE, CHART_PAGE]
 CONTENT = {name: ROOT / "content" / ("pages" if name == CHART_PAGE else "guides") / f"{name.split('/')[0]}.json"
            for name in CHANGED}
@@ -137,8 +144,8 @@ class NewQuestions(unittest.TestCase):
                      for m in build.LINK.findall(q["a"])]
             self.assertEqual(found, LINKS_17Z.get(name, []), name)
             sources = {s["url"]: s["checked"] for s in self.json[name].get("sources", [])}
-            already = {"https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator",
-                       "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner"}
+            already = {"https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator"
+                       } if name == DEBT_PAGE else set()          # the debt guide listed it before 17z
             for _, url in found:
                 self.assertIn(url, sources, name)
                 if url not in already:
@@ -170,12 +177,16 @@ class NewQuestions(unittest.TestCase):
             self.assertEqual(self.json[name]["reviewed"], "2026-12-22", name)
             self.assertIn("22 December 2026", self.pages[name].visible, name)
 
-    def test_the_question_left_out_is_nowhere(self):
+    def test_there_are_nine_and_17zas_changes_are_everywhere(self):
+        """17za: the source that wouldn't open isn't used, and the chart's boxes are ticked, not coloured in."""
+        self.assertEqual(sum(len(questions) for questions in QUESTIONS.values()), 9)
         for path in self.out.rglob("*"):
             if path.suffix in (".html", ".txt", ".xml"):
                 text = path.read_text(encoding="utf-8")
-                self.assertNotIn(LEFT_OUT, text, path.name)
                 self.assertNotIn("lancashire.gov.uk", text, path.name)
+                self.assertNotIn("colour in each week", text, path.name)
+        self.assertEqual(self.raw[CHART_PAGE].count("tick off each week as you fill its envelope"), 2,
+                         "on the page and in its structured data")
 
     def test_the_sums(self):
         self.assertEqual(sum(range(1, 53)), 1378)
