@@ -274,9 +274,9 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .calc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s2); }
 .calc-field { display: flex; flex-direction: column; justify-content: flex-end; margin: 0; }
 .calc label { font-size: 1rem; line-height: 1.35; padding-bottom: 0.25rem; }
-.calc input { width: 100%; min-height: var(--tap); padding: 0.35rem 0.6rem; font: inherit; color: var(--ink);
+.calc input, .calc select { width: 100%; min-width: 0; min-height: var(--tap); padding: 0.35rem 0.6rem; font: inherit; color: var(--ink);
   background: var(--white); border: 2px solid var(--slate); border-radius: 0.4rem; }
-.calc input:focus-visible { outline: 3px solid var(--slate); outline-offset: 2px; }
+.calc input:focus-visible, .calc select:focus-visible { outline: 3px solid var(--slate); outline-offset: 2px; }
 .calc button { font: inherit; font-weight: 600; cursor: pointer; }
 .calc-more, .calc-go { margin: 0 0 var(--s2); }
 .calc-extra { max-width: 16rem; margin-bottom: var(--s2); }
@@ -316,6 +316,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
 /* from 32.5rem (520 px) up, tablets and wider: two cards across, and the links down the page on one line */
 @media (min-width: 32.5rem) {
   :root { --gutter: 1.5rem; }
+  .plan .plan-tables[data-view="day"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
   .hero { padding: var(--s4) 0; }
   .hero-grid { gap: var(--s4); }
   .hero-intro { font-size: 1.25rem; margin-bottom: var(--s4); }
@@ -376,7 +377,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
   @page { margin: 16mm; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
   .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .share, .facts,
-  .hero-actions, .hero-picture, .calculator, .checklist-pdf { display: none; }
+  .hero-actions, .hero-picture, .calculator, .checklist-pdf, .free-charts { display: none; }
   .wrap, .narrow { width: auto; }
   h1, h2, h3, a, .eyebrow, .reviewed, .card-kicker { color: #000; }
   h1 { font-size: 20pt; }
@@ -504,4 +505,81 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .checker-print .checker-print-year, .checker-print .checker-print-heading { font-weight: 700; margin-top: 8pt; }
   .checker-print .checker-print-result { font-weight: 700; margin: 10pt 0; padding: 6pt 8pt; border: 1pt solid #000; }
   .checker-print .checker-print-note { font-size: 10pt; }
+}
+/* 17zb: the savings challenge calculator, in the debt calculator's look (.calc), on the 1p and 52-week chart pages. The
+   form is on the page from the start and its tables' place keeps a year's height, so nothing below it moves when the
+   script fills it in; with JavaScript off it isn't shown. The button for the view on screen is filled in, and the
+   table's caption names the view too. Every day is a table for each month, two across on a phone and three wider. */
+@media (scripting: none) { .plan { display: none; } }
+.plan-fields { margin-bottom: var(--s2); }
+.plan-fields .calc-field:nth-child(3) { grid-column: 1 / -1; }
+.plan-fields input, .plan-fields select { height: 3rem; }
+@media (max-width: 32.49rem) { .plan-fields .calc-field:last-child { grid-column: 1 / -1; } }   /* its words need the width */
+.plan-fields input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
+.plan-fields input::-webkit-date-and-time-value { text-align: left; }
+.plan-fields input[aria-invalid="true"] { border-color: var(--brew-dark); }
+.plan-answers { margin: 0; }
+.plan-answers div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s2); padding: 0.25rem 0; }
+.plan-answers dt { font-size: 1rem; }
+.plan-answers dd { margin: 0; font-weight: 700; }
+.plan-line { margin: var(--s1) 0 0; font-weight: 700; }
+.plan-line:empty, .plan-note:empty { display: none; }
+.plan-views { display: flex; gap: var(--s1); margin: 0 0 var(--s2); }
+.plan-views .button { flex: 1; max-width: 10rem; padding: var(--s1) 0.4rem; font-size: 1rem; }
+.plan-views .button[aria-pressed="true"] { background: var(--green); color: var(--white); }
+.plan-note { margin: 0 0 var(--s1); font-size: 1rem; }
+.plan-tables { min-height: 34.25rem; margin-bottom: var(--s2); }
+.plan-table { width: 100%; border-collapse: collapse; line-height: 1.35; font-size: 1rem; }
+.plan-table caption { padding: 0 0 0.25rem; text-align: left; font-family: var(--serif); font-weight: 600; font-size: 1.15rem;
+  color: var(--green); }
+.plan-table th, .plan-table td { padding: 0.45rem var(--s1) 0.45rem 0; border-top: 1px solid var(--line); text-align: left;
+  font-weight: 400; }
+.plan-table thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+.plan-table td { font-weight: 600; }
+.plan-table th time { white-space: nowrap; }
+.plan-tables[data-view="day"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s2);
+  align-items: start; }
+.plan-days th, .plan-days td { padding-block: 0.25rem; }
+.plan-days th:last-child, .plan-days td:last-child { padding-right: 0; text-align: right; }
+.plan-box { display: inline-block; width: 1.05rem; height: 1.05rem; border: 2px solid var(--green); border-radius: 0.2rem;
+  background: var(--white); vertical-align: -0.15rem; }
+.plan-go .button[disabled] { opacity: 0.5; cursor: default; }
+.weekly .adds-up { width: 100%; line-height: 1.35; }
+.weekly .adds-up th, .weekly .adds-up td { padding-block: 0.4rem; }
+/* 17zb: "Free savings charts to print" on the savings guide: three small pictures of the charts, each a link */
+.free-charts h2 { margin-top: var(--s4); }
+.chart-pictures { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.chart-pictures a { display: block; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.chart-pictures img { width: 100%; margin-bottom: var(--s1); border: 1px solid var(--line); border-radius: 0.3rem; }
+/* 17zb: "Print my plan": the view on screen on A4 sheets of its own, black on white, with nothing else from the page.
+   Each sheet is as tall as A4 leaves inside its margins, or as the paper it's really on if that's shorter, so the
+   site's address sits at its foot. */
+.plan-print { display: none; }
+@page plan { size: A4 portrait; margin: 14mm 16mm; }
+@media print {
+  body.printing-plan > *:not(.plan-print) { display: none; }
+  body.printing-plan .plan-print { display: block; page: plan; color: #000; background: #fff; }
+  .plan-sheet { display: flex; flex-direction: column; min-height: min(266mm, 98vh); break-inside: avoid; }
+  .plan-sheet + .plan-sheet { break-before: page; }
+  .plan-sheet p { margin: 0; }
+  .plan-sheet-title { font-family: var(--serif); font-size: 17pt; font-weight: 600; line-height: 1.25; }
+  .plan-sheet .plan-sheet-line { font-size: 10pt; margin: 2pt 0 8pt; }
+  .plan-sheet-body { display: flex; align-items: flex-start; gap: 10mm; }
+  .plan-sheet .plan-sheet-foot { margin-top: auto; padding-top: 4mm; font-size: 8.5pt; }
+  .plan-print .plan-table { font-size: 10.5pt; line-height: 1.25; }
+  .plan-print .plan-table caption, .plan-print .plan-table thead th { color: #000; }
+  .plan-print .plan-table caption { font-size: 11pt; }
+  .plan-print .plan-table thead th { font-size: 9pt; }
+  .plan-print .plan-table th, .plan-print .plan-table td { border-color: #999; padding: 1.35mm 2mm 1.35mm 0; }
+  .plan-print .plan-months { width: 60%; }
+  .plan-print .plan-months th, .plan-print .plan-months td { padding-block: 2.4mm; }
+  .plan-sheet-day .plan-sheet-body { gap: 2.5mm; }
+  .plan-sheet-day .plan-table { width: 23mm; font-size: 8pt; table-layout: fixed; }
+  .plan-sheet-day .plan-table th:first-child { width: 10mm; }
+  .plan-sheet-day .plan-table th:last-child { width: 5.5mm; }
+  .plan-sheet-day .plan-table caption { font-size: 8pt; white-space: nowrap; }
+  .plan-sheet-day .plan-table thead th { font-size: 7pt; }
+  .plan-sheet-day .plan-table th, .plan-sheet-day .plan-table td { height: 6.9mm; padding: 0; white-space: nowrap; }
+  .plan-sheet-day .plan-box { width: 4.2mm; height: 4.2mm; border: 0.8pt solid #000; border-radius: 0; vertical-align: middle; }
 }

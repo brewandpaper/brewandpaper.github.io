@@ -14,6 +14,34 @@
     "us": "Download the US penny challenge chart (US Letter, $)"
   },
   "download_note": "No sign-up. Free for your own household. To share it, please link to this page.",
+  "calculator": {
+    "h2": "1p challenge calculator",
+    "line": "Starting late, or want your own dates? Pick your start date.",
+    "kind": "1p",
+    "opens": "2027-01-01",
+    "no_script": "Turn on JavaScript to use the calculator. The 2027 monthly and weekly tables are further down this page.",
+    "start": "Start date",
+    "order": "Order",
+    "orders": {
+      "up": "1p first, going up",
+      "down": "£3.65 first, going down"
+    },
+    "answers": {
+      "now": "Today's amount",
+      "saved": "You should have saved by today",
+      "finish": "Finish date",
+      "total": "Total"
+    },
+    "show": "Show my plan",
+    "views": {
+      "month": "By month",
+      "week": "By week",
+      "day": "Every day"
+    },
+    "print": "Print my plan",
+    "note": "This calculator runs in your browser. It doesn't save or send anything, so print your plan to keep it."
+  },
+  "about_heading": "What's on the chart",
   "about_chart": [
     "The chart is one page, with a column for each month and a row for each day. Each day has its amount and a box to tick, and each month's total sits at the foot of its column. Fill in the two lines and tick the boxes on screen, or print it at actual size and use a pen.",
     "The US chart is the same challenge in cents, the 365-day penny challenge, and it adds up to $667.95."
@@ -53,6 +81,16 @@
       "Tick any box you can afford that day, in any order, until they're all ticked. On a tight day, tick a 3p box; on a good one, a £3 box."
     ]
   },
+  "weekly": {
+    "h2": "1p challenge weekly amounts",
+    "line": "Week 1 is 28p, and each week costs 49p more than the last.",
+    "columns": [
+      "Week",
+      "Save",
+      "Running total"
+    ],
+    "last": "Day 365"
+  },
   "help": {
     "h2": "Want it to add up for you?",
     "intro": "Our Savings Challenge Tracker is a spreadsheet for Excel and Google Sheets. Its Penny a day tracker has 365 squares that colour themselves in, in order, as you log what you've saved, with the 52-week challenge and four more alongside. It fills in by your total rather than by date, so it suits the challenge done in order or monthly.",
@@ -77,6 +115,7 @@
     "h2": "More on savings challenges",
     "pages": [
       "/52-week-savings-challenge/",
+      "/100-day-savings-challenge/",
       "/savings-challenges/",
       "/money/"
     ]
@@ -86,5 +125,5 @@
     "alt": "The free 1p savings chart for 2027: one page with a column for each month, each day's amount and a box to tick, and each month's total."
   },
   "published": "2026-12-10",
-  "reviewed": "2026-12-10"
+  "reviewed": "2026-12-22"
 }

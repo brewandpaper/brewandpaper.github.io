@@ -26,7 +26,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import DEBT_PAGE, MTD_PAGE, PAGES, VIDEO_PAGES, Page, build_into  # noqa: E402
+from test_site import (CHART_PAGE, DEBT_PAGE, MTD_PAGE, ONE_P_PAGE, PAGES, VIDEO_PAGES, Page,  # noqa: E402
+                       build_into)  # noqa: E402
 
 SCRIPT = ROOT / "assets" / "debt-calculator.js"
 NODE_TESTS = ROOT / "tests" / "js" / "debt-calculator.test.js"
@@ -251,13 +252,15 @@ class Markup(unittest.TestCase):
             self.assertEqual(len(beacon), 1, name)
             ours = [s for s in scripts if "application/ld+json" not in s and s not in beacon]
             mine = {DEBT_PAGE: ' src="/assets/debt-calculator.js" defer',                 # 17s: and the checker
-                    MTD_PAGE: ' src="/assets/mtd-checker.js" defer'}
+                    MTD_PAGE: ' src="/assets/mtd-checker.js" defer',
+                    ONE_P_PAGE: ' src="/assets/savings-calculator.js" defer',             # 17zb
+                    CHART_PAGE: ' src="/assets/savings-calculator.js" defer'}
             video = ' src="/assets/video.js" defer'                     # 17x: and the walkthroughs' player
             want = ([mine[name]] if name in mine else []) + ([video] if name in VIDEO_PAGES else [])
             self.assertEqual(ours, want, name)
             self.assertEqual("Content-Security-Policy" in raw, bool(want), name)
-            self.assertEqual(raw.count("<button"), {DEBT_PAGE: 2, MTD_PAGE: 2}.get(name, 0) + (name in VIDEO_PAGES),
-                             name)
+            buttons = {DEBT_PAGE: 2, MTD_PAGE: 2, ONE_P_PAGE: 4, CHART_PAGE: 3}
+            self.assertEqual(raw.count("<button"), buttons.get(name, 0) + (name in VIDEO_PAGES), name)
             self.assertEqual("<form" in raw, name in mine, name)
         self.assertEqual([g["path"] for g in self.site.guides if any(s.get("calculator") for s in g["sections"])],
                          [PATH])
@@ -318,6 +321,9 @@ class InTheBrowser(unittest.TestCase):
         self.fill(EXAMPLE, EXTRA)
         self.assertEqual(self.compare(), EXAMPLE_LINES)
         self.assertEqual(self.browser.js("document.querySelector('.calc-results').getAttribute('aria-live')"), "polite")
+        # before looking at fonts, as the browser's own tools may ask for the stylesheet again to do that (17zb)
+        self.browser.js("new Promise(r => setTimeout(r, 300)).then(() => true)")
+        self.assertEqual(self.browser.fetched(), before, "comparing asks the site for nothing")
         # 17n: the answers' figures are Arimo's plain zero, the words Atkinson Hyperlegible; the boxes use the page's
         # font, so what's typed in them too
         drawn = self.browser.fonts_drawing(".calc-results p")
@@ -325,8 +331,6 @@ class InTheBrowser(unittest.TestCase):
         self.assertEqual(set(drawn), {"Arimo", "Atkinson Hyperlegible"}, drawn)
         self.assertEqual(self.browser.js("getComputedStyle(document.querySelector('#debt-1-balance')).fontFamily"),
                          self.browser.js("getComputedStyle(document.body).fontFamily"))
-        self.browser.js("new Promise(r => setTimeout(r, 300)).then(() => true)")
-        self.assertEqual(self.browser.fetched(), before, "comparing asks the site for nothing")
         self.assertEqual(self.browser.js("[document.cookie, localStorage.length, sessionStorage.length]"), ["", 0, 0])
         self.assertTrue(self.browser.js("location.href").endswith(PATH), "and the page stays where it is")
 

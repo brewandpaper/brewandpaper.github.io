@@ -82,6 +82,16 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   read too. As with the checklists, a fingerprint in each PDF fails a test when they change and the charts haven't
   been made again. The pages are `content/pages/52-week-savings-challenge.json` and `1p-savings-challenge.json`
   (`CHART_PAGES` in build.py); each opens with an "In short" line and ends with its questions (FAQPage markup).
+  17zb: a third chart and page, `100-day-savings-challenge.json` (numbers 1 to 100, no year on it), and
+  `assets/img/charts/`, small pictures of the three charts made by the same script, for the savings guide's "Free
+  savings charts to print" (the guide's `free_charts`).
+- `assets/savings-calculator.js` (17zb): the savings challenge calculator on the 1p and 52-week pages (their JSON's
+  `calculator`), the site's third script, under the debt calculator's policy: it saves and sends nothing. Dates are
+  whole days counted in UTC, so the clocks changing can't skip or repeat one; only "today" is the reader's own. "Print
+  my plan" adds A4 sheets of the view on screen, prints them and takes them away again. Without JavaScript the
+  calculator isn't shown and the pages' fixed 2027 tables are (the 1p page's `weekly` one too). Tested under Node
+  (`tests/js/savings-calculator.test.js`) and, against Python's own calendar and in the browser, by
+  `tests/test_savings_17zb.py`.
 - `assets/charts/making-tax-digital-first-year-2027-uk-a4.pdf` (17s, with 17t's footer): the Making Tax Digital
   guide's free year at a glance, one fillable A4 page in marmalade. `tools/make_mtd_glance.py --brand …` makes it
   (reportlab and fontTools) from `tools/glance_words.py`, with a fingerprint as the charts have. A guide with a
@@ -132,8 +142,9 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   else's server (the fonts are our own files) but one: Cloudflare Web Analytics' beacon (17m), exactly as Cloudflare
   gave it, just before `</body>` in `templates/base.html`, so every page has it once. It counts visits without cookies
   and stores nothing on the visitor's device; its token is public by design. No other script from anywhere else. Our
-  own JavaScript is the debt calculator (17j), on `/debt-snowball-vs-avalanche/` only: plain JavaScript from this
-  site, no libraries, and it saves and sends nothing (no cookies, no storage, no requests). That page's
+  own JavaScript is the debt calculator (17j), on `/debt-snowball-vs-avalanche/` only, and since then the Making Tax
+  Digital checker (17s) and the savings challenge calculator (17zb), on their own pages: plain JavaScript from this
+  site, no libraries, and it saves and sends nothing (no cookies, no storage, no requests). Each page's
   Content-Security-Policy lets it load only this site's files and Cloudflare's beacon, connect only to Cloudflare's
   analytics, and refuses any form submission, and its fields have no names, so nothing typed can leave the browser.
   The test browser blocks the beacon, so the tests never fetch it or count a visit. A

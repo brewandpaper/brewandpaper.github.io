@@ -85,13 +85,15 @@ class Markup(unittest.TestCase):
             raw = self.raw[name]
             self.assertEqual(raw.count('<section class="video"'), 1, name)
             opening = max(raw.index('<p class="answer">'),
-                          raw.find('<p class="top-line">'))       # the savings guide's line to its free charts
+                          raw.find('<section class="free-charts"'))       # 17zb: the savings guide's free charts
             self.assertLess(opening, raw.index('<section class="video"'), name)
-            between = raw[raw.index("</p>", opening) + len("</p>"):raw.index('<section class="video"')]
+            end = "</section>" if raw.startswith("<section", opening) else "</p>"
+            between = raw[raw.index(end, opening) + len(end):raw.index('<section class="video"')]
             self.assertEqual(between.strip(), "", f"{name}: nothing between the opening and the video")
             self.assertLess(raw.index('<section class="video"'), raw.index('<nav class="toc"'), name)
             self.assertIn(f'<section class="video" id="watch-it-in-two-minutes">\n<h2>{HEADING}</h2>', raw, name)
-            self.assertEqual(self.pages[name].headings["h2"][0], HEADING, name)
+            first = 1 if 'class="free-charts"' in raw else 0        # 17zb: after the savings guide's free charts
+            self.assertEqual(self.pages[name].headings["h2"][first], HEADING, name)
         for name, raw in self.raw.items():
             if name not in VIDEOS:
                 self.assertNotIn('class="video', raw, name)

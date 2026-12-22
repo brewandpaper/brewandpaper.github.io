@@ -1,4 +1,4 @@
-"""Tests for the free savings charts for 2027 and their pages (prompts 17q and 17r). Standard library only, like the
+"""Tests for the free savings charts and their pages (prompts 17q, 17r and 17zb). Standard library only, like the
 site's other tests:
 
     python -m unittest discover -s tests -v
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build  # noqa: E402
 from tools import chart_words as cw  # noqa: E402
-from test_site import CHART_PAGE, CLAIMS, ONE_P_PAGE, SAVINGS_PAGE, Page, build_into, pdf_text_runs  # noqa: E402
+from test_site import CHART_PAGE, CLAIMS, HUNDRED_PAGE, ONE_P_PAGE, SAVINGS_PAGE, Page, build_into, pdf_text_runs  # noqa: E402
 
 MM = 72 / 25.4
 PAPERS = {"A4": (595.2756, 841.8898), "Letter": (612, 792)}
@@ -33,11 +33,14 @@ FILES = {   # 17q and 17r: each chart's two files, by the names HQ gave
     ("52-week-reverse", "us"): "52-week-savings-challenge-2027-reverse-us-letter.pdf",
     ("1p", "uk"): "1p-savings-challenge-2027-uk-a4.pdf",
     ("1p", "us"): "penny-savings-challenge-2027-us-letter.pdf",
+    ("100", "uk"): "100-savings-challenge-uk-a4.pdf",                       # 17zb
+    ("100", "us"): "100-savings-challenge-us-letter.pdf",
 }
 TITLES = {("52-week", "uk"): "52-Week Savings Challenge 2027", ("52-week", "us"): "52-Week Savings Challenge 2027",
           ("52-week-reverse", "uk"): "52-Week Savings Challenge 2027: Reverse",
           ("52-week-reverse", "us"): "52-Week Savings Challenge 2027: Reverse",
-          ("1p", "uk"): "1p Savings Challenge 2027", ("1p", "us"): "365-Day Penny Challenge 2027"}
+          ("1p", "uk"): "1p Savings Challenge 2027", ("1p", "us"): "365-Day Penny Challenge 2027",
+          ("100", "uk"): "100 Savings Challenge", ("100", "us"): "100 Savings Challenge"}
 # 17r: the 1p chart's month totals, in pennies, as HQ gave them
 MONTH_TOTALS = [496, 1274, 2325, 3165, 4216, 4995, 6107, 7068, 7755, 8959, 9585, 10850]
 PAGES_HQ = {
@@ -49,11 +52,12 @@ PAGES_HQ = {
         "buttons": [("52-week", "Download the UK chart (A4, £)"), ("52-week", "Download the US chart (US Letter, $)")],
         "in_short": "In short: the 52-week savings challenge means saving £1 in week one, £2 in week two and so on. "
                     "After 52 weeks you'll have £1,378. A free printable chart is below.",
-        "h2": ["How it adds up", "The catch, and two ways round it", "Want it to add up for you?",
+        "h2": ["52-week challenge calculator", "What's on the chart",                                     # 17zb
+               "How it adds up", "The catch, and two ways round it", "Want it to add up for you?",
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much do you save with the 52-week challenge?", "What's the reverse 52-week challenge?",
                       "Can I do it if I'm paid monthly?", "What's the 52-week envelope challenge?"],       # 17z
-        "more": ["/1p-savings-challenge/", "/savings-challenges/", "/money/"],
+        "more": ["/1p-savings-challenge/", "/100-day-savings-challenge/", "/savings-challenges/", "/money/"],
     },
     ONE_P_PAGE: {
         "title": "1p Savings Challenge 2027: Free Printable Chart",
@@ -66,11 +70,26 @@ PAGES_HQ = {
         "in_short": "In short: the 1p savings challenge means saving 1p on 1 January, 2p on 2 January and so on, up to "
                     "£3.65 on 31 December. Over the 365 days of 2027 you'll save £667.95, and December alone comes "
                     "to £108.50. A free printable chart is below.",
-        "h2": ["How it adds up", "The catch, and three ways round it", "Want it to add up for you?",
+        "h2": ["1p challenge calculator", "What's on the chart",                                          # 17zb
+               "How it adds up", "The catch, and three ways round it", "1p challenge weekly amounts", "Want it to add up for you?",
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much does the 1p challenge save in a year?", "How much is December in the 1p challenge?",
                       "Can I do the 1p challenge monthly?"],
-        "more": ["/52-week-savings-challenge/", "/savings-challenges/", "/money/"],
+        "more": ["/52-week-savings-challenge/", "/100-day-savings-challenge/", "/savings-challenges/", "/money/"],
+    },
+    HUNDRED_PAGE: {                                                                                        # 17zb
+        "title": "100 Savings Challenge: Free Printable 1 to 100 Chart",
+        "h1": "The 100 savings challenge, with a free printable 1 to 100 chart",
+        "description": "A free printable 100 savings challenge chart. Save 1p to £1 once each for £50.50, or £1 to £100 "
+                       "for £5,050. One page, no sign-up.",
+        "buttons": [("100", "Download the UK chart (A4, £)"), ("100", "Download the US chart (US Letter, $)")],
+        "in_short": "In short: save 1p to £1 once each and you'll have £50.50. Save £1 to £100 once each and you'll have "
+                    "£5,050. A free printable chart is below.",
+        "h2": ["How to do it", "What should each number be worth?", "The catch", "Want it to add up for you?",
+               "Questions and answers", "More on savings challenges"],
+        "questions": ["How much does the 100 savings challenge save?", "Does it have to be 100 days?",
+                      "How is it different from the 100 envelope challenge?"],
+        "more": ["/1p-savings-challenge/", "/52-week-savings-challenge/", "/savings-challenges/"],
     },
 }
 NOTE = "No sign-up. Free for your own household. To share it, please link to this page."
@@ -202,9 +221,10 @@ class ThePDFs(unittest.TestCase):
             self.assertIn(b"/AcroForm", pdf, key)
             found = widgets(pdf)
             names = [re.search(rb"/T \((.*?)\)", w).group(1).decode() for w in found]
-            ticks = ([f"day_{d:03d}" for d in range(1, 366)] if chart == "1p"
-                     else [f"week_{w:02d}" for w in range(1, 53)])
-            self.assertEqual(names, ["saving_for", "started_on"] + ticks,
+            ticks = {"1p": [f"day_{d:03d}" for d in range(1, 366)],
+                     "100": [f"number_{n:03d}" for n in range(1, 101)]}.get(chart, [f"week_{w:02d}" for w in range(1, 53)])
+            lines = ["name", "saving_for", "each_number_is_worth"] if chart == "100" else ["saving_for", "started_on"]
+            self.assertEqual(names, lines + ticks,
                              f"{key}: in the chart's order, so Tab goes through them in that order")
             least = 4 * MM if chart == "1p" else 5 * MM
             for w in found:
@@ -216,7 +236,7 @@ class ThePDFs(unittest.TestCase):
                 if kind == b"/FT /Btn":
                     self.assertGreaterEqual(min(x1 - x0, y1 - y0), least - 0.01, f"{key}: big enough for a pen")
             self.assertEqual(sum(b"/FT /Btn" in w for w in found), len(ticks), key)
-            self.assertEqual(sum(b"/FT /Tx" in w for w in found), 2, key)
+            self.assertEqual(sum(b"/FT /Tx" in w for w in found), len(lines), key)
             self.assertNotIn(b"/Tabs", pdf, f"{key}: stored order is the chart's order")
 
     def test_nothing_within_10_mm_of_the_edge_so_it_prints_whole_at_100_percent(self):
@@ -271,6 +291,21 @@ class ThePDFs(unittest.TestCase):
                     self.assertIn("WeekSaveTotalDone" + "".join(column), text, key)
                 self.assertTrue(text.endswith(rows[-1]), key)
                 self.assertTrue(rows[-1].endswith("1,378"), key)
+
+    def test_the_100_charts_words_and_every_number(self):
+        """17zb: A4 in UK English, US Letter in US English; the sums in its last line worked out here."""
+        for edition, s, small, words, never in (("uk", "\x00", "p", "tick or colour its box.", ("color ", "check off")),
+                                                ("us", "$", "\x00", "check off or color its box.", ("colour", "tick"))):
+            text = self.text(("100", edition))
+            self.assertIn(f"Save each number once, in any order, and {words}", text)
+            for part in ("Name:", "Saving for:", "Each number is worth:", cw.FOOTER, cw.GUIDANCE):
+                self.assertIn(part, text, edition)
+            total = sum(range(1, 101))
+            self.assertIn(f"At 1{small} a number it adds up to {s}{total / 100:.2f}; at 10{small}, {s}{total * 10 // 100}; "
+                          f"at 50{small}, {s}{total * 50 // 100:,}; at {s}1, {s}{total:,}.", text)
+            self.assertTrue(text.endswith("".join(str(n) for n in range(1, 101))), edition)
+            for word in never:
+                self.assertNotIn(word, text, edition)
 
     def test_the_1p_charts_words_amounts_and_month_totals(self):
         for edition in cw.EDITIONS:
@@ -348,7 +383,8 @@ class ThePages(unittest.TestCase):
             raw = self.raw[name]
             self.assertEqual(self.page[name].headings["h2"], hq["h2"], name)
             self.assertEqual(self.page[name].headings["h3"], ["Savings Challenge Tracker", *hq["questions"]], name)
-            order = [raw.index(p) for p in ('class="downloads"', 'id="how-it-adds-up"', 'id="the-catch-and-',
+            sums = 'id="what-should-each' if name == HUNDRED_PAGE else 'id="how-it-adds-up"'
+            order = [raw.index(p) for p in ('class="downloads"', sums, 'id="the-catch',
                                             'id="help"', 'id="questions"', 'id="more-on-savings-challenges"',
                                             'class="guidance"')]
             self.assertEqual(order, sorted(order), name)
@@ -368,12 +404,16 @@ class ThePages(unittest.TestCase):
                              "What's the 52-week envelope challenge?": ["£52", "£1,378"]},                 # 17z
                 ONE_P_PAGE: {"How much does the 1p challenge save in a year?": ["£667.95", "£3.65"],
                              "How much is December in the 1p challenge?": ["£108.50", "£4.96"],
-                             "Can I do the 1p challenge monthly?": ["£4.96", "£108.50"]}}
+                             "Can I do the 1p challenge monthly?": ["£4.96", "£108.50"]},
+                HUNDRED_PAGE: {"How much does the 100 savings challenge save?": ["£50.50", "£505", "£2,525", "£5,050"],    # 17zb
+                               "Does it have to be 100 days?": ["100 days"],
+                               "How is it different from the 100 envelope challenge?": ["100 envelopes"]}}
         for name, questions in want.items():
             answers = self.answers(name)
             self.assertEqual(list(answers), list(questions), name)
             for q, figures in questions.items():
-                self.assertLessEqual(sentence_count(answers[q]), 5 if "envelope" in q else 2, q)     # 17z: HQ's words
+                self.assertLessEqual(sentence_count(answers[q]), 5 if "envelope" in q else 3 if name == HUNDRED_PAGE else 2,
+                                     q)     # 17z: HQ's words
                 for figure in figures:
                     self.assertIn(figure, answers[q], q)
             graph = [i for _, b in self.page[name].jsonld for i in json.loads(b)["@graph"]]
@@ -420,8 +460,10 @@ class ThePages(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<li>", catch)), 3, "three ways round it")
 
     def test_four_hundred_to_six_hundred_words(self):
+        """17q; 17zb: to read, that is, without the calculator to use or the weekly table to look things up in."""
         for name in PAGES_HQ:
-            words = len(self.main[name].split())
+            words = len(Page(re.sub(r'<section class="(?:calculator|weekly)".*?</section>', "", re.search(
+                r'<article class="guide chart.*?</article>', self.raw[name], re.S).group(0), flags=re.S)).visible.split())
             self.assertTrue(400 <= words <= 600, f"{name}: {words}")
 
     def test_the_tracker_with_its_from_price_and_the_pack_both_editions_share_and_save(self):
@@ -431,8 +473,9 @@ class ThePages(unittest.TestCase):
                           'Etsy.</span></p>', help_box, name)
             self.assertIn(f'<a class="button" href="{TRACKER}" rel="noopener" aria-label="See it on Etsy: Savings '
                           f'Challenge Tracker">See it on Etsy</a>', help_box, name)
-            pack = re.search(r'<p class="pack-line">(.*?)</p>', help_box).group(1)
-            self.assertEqual(re.findall(r'href="([^"]+)"', pack), [PACK_UK, PACK_US], name)
+            pack = re.findall(r'<p class="pack-line">(.*?)</p>', help_box)
+            self.assertEqual([re.findall(r'href="([^"]+)"', p) for p in pack],
+                             [] if name == HUNDRED_PAGE else [[PACK_UK, PACK_US]], name)       # 17zb: one card, no pack
             for href in re.findall(r'href="(https://[^"]*etsy[^"]*)"', raw):
                 self.assertRegex(href, r"^https://brewandpaper\.etsy\.com(/listing/\d+)?$", "Share & Save links only")
         # 17r: the tracker colours its Penny a day squares in order as the total grows, not day by day, and says so
@@ -448,6 +491,9 @@ class ThePages(unittest.TestCase):
 
     def test_nothing_to_sign_up_for_and_none_of_the_words_hq_rules_out(self):
         for name, raw in self.raw.items():
+            # 17zb: the calculator is a form that sends nothing, held to its own tests (test_savings_17zb.py)
+            raw = re.sub(r'<section class="calculator".*?</section>', "", raw, flags=re.S).replace(
+                '<script src="/assets/savings-calculator.js" defer></script>', "")
             self.assertNotIn("<form", raw, name)
             self.assertNotIn("<input", raw, name)
             # 17z: "£1 in the first" envelope is arithmetic, not a claim
@@ -459,7 +505,8 @@ class ThePages(unittest.TestCase):
 
     def test_each_share_picture_is_a_render_of_its_uk_chart(self):
         for name, picture in ((CHART_PAGE, "og-52-week-savings-challenge.png"),
-                              (ONE_P_PAGE, "og-1p-savings-challenge.png")):
+                              (ONE_P_PAGE, "og-1p-savings-challenge.png"),
+                              (HUNDRED_PAGE, "og-100-savings-challenge.png")):
             self.assertEqual(self.page[name].meta("og:image"), f"https://brewandpaper.co.uk/assets/{picture}")
             self.assertEqual(build.image_size(self.out / "assets" / picture), (1200, 630))
             self.assertTrue(self.page[name].meta("og:image:alt"), name)
@@ -487,19 +534,19 @@ class TheLinksToThem(unittest.TestCase):
         self.assertIn('<a href="/52-week-savings-challenge/">Print our free chart</a>', raw)
         self.assertIn('<a href="/1p-savings-challenge/">Try the 1p challenge</a>', raw)
 
-    def test_near_the_top_of_the_savings_guide_in_hqs_words(self):
+    def test_near_the_top_of_the_savings_guide(self):
+        """17zb: "Free savings charts to print", with its pictures, in place of 17q and 17r's line of two links."""
         raw = self.read(SAVINGS_PAGE)
-        line = ('<p class="top-line"><a href="/52-week-savings-challenge/">Just want the chart? It&#x27;s free here.</a> '
-                '<a href="/1p-savings-challenge/">Prefer pennies? Try the 1p challenge.</a></p>')
-        self.assertIn(line, raw)
-        self.assertLess(raw.index(line), raw.index('<nav class="toc"'), "before the guide's contents")
-        self.assertLess(raw.index('<p class="answer">'), raw.index(line))
+        self.assertNotIn('class="top-line"', raw)
+        at = raw.index('<section class="free-charts"')
+        self.assertLess(at, raw.index('<nav class="toc"'), "before the guide's contents")
+        self.assertLess(raw.index('<p class="answer">'), at)
 
     def test_in_the_sitemap(self):
         sitemap = self.read("sitemap.xml")
-        for path in ("/52-week-savings-challenge/", "/1p-savings-challenge/"):
+        for path in ("/52-week-savings-challenge/", "/1p-savings-challenge/", "/100-day-savings-challenge/"):
             self.assertIn(f"<loc>https://brewandpaper.co.uk{path}</loc>", sitemap)
-        self.assertEqual(sitemap.count("<loc>"), 17)      # 17s: the Making Tax Digital guide; 17v: two more
+        self.assertEqual(sitemap.count("<loc>"), 18)      # 17s: the Making Tax Digital guide; 17v: two more; 17zb: the 100 chart
 
     def test_the_built_site_serves_every_pdf(self):
         for key in FILES:

@@ -54,12 +54,16 @@ FUNERAL_PAGE = "funeral-wishes-checklist/index.html"      # 17o
 BUDGET_PAGE = "first-budget/index.html"                    # 17o
 CHART_PAGE = "52-week-savings-challenge/index.html"        # 17q: the free chart's page, not a guide
 ONE_P_PAGE = "1p-savings-challenge/index.html"             # 17r: the free 1p chart's page
-CHART_PAGES = (CHART_PAGE, ONE_P_PAGE)
+HUNDRED_PAGE = "100-day-savings-challenge/index.html"     # 17zb: the free 1 to 100 chart's page
+CHART_PAGES = (CHART_PAGE, ONE_P_PAGE, HUNDRED_PAGE)
+SAVINGS_CALCULATORS = (ONE_P_PAGE, CHART_PAGE)           # 17zb: the two with the savings challenge calculator
 PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE, FUNERAL_PAGE,
          "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, BUDGET_PAGE, DEBT_PAGE,
-         MTD_PAGE, MONEY_FOUND_PAGE, PENSION_TAX_PAGE, "us/emergency-binder/index.html", CHART_PAGE, ONE_P_PAGE, "about/index.html", "404.html"]
+         MTD_PAGE, MONEY_FOUND_PAGE, PENSION_TAX_PAGE, "us/emergency-binder/index.html", CHART_PAGE, ONE_P_PAGE,
+         HUNDRED_PAGE, "about/index.html", "404.html"]
 GUIDES = PAGES[1:14]
-SCRIPTED = (DEBT_PAGE, MTD_PAGE)        # 17s: the two pages with a script of our own, under the calculator's policy
+SCRIPTED = (DEBT_PAGE, MTD_PAGE, *SAVINGS_CALCULATORS)     # 17s, 17zb: the pages with a script of our own, under the
+                                                           # calculator's policy
 # 17x: the three guides with a walkthrough video: its player's script, under the same policy but for YouTube's frame
 VIDEO_PAGES = {DEBT_PAGE: "1SKY97sYWz0", "savings-challenges/index.html": "TIMUlyIbyZ0", "money/index.html": "723cniRkgM8"}
 WITH_POLICY = (*SCRIPTED, *(p for p in VIDEO_PAGES if p not in SCRIPTED))
@@ -407,7 +411,8 @@ class Built(unittest.TestCase):
             # 17l section 9: a 1200 by 630 picture in the brand's style on every page; home's shows the new hero
             # 17q: the free chart's page shows a render of the UK chart
             picture = {"index.html": "og-home.png", CHART_PAGE: "og-52-week-savings-challenge.png",
-                       ONE_P_PAGE: "og-1p-savings-challenge.png"}.get(name, "og.png")
+                       ONE_P_PAGE: "og-1p-savings-challenge.png",
+                       HUNDRED_PAGE: "og-100-savings-challenge.png"}.get(name, "og.png")
             self.assertEqual(page.meta("og:image"), f"https://brewandpaper.co.uk/assets/{picture}", name)
             self.assertEqual((page.meta("og:image:width"), page.meta("og:image:height")), ("1200", "630"), name)
             self.assertEqual(build.image_size(self.out / "assets" / picture), (1200, 630), name)
@@ -791,8 +796,8 @@ class Built(unittest.TestCase):
     # 4. nothing from anyone else's server, no cookies -------------------------------------------------------------
     def test_no_request_goes_to_a_third_party_but_the_analytics_beacon(self):
         """Nothing from anyone else's server but Cloudflare Web Analytics' beacon (17m): no other script, font,
-        picture or frame, and no JavaScript of our own but the debt calculator and (17s) the Making Tax Digital
-        checker."""
+        picture or frame, and no JavaScript of our own but the debt calculator, (17s) the Making Tax Digital checker
+        and (17zb) the savings challenge calculator."""
         for name, page in self.pages.items():
             for tag, a in page.tags:
                 if tag == "script" and a.get("src") == BEACON_SRC:              # 17m: the one, exactly as given
@@ -808,6 +813,8 @@ class Built(unittest.TestCase):
                     self.assertEqual(a, {"src": build.CALCULATOR_JS, "defer": None}, name)
                 elif tag == "script" and name == MTD_PAGE and "src" in a:     # 17s: the checker, our own
                     self.assertEqual(a, {"src": build.CHECKER_JS, "defer": None}, name)
+                elif tag == "script" and name in SAVINGS_CALCULATORS and "src" in a:                # 17zb: our own
+                    self.assertEqual(a, {"src": build.SAVINGS_JS, "defer": None}, name)
                 elif tag == "script":
                     self.assertEqual(a.get("type"), "application/ld+json", f"{name}: no JavaScript")
                     self.assertNotIn("src", a, name)
@@ -1201,7 +1208,7 @@ class Built(unittest.TestCase):
         """17g section 1: it isn't a page, so the sitemap lists exactly the pages (seven then, nine since 17h, ten
         since 17j, twelve since 17o), and neither the sitemap, llms.txt nor any page names it."""
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertEqual(sitemap.count("<loc>"), 17)          # 17q, 17r: the free charts' pages; 17s: MTD; 17v: two
+        self.assertEqual(sitemap.count("<loc>"), 18)          # 17q, 17r, 17zb: the free charts' pages; 17s: MTD; 17v: two
         for path, text in self.all_text_files():
             if path.name != GOOGLE_FILE:
                 for word in (GOOGLE_FILE, GOOGLE_FILE.removesuffix(".html"), "google-site-verification"):
@@ -1957,7 +1964,7 @@ class Launch(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "each once")
         noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
         self.assertEqual(noindex, ["404.html"])
-        self.assertEqual(len(served), 17, "17r: home, the guides (13 since 17v), the two free charts' pages and About")
+        self.assertEqual(len(served), 18, "home, the guides (13 since 17v), the three free charts' pages (17zb) and About")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:

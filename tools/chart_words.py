@@ -1,12 +1,14 @@
-"""The free savings charts for 2027 (prompts 17q and 17r): their words, their arithmetic and their files, with the
+"""The free savings charts (prompts 17q, 17r and 17zb): their words, their arithmetic and their files, with the
 standard library only, so the site's build and tests can read them without reportlab. tools/make_chart.py draws the
 PDFs from these words; build.py shows the same arithmetic on each chart's page.
 
-Three charts, each in two editions (UK on A4 in pounds, US on US Letter in dollars):
+Four charts, each in two editions (UK on A4 in pounds, US on US Letter in dollars):
 
 - "52-week" (17q): £1 in week 1 up to £52 in week 52, 1,378 in all;
 - "52-week-reverse" (17r): the same weeks the other way round, £52 down to £1;
-- "1p" (17r): 1p on 1 January up to £3.65 on 31 December, 667.95 over 2027's 365 days, a column for each month.
+- "1p" (17r): 1p on 1 January up to £3.65 on 31 December, 667.95 over 2027's 365 days, a column for each month;
+- "100" (17zb): the numbers 1 to 100, once each in any order, each worth whatever its reader writes in. No year: it
+  starts any day.
 """
 
 import hashlib
@@ -19,6 +21,8 @@ YEAR = 2027
 WEEKS = 52
 PER_COLUMN = 26
 DAYS = 365                      # 2027 isn't a leap year
+NUMBERS = 100                   # the 100 chart: ten rows of ten
+WORTHS = (1, 10, 50, 100)       # what its page's table says a number could be worth, in pennies
 EDITIONS = {
     "uk": {"paper": "A4", "symbol": "£", "lang": "en-GB"},
     "us": {"paper": "Letter", "symbol": "$", "lang": "en-US"},
@@ -48,6 +52,15 @@ CHARTS = {
                   "us": "Save 1¢ on January 1, 2¢ on January 2, and so on. By December 31 you'll have $667.95."},
         "tip": "Prefer it to get easier? Start at {s}3.65 and work down. Paid monthly? Move each month's total on "
                "payday.",
+    },
+    "100": {
+        "files": {"uk": "100-savings-challenge-uk-a4.pdf", "us": "100-savings-challenge-us-letter.pdf"},
+        "title": {"uk": "100 Savings Challenge", "us": "100 Savings Challenge"},
+        "intro": {"uk": "Save each number once, in any order, and tick or colour its box.",
+                  "us": "Save each number once, in any order, and check off or color its box."},
+        "tip": {"uk": "At 1p a number it adds up to £50.50; at 10p, £505; at 50p, £2,525; at £1, £5,050.",
+                "us": "At 1¢ a number it adds up to $50.50; at 10¢, $505; at 50¢, $2,525; at $1, $5,050."},
+        "write_ins": ("Name:", "Saving for:", "Each number is worth:"),
     },
 }
 WRITE_INS = ("Saving for:", "Started on:")
@@ -113,6 +126,25 @@ def through_month(month: int) -> int:
     return pennies_total(d for m in range(1, month + 1) for d in month_days(m))
 
 
+# ---- the 100 chart ----------------------------------------------------------------------------------------------------
+def hundred_total(worth: int) -> int:
+    """What the numbers 1 to 100 come to, in pennies, when each is worth this many."""
+    return sum(n * worth for n in range(1, NUMBERS + 1))
+
+
+def short(symbol: str, pennies: int) -> str:
+    """Money without needless pennies: 50p, £1, £50.50, £5,050."""
+    if pennies < 100:
+        return f"{pennies}{'p' if symbol == '£' else '¢'}"
+    return money(symbol, pennies // 100) if pennies % 100 == 0 else pounds(symbol, pennies)
+
+
+# ---- the 1p challenge by week (17zb) ----------------------------------------------------------------------------------
+def penny_week(week: int) -> int:
+    """A week's seven days of the 1p challenge, in pennies: 28 in week 1, 49 more each week. Day 365 is on its own."""
+    return pennies_total(range(7 * week - 6, 7 * week + 1))
+
+
 # ---- files and words --------------------------------------------------------------------------------------------------
 def path(chart: str, edition: str) -> str:
     """Where a chart's PDF is on the site."""
@@ -122,13 +154,15 @@ def path(chart: str, edition: str) -> str:
 def words(chart: str, edition: str) -> dict:
     """Every line a chart prints, for one edition."""
     c, s = CHARTS[chart], EDITIONS[edition]["symbol"]
-    intro = c["intro"][edition] if isinstance(c["intro"], dict) else c["intro"].format(s=s)
-    out = {"title": c["title"][edition], "intro": intro, "write_ins": WRITE_INS, "tip": c["tip"].format(s=s),
+    intro, tip = (c[k][edition] if isinstance(c[k], dict) else c[k].format(s=s) for k in ("intro", "tip"))
+    out = {"title": c["title"][edition], "intro": intro, "write_ins": c.get("write_ins", WRITE_INS), "tip": tip,
            "footer": FOOTER, "guidance": GUIDANCE, "copyright": COPYRIGHT}
     if chart == "1p":
         out["months"] = [m[:3] for m in MONTHS]
         out["days"] = [[(d, day_amount(edition, d), day_name(edition, d)) for d in month_days(m)] for m in range(1, 13)]
         out["month_totals"] = [pounds(s, pennies_total(month_days(m))) for m in range(1, 13)]
+    elif chart == "100":
+        out["numbers"] = list(range(1, NUMBERS + 1))
     else:
         reverse = chart == "52-week-reverse"
         out["headings"] = HEADINGS

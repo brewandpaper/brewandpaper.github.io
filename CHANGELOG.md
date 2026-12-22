@@ -2,6 +2,17 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 22 December 2026: savings challenge calculators, and a 1 to 100 chart (prompt 17zb)
+
+- The 1p challenge: a calculator under the download buttons. Pick a start date and an order, see today's amount, what
+  you should have by today, the finish date and what to put in to catch up, by month, by week or every day, and print
+  it on A4. A table of the 52 weekly amounts too.
+- The 52-week challenge: the same calculator, by the week, in steps of 50p, £1, £2 or £5.
+- New page: the 100 savings challenge, with a free 1 to 100 chart in A4 and US Letter.
+- Savings challenges: "Free savings charts to print", with a picture of each of the three charts, near the top. The
+  home page's line and `llms.txt` list all three.
+- The calculators run in the browser and save and send nothing.
+
 ## 22 December 2026: the ninth question, and two fixes (prompt 17za)
 
 - Getting your affairs in order: what documents a family needs to register a death, from Leeds City Council's and

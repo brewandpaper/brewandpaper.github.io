@@ -1,0 +1,81 @@
+{
+  "_comment": "17zb: the free 1 to 100 savings chart's page. The chart's own words and arithmetic are in tools/chart_words.py; the table's figures are worked out from it, never typed.",
+  "path": "/100-day-savings-challenge/",
+  "lang": "en-GB",
+  "title": "100 Savings Challenge: Free Printable 1 to 100 Chart",
+  "description": "A free printable 100 savings challenge chart. Save 1p to £1 once each for £50.50, or £1 to £100 for £5,050. One page, no sign-up.",
+  "eyebrow": "Free printable · A4 and US Letter",
+  "crumb": "100 savings challenge",
+  "h1": "The 100 savings challenge, with a free printable 1 to 100 chart",
+  "in_short": "save 1p to £1 once each and you'll have £50.50. Save £1 to £100 once each and you'll have £5,050. A free printable chart is below.",
+  "chart": "100",
+  "buttons": {
+    "uk": "Download the UK chart (A4, £)",
+    "us": "Download the US chart (US Letter, $)"
+  },
+  "download_note": "No sign-up. Free for your own household. To share it, please link to this page.",
+  "about_chart": [
+    "The chart is one page, with 100 numbered boxes to tick or colour. There are lines for your name, what it's for and what each number is worth. Fill them in and tick the boxes on screen, or print it at actual size and use a pen."
+  ],
+  "how": {
+    "h2": "How to do it",
+    "intro": "First decide what each number is worth, and write it on the chart. Then do it whichever way suits you:",
+    "list": [
+      "In order, for 100 days: number 1 on day one, number 2 on day two, and so on. Start on 1 January 2027 and you'll finish on 10 April.",
+      "In any order: each day, pick any box you can afford. Keep the small numbers for tight days and the big ones for just after payday."
+    ],
+    "after": "Move the money to a savings account each time you tick a box, so it's out of the way of your everyday spending."
+  },
+  "adds_up": {
+    "h2": "What should each number be worth?",
+    "intro": "The chart is the same whatever you choose. Only the total and the dearest day change:",
+    "columns": [
+      "Each number is worth",
+      "You'll save",
+      "Dearest day"
+    ],
+    "worths": true,
+    "after": "Halfway through in order, after number 50, you've saved about a quarter of the total. The second half saves the rest."
+  },
+  "catch": {
+    "h2": "The catch",
+    "paras": [
+      "At £1 a number, it's £5,050 in 100 days, which most households can't do. That's £50.50 a day on average, and in order the last seven days alone come to £679.",
+      "The gentler sizes are 1p and 10p. At 1p, the dearest day is £1 and the whole challenge averages about 51p a day. At 10p, the dearest day is £10 and it averages £5.05 a day. At 50p, it's still about £25 a day.",
+      "Or keep the bigger numbers and take longer. At two boxes a week, it takes 50 weeks."
+    ]
+  },
+  "help": {
+    "h2": "Want it to add up for you?",
+    "intro": "Our Savings Challenge Tracker is a spreadsheet for Excel and Google Sheets. One of its six challenges is the 100 envelopes: log what you save with its envelope number, and that square colours itself in, with your total worked out for you.",
+    "product": "savings-challenge-tracker"
+  },
+  "faq": [
+    {
+      "q": "How much does the 100 savings challenge save?",
+      "a": "It depends on what each number is worth. The numbers 1 to 100 add up to 5,050, so it's £50.50 at 1p, £505 at 10p, £2,525 at 50p and £5,050 at £1."
+    },
+    {
+      "q": "Does it have to be 100 days?",
+      "a": "No. One box a day takes 100 days, but you can skip days or do two boxes a week. The total is the same once every box is ticked."
+    },
+    {
+      "q": "How is it different from the 100 envelope challenge?",
+      "a": "The numbers are the same. In the envelope challenge, you number 100 envelopes and put the cash in them. Here you tick a box on a chart, so the money can go straight to the bank."
+    }
+  ],
+  "more": {
+    "h2": "More on savings challenges",
+    "pages": [
+      "/1p-savings-challenge/",
+      "/52-week-savings-challenge/",
+      "/savings-challenges/"
+    ]
+  },
+  "share": {
+    "picture": "/assets/og-100-savings-challenge.png",
+    "alt": "The free 100 savings chart: one page with 100 numbered boxes to tick or colour, and lines for a name, what it's for and what each number is worth."
+  },
+  "published": "2026-12-22",
+  "reviewed": "2026-12-22"
+}

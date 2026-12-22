@@ -320,8 +320,8 @@ class Design(unittest.TestCase):
                 self.assertEqual(action.count("<a "), 1, f"{name}: one button")
                 self.assertIn('<a class="button" href="https://brewandpaper.etsy.com/listing/', action, name)
                 self.assertEqual(card.count('class="button"'), 1, name)
-        # 17q: and the Savings Challenge Tracker's card on the free chart's page
-        self.assertEqual(cards, PRODUCTS + sum(len(g.get("help", {}).get("products", [])) for g in self.site.guides) + 2)
+        # 17q: and the Savings Challenge Tracker's card on each free chart's page (17zb: three)
+        self.assertEqual(cards, PRODUCTS + sum(len(g.get("help", {}).get("products", [])) for g in self.site.guides) + 3)
         self.assertEqual(waiting, set(), "17f: HQ gave the Debt Payoff Tracker's sentence")
         self.assertIn("grid-template-rows: subgrid; grid-row: span 7; }", self.css)
         self.assertIn(".card-text { display: contents; }", self.css)
@@ -443,7 +443,7 @@ class Design(unittest.TestCase):
         for name, page in self.pages.items():
             for tag, a in page.tags:
                 if tag == "img" and "logo" not in a["src"]:
-                    self.assertRegex(a["src"], r"^/assets/img/(cards/[\w-]+|hero|video/[\w-]+-640)\.webp$", name)
+                    self.assertRegex(a["src"], r"^/assets/img/(cards/[\w-]+|charts/[\w-]+|hero|video/[\w-]+-640)\.webp$", name)
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
         self.assertIn("card_files(image.crop((left, 0, left + width, top)), folder, key)", tool, "only the part above "
                                                                                               "the band")
@@ -536,7 +536,7 @@ class Design(unittest.TestCase):
             callout = re.search(r'<p class="callout">(.*?)</p>', raw, re.S)
             self.assertTrue(callout, name)
             self.assertLess(raw.index("</nav>", raw.index('<nav class="toc"')), callout.start(), "after On this page")
-            first = re.search(r'<section (?!class="video")', raw).start()     # 17x: the video sits above the tip
+            first = re.search(r'<section (?!class="(?:video|free-charts)")', raw).start()     # 17x, 17zb: both sit above the tip
             self.assertLess(callout.start(), first, f"{name}: before the first section")
             said = text_of(callout.group(1))
             comma = "," if "," in product["name"] else ""
@@ -1016,8 +1016,9 @@ class InABrowser(unittest.TestCase):
             table = self.browser.js("document.querySelectorAll('.which')[1].getBoundingClientRect().height")
             self.assertLess(story, 600, f"{width} px: the story")
             self.assertLess(table, 800, f"{width} px: the money section's table")
-            # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone)
-            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 2960, f"{width} px")
+            # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone); 17zb: 3,000, as
+            # that line names all three charts
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 3000, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
@@ -1208,13 +1209,24 @@ class InABrowser(unittest.TestCase):
                 self.assertGreater(photo[0], text_right, f"{where}: the photo beside the words")
                 self.assertAlmostEqual(photo[1], right, delta=1, msg=f"{where}: the photo to the right-hand edge")
 
-    def test_card_pictures_are_sharp_and_never_stretched(self):
+    # 17zb: a page is opened at nine sizes, so the pages are shared between three tests, which can run at once
+    def test_card_pictures_are_sharp_and_never_stretched_1(self):
+        self.cards_are_sharp(0)
+
+    def test_card_pictures_are_sharp_and_never_stretched_2(self):
+        self.cards_are_sharp(1)
+
+    def test_card_pictures_are_sharp_and_never_stretched_3(self):
+        self.cards_are_sharp(2)
+
+    def cards_are_sharp(self, third: int) -> None:
         """On a sharp screen every card's picture is its 2x file, and no picture is ever shown bigger than the file
         behind it, at any width, on the home page or a guide. 17l: a phone's sharp screen gets the 3x file, and a
         browser may show the 3x file anywhere once it has it."""
         js = """[...document.querySelectorAll('.card img')].map(i =>
                   [i.currentSrc.split('/').pop(), Math.round(i.getBoundingClientRect().width)])"""
-        for path in ["/"] + [g["path"] for g in self.site.guides if g.get("help")]:   # 17s: cards only
+        paths = ["/"] + [g["path"] for g in self.site.guides if g.get("help")]        # 17s: cards only
+        for path in paths[third::3]:
             for width, scale, phone in ((1280, 1, False), (1900, 1, False), (1280, 2, False), (1900, 2, False),
                                         (1024, 1, False), (768, 1, False), (768, 2, False), (390, 2, True),
                                         (390, 3, True)):
@@ -1312,7 +1324,7 @@ class InABrowser(unittest.TestCase):
                 self.assertEqual(set(self.browser.js(f"{boxes}('.calculator')")), {0}, g["path"])
             if self.browser.js("document.querySelector('.video') !== null"):         # 17x: nor does the video
                 self.assertEqual(set(self.browser.js(f"{boxes}('.video')")), {0}, g["path"])
-            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related):not(.calculator):not(.video) > h2",
+            for selector in ("h1", ".answer", ".guide section:not(.help):not(.related):not(.calculator):not(.video):not(.free-charts) > h2",
                              item,
                              ".sources li"):
                 self.assertNotIn(0, self.browser.js(f"{boxes}({selector!r})"), f"{g['path']}: {selector} is missing")

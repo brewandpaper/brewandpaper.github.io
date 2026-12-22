@@ -17,6 +17,8 @@ Pages serves from main. Python's standard library only.
   savings charts' pages, in a guide's layout (`CHART_PAGES`). Their PDFs are in assets/charts/, made by
   tools/make_chart.py, and their words and arithmetic are in tools/chart_words.py, which the pages read for their
   tables, so a page and its PDFs can't disagree.
+- content/pages/100-day-savings-challenge.json (17zb): the 1 to 100 chart's page, the same way; and the savings
+  challenge calculator on the 1p and 52-week pages (assets/savings-calculator.js, `savings_calculator`).
 - Inline links in the content: [words](/path/) for our pages, [words](etsy:key) for Etsy, [words](https://...) for an
   official source.
 - SOURCES-TODO.md: the sources that still need an exact address, written from the guides. The site doesn't launch
@@ -68,6 +70,8 @@ SHARE_LINE = "Know someone who'd find this useful? Send them this page."
 CALCULATOR_JS = "/assets/debt-calculator.js"
 # 17s: the Making Tax Digital checker, the second page with JavaScript, under the same policy: nothing sent or saved
 CHECKER_JS = "/assets/mtd-checker.js"
+# 17zb: the savings challenge calculator, on the 1p and 52-week chart pages, under the same policy
+SAVINGS_JS = "/assets/savings-calculator.js"
 CALCULATOR_CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; "
                   "connect-src https://cloudflareinsights.com; form-action 'none'; base-uri 'none'; object-src 'none'; "
                   "frame-src 'none'")
@@ -97,7 +101,8 @@ SHARE = {"default": ("/assets/og.png", "The Brew & Paper logo with the words Lif
                                          "Anything Happens File behind it, beside the Brew & Paper logo.")}
 # 17q, 17r: the free savings charts' pages (content/pages/<name>.json), after the guides in the sitemap and llms.txt;
 # each names its share picture, a render of its UK chart (tools/make_chart.py)
-CHART_PAGES = ("52-week-savings-challenge", "1p-savings-challenge")
+CHART_PAGES = ("52-week-savings-challenge", "1p-savings-challenge", "100-day-savings-challenge")       # 17zb: the third
+CHART_PICTURE = (180, 255)   # 17zb: assets/img/charts/<chart>.webp, with -2x.webp (tools/make_chart.py)
 # how wide a card's picture is shown, so a browser picks the right file: four across, two across, then, below PHONE,
 # one card to a row with its picture the card's full width (17e). A guide's column is narrower, so its cards are never
 # more than two across. PHONE is the same width in assets/site.css.
@@ -474,6 +479,7 @@ class Site:
                  self.checklist_button(g),
                  f'<p class="answer">{self.inline(g["answer"])}</p>',
                  *([f'<p class="top-line">{self.inline(g["top_line"])}</p>'] if g.get("top_line") else []),  # 17q
+                 *([self.free_charts(g["free_charts"])] if g.get("free_charts") else []),                  # 17zb
                  *([self.video(g["video"])] if g.get("video") else []),                                     # 17x
                  *([f'<p class="print-tip">{esc(PRINT_TIP)}</p>'] if self.has_checklist(g) else []),
                  f'<nav class="toc" aria-label="On this page">\n<h2 class="toc-heading">On this page</h2>\n<ul>\n{toc}\n'
@@ -583,6 +589,18 @@ class Site:
                 f'<p class="video-link"><a href="{VIDEO_WATCH}{v["id"]}" rel="noopener">Watch on YouTube</a></p>\n'
                 f'</section>')
 
+    def free_charts(self, f: dict) -> str:
+        """17zb: the savings guide's "Free savings charts to print", near its top: a sentence, then a picture link to
+        each chart's page. The picture is the whole chart, small; the words under it name the challenge."""
+        width, height = CHART_PICTURE
+        items = "".join(
+            f'<li><a href="{esc(c["page"])}"><img src="/assets/img/charts/{c["chart"]}.webp" '
+            f'srcset="/assets/img/charts/{c["chart"]}.webp {width}w, /assets/img/charts/{c["chart"]}-2x.webp '
+            f'{2 * width}w" sizes="(min-width: {PHONE}) 11rem, 30vw" alt="{esc(c["alt"])}" width="{width}" '
+            f'height="{height}" decoding="async"><span>{esc(c["words"])}</span></a></li>\n' for c in f["charts"])
+        return (f'<section class="free-charts" id="{slug(f["h2"])}">\n<h2>{esc(f["h2"])}</h2>\n'
+                f'<p>{self.inline(f["line"])}</p>\n<ul class="chart-pictures">\n{items}</ul>\n</section>')
+
     def notice(self, g: dict) -> str:
         """17t: "About this guide": a small heading and HQ's paragraphs, directly above the standard guidance line."""
         n = g.get("notice")
@@ -683,6 +701,43 @@ class Site:
                 + "".join(f'<p class="calc-note">{self.inline(p)}</p>\n' for p in c.get("after_note", []))   # 17t
                 + '</form>\n')
 
+    def savings_calculator(self, c: dict) -> str:
+        """17zb: the savings challenge calculator on a chart's page, from its `calculator`: its words, which challenge
+        it's for (`kind`) and, for the 52-week one, its steps. assets/savings-calculator.js fills in the answers and
+        the plan as the reader chooses. The form is on the page from the start, with its answers' places, so nothing
+        below it jumps when the script runs; without JavaScript the stylesheet leaves it out (`scripting: none`) and
+        there's the line saying so. Its fields have labels but no names, and the page's policy sends nothing."""
+        if c["kind"] not in ("1p", "52-week") or list(c["views"]) not in (["month", "week", "day"], ["month", "week"]):
+            raise ValueError("a savings calculator is for the 1p or the 52-week challenge, by month, week or day")
+
+        def choice(ident: str, label: str, options: dict, chosen: str) -> str:
+            items = "".join(f'<option value="{esc(v)}"{" selected" if v == chosen else ""}>{esc(text)}</option>'
+                            for v, text in options.items())
+            return (f'<p class="calc-field"><label for="{ident}">{esc(label)}</label>'
+                    f'<select id="{ident}" autocomplete="off">{items}</select></p>\n')
+
+        fields = (f'<p class="calc-field"><label for="plan-start">{esc(c["start"])}</label><input type="date" '
+                  f'id="plan-start" value="{c["opens"]}" min="2020-01-01" max="2099-12-31" autocomplete="off" '
+                  f'aria-describedby="plan-line"></p>\n')
+        if c.get("steps"):
+            fields += choice("plan-step", c["step"], c["steps"], "100")
+        fields += choice("plan-order", c["order"], c["orders"], "up")
+        answers = "".join(f'<div><dt>{esc(c["answers"][key])}</dt><dd data-answer="{key}">–</dd></div>\n'
+                          for key in ("now", "saved", "finish", "total"))
+        views = "".join(f'<button type="button" class="button button-outline" value="{key}" '
+                        f'aria-pressed="{"true" if key == "month" else "false"}">{esc(text)}</button>\n'
+                        for key, text in c["views"].items())
+        return (f'<section class="calculator" id="{slug(c["h2"])}">\n<h2>{esc(c["h2"])}</h2>\n<p>{esc(c["line"])}</p>\n'
+                f'<noscript><p class="calc-no-script">{esc(c["no_script"])}</p></noscript>\n'
+                f'<form class="calc plan" id="savings-calculator" data-kind="{c["kind"]}" novalidate>\n'
+                f'<div class="calc-fields plan-fields">\n{fields}</div>\n'
+                f'<div class="calc-results plan-results" aria-live="polite">\n<dl class="plan-answers">\n{answers}</dl>\n'
+                f'<p class="plan-line" id="plan-line"></p>\n</div>\n'
+                f'<div class="plan-views" role="group" aria-label="{esc(c["show"])}">\n{views}</div>\n'
+                f'<p class="plan-note"></p>\n<div class="plan-tables" data-view="month"></div>\n'
+                f'<p class="calc-go plan-go"><button type="button" class="button">{esc(c["print"])}</button></p>\n'
+                f'<p class="calc-note">{esc(c["note"])}</p>\n</form>\n</section>')
+
     def about(self) -> str:
         c = self.pages["about"]
         parts = [f'<h1>{esc(c["h1"])}</h1>', f'<p class="answer">{self.inline(c["intro"])}</p>']
@@ -719,7 +774,9 @@ class Site:
         prices, from content/prices.json) and a line for the 2027 pack, the questions (the guides' own component and
         FAQPage markup), the related pages and the guidance line. The footer's AI line is the template's, as on every
         page. No byline: Dom's name is only where it already was. The PDFs are plain links, so they open in the
-        browser's own viewer, with nothing to sign up for."""
+        browser's own viewer, with nothing to sign up for. 17zb: a page may have a `calculator`, straight after its
+        buttons, with the lines on the chart under a heading of their own (`about_heading`); a `how` and a `weekly`
+        table; and a catch that's only words, or a help box with no pack line."""
         c = self.pages[key]
         url = f"{self.base}{c['path']}"
         reviewed = f'<time datetime="{c["reviewed"]}">{long_date(c["reviewed"])}</time>'
@@ -733,9 +790,15 @@ class Site:
                  f'<p class="byline">Last reviewed {reviewed}</p>',
                  f'<p class="downloads">{buttons}</p>',
                  f'<p class="download-note">{esc(c["download_note"])}</p>',
+                 *([self.savings_calculator(c["calculator"]),
+                    f'<h2 id="{slug(c["about_heading"])}">{esc(c["about_heading"])}</h2>'] if c.get("calculator") else []),
                  "".join(f"<p>{self.inline(p)}</p>\n" for p in c["about_chart"]).rstrip("\n")]
+        if c.get("how"):                        # 17zb
+            w = c["how"]
+            items = "".join(f"<li>{self.inline(i)}</li>\n" for i in w["list"])
+            parts.append(f'<section id="{slug(w["h2"])}">\n<h2>{esc(w["h2"])}</h2>\n<p>{self.inline(w["intro"])}</p>\n'
+                         f'<ul class="bullets">\n{items}</ul>\n<p>{self.inline(w["after"])}</p>\n</section>')
         a = c["adds_up"]
-        head = "".join(f'<th scope="col">{esc(text)}</th>' for text in a["columns"])
         ident = slug(a["h2"])
         parts.append(f'<section id="{ident}">\n<h2 id="{ident}-heading">{esc(a["h2"])}</h2>\n'
                      f'<p>{self.inline(a["intro"])}</p>\n'
@@ -743,16 +806,22 @@ class Site:
                      + f'<p>{self.inline(a["after"])}</p>\n</section>')
         k = c["catch"]
         paras = "".join(f"<p>{self.inline(p)}</p>\n" for p in k["paras"])
-        items = "".join(f"<li>{self.catch_item(c, i)}</li>\n" for i in k["list"])
+        items = "".join(f"<li>{self.catch_item(c, i)}</li>\n" for i in k.get("list", []))
         parts.append(f'<section id="{slug(k["h2"])}">\n<h2>{esc(k["h2"])}</h2>\n{paras}'
-                     f'<ul class="bullets">\n{items}</ul>\n</section>')
+                     + (f'<ul class="bullets">\n{items}</ul>\n' if items else "") + '</section>')
+        if c.get("weekly"):                     # 17zb
+            w = c["weekly"]
+            ident = slug(w["h2"])
+            parts.append(f'<section class="weekly" id="{ident}">\n<h2 id="{ident}-heading">{esc(w["h2"])}</h2>\n'
+                         f'<p>{self.inline(w["line"])}</p>\n'
+                         + self.chart_table(w["columns"], self.weekly_rows(w["last"]), f"{ident}-heading") + '</section>')
         h = c["help"]
         price = self.prices["products"][h["product"]]
+        pack = f'\n<p class="pack-line">{self.inline(h["pack"])}</p>' if h.get("pack") else ""
         parts.append(f'<section class="help" id="help">\n<h2>{esc(h["h2"])}</h2>\n<p>{self.inline(h["intro"])}</p>\n'
                      f'<p class="from"><strong>From {esc(price)}</strong> '
                      f'<span class="from-note">{esc(self.prices["note"])}</span></p>\n'
-                     f'{self.cards([h["product"]], current=c["path"], sizes="guide")}\n'
-                     f'<p class="pack-line">{self.inline(h["pack"])}</p>\n</section>')
+                     f'{self.cards([h["product"]], current=c["path"], sizes="guide")}{pack}\n</section>')
         faq = self.questions(c["faq"])        # 17r
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
         m = c["more"]
@@ -775,23 +844,40 @@ class Site:
         faq_ld = self.faq_page(c["faq"])
         return self.page(c["path"], c["title"], c["description"], body, lang=c["lang"],
                          jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
-                         share=(c["share"]["picture"], c["share"]["alt"]))
+                         share=(c["share"]["picture"], c["share"]["alt"]),
+                         script=SAVINGS_JS if c.get("calculator") else False)                      # 17zb
 
     @staticmethod
-    def chart_table(columns: list[str], rows: list[tuple[str, str]], label: str, named: bool = False) -> str:
-        """A two-column table of figures on a chart's page, read out row by row: labelled by its heading's id, or
+    def chart_table(columns: list[str], rows: list[tuple[str, ...]], label: str, named: bool = False) -> str:
+        """A table of figures on a chart's page, read out row by row: labelled by its heading's id, or
         `named` by the words given."""
         head = "".join(f'<th scope="col">{esc(text)}</th>' for text in columns)
-        body = "".join(f'<tr><th scope="row">{esc(a)}</th><td>{esc(b)}</td></tr>\n' for a, b in rows)
+        body = "".join(f'<tr><th scope="row">{esc(first)}</th>' + "".join(f"<td>{esc(cell)}</td>" for cell in rest)
+                       + "</tr>\n" for first, *rest in rows)
         names = f'aria-label="{esc(label)}"' if named else f'aria-labelledby="{label}"'
         return (f'<table class="adds-up" {names}>\n<thead>\n<tr>{head}</tr>\n</thead>\n'
                 f'<tbody>\n{body}</tbody>\n</table>\n')
 
     @staticmethod
-    def adds_up_rows(c: dict) -> list[tuple[str, str]]:
+    def weekly_rows(last: str) -> list[tuple[str, str, str]]:
+        """17zb: the 1p challenge's 52 weeks, each with its amount and the running total, then day 365 on its own."""
+        rows, total = [], 0
+        for week in range(1, chart_words.WEEKS + 1):
+            amount = chart_words.penny_week(week)
+            total += amount
+            rows.append((str(week), amount, total))
+        rows.append((last, chart_words.DAYS, total + chart_words.DAYS))
+        return [(name, *(f"{n}p" if n < 100 else chart_words.pounds("£", n) for n in (amount, total)))
+                for name, amount, total in rows]
+
+    @staticmethod
+    def adds_up_rows(c: dict) -> list[tuple[str, ...]]:
         """"How it adds up", worked out from tools/chart_words.py: the 52-week chart's running total after given weeks,
         or the 1p chart's at the end of given months."""
         a = c["adds_up"]
+        if a.get("worths"):                     # 17zb: what each number is worth, the total and the dearest day
+            return [tuple(chart_words.short("£", n) for n in (w, chart_words.hundred_total(w), w * chart_words.NUMBERS))
+                    for w in chart_words.WORTHS]
         if "weeks" in a:
             return [(str(w), chart_words.money("£", chart_words.total(w))) for w in a["weeks"]]
         return [(chart_words.MONTHS[m - 1], chart_words.pounds("£", chart_words.through_month(m))) for m in a["months"]]

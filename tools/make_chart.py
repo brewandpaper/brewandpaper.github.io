@@ -1,23 +1,26 @@
-"""The free savings charts for 2027 (prompts 17q and 17r): one fillable page each, in two editions, and the chart
-pages' share pictures.
+"""The free savings charts (prompts 17q, 17r and 17zb): one fillable page each, in two editions, the chart pages'
+share pictures, and the small pictures of the charts on the savings challenges page.
 
     python tools/make_chart.py --brand "<brew-and-paper>/brand"
 
 It needs reportlab, fontTools, Pillow and pypdfium2 (the product repo's Python has them all); the site build itself
 (build.py) uses only the standard library. Writes, in assets/charts/, each chart in tools/chart_words.py (the 52-week
-chart and its reverse, and the 1p chart; A4 in pounds for the UK, US Letter in dollars for the US), and the share
-pictures assets/og-52-week-savings-challenge.png and assets/og-1p-savings-challenge.png, each 1200 x 630 in
-og-home.png's style (Paper, the logo, the page's heading and the site's address on the left, a render of the UK chart
-on the right, the green line along the foot).
+chart and its reverse, the 1p chart and the 100 chart; A4 in pounds for the UK, US Letter in dollars for the US), the
+share pictures assets/og-52-week-savings-challenge.png, assets/og-1p-savings-challenge.png and
+assets/og-100-savings-challenge.png, each 1200 x 630 in og-home.png's style (Paper, the logo, the page's heading and
+the site's address on the left, a render of the UK chart on the right, the green line along the foot), and
+assets/img/charts/<chart>.webp and -2x.webp (17zb), the whole UK page small.
 
-Every chart, top to bottom: the title (as big as fits, up to 26 pt), the line under it, "Saving for:" and "Started
-on:" side by side, the chart, the line under it and the footer.
+Every chart, top to bottom: the title (as big as fits, up to 26 pt), the line under it, the write-in lines two to a
+row ("Saving for:" and "Started on:"; the 100 chart has three of its own), the chart, the line under it and the footer.
 
 - The 52-week charts: 52 weeks in two columns of 26, each with the week, that week's amount, the running total and a
   5.5 mm tick box.
 - The 1p chart: a column for each month and a row for each day of the month, each day with its amount and a tick
   box, and each month's total under its column. Its amounts are 7.5 pt and its boxes as big as the rows allow, at
   least 4 mm (the build stops if they'd be smaller).
+- The 100 chart: ten rows of ten boxes, each big enough to colour, with its number in its top corner. The whole box
+  is the one to tick by hand; on screen its check box fills the space under the number.
 - The checklists' look (tools/make_checklists.py, whose fonts and figure drawing this uses): Fraunces headings, Atkinson
   Hyperlegible with Arimo's plain-zero figures (17n), Ink text, and the money family's Slate Blue for the title, the
   headings and the boxes.
@@ -50,7 +53,10 @@ from tools.make_checklists import INK, LINE, MUTED, SLATE, draw, fonts, runs  # 
 
 OUT = ROOT / "assets" / "charts"
 SHARES = {"52-week": (ROOT / "assets" / "og-52-week-savings-challenge.png", "The 52-week savings challenge for 2027"),
-          "1p": (ROOT / "assets" / "og-1p-savings-challenge.png", "The 1p savings challenge for 2027")}
+          "1p": (ROOT / "assets" / "og-1p-savings-challenge.png", "The 1p savings challenge for 2027"),
+          "100": (ROOT / "assets" / "og-100-savings-challenge.png", "The 100 savings challenge")}
+SMALL = ROOT / "assets" / "img" / "charts"        # 17zb: the savings challenges page's three picture links
+SMALL_WIDTH = 180
 SHARE_LINE = "Free printable chart"
 PAPERS = {"A4": A4, "Letter": LETTER}
 SIDE, TOP, FOOT = 16 * mm, 14 * mm, 11 * mm      # the margins; the footer's last line sits FOOT above the paper's foot
@@ -96,14 +102,16 @@ def head(c, w: dict, pw: float, ph: float) -> float:
     y -= 30
     half = (room - GAP) / 2
     for n, label in enumerate(w["write_ins"]):
-        x = SIDE + n * (half + GAP)
+        if n and n % 2 == 0:                      # the 100 chart's third line, under the first two
+            y -= 27
+        x = SIDE + n % 2 * (half + GAP)
         c.setFillColor(INK)
         draw(c, x, y, label, "Atkinson-Bold", 12)
         start = x + width(c, label, "Atkinson-Bold", 12) + 2 * mm
         c.setStrokeColor(INK)
         c.setLineWidth(0.7)
         c.line(start, y - 2, x + half, y - 2)
-        name = "saving_for" if n == 0 else "started_on"
+        name = label.rstrip(":").lower().replace(" ", "_")
         c.acroForm.textfield(name=name, x=start, y=y - 1.5, width=x + half - start, height=16, value="",
                              borderWidth=0, fillColor=None, textColor=INK, fontName="Helvetica", fontSize=11,
                              fieldFlags="", maxlen=None, tooltip=label.rstrip(":"), annotationFlags="print")
@@ -240,6 +248,29 @@ def days(c, w: dict, pw: float, top: float, bottom: float, target: Path) -> floa
     return box
 
 
+def hundred(c, w: dict, pw: float, top: float, bottom: float, target: Path) -> float:
+    """The 100 chart (17zb): ten rows of ten boxes, each with its number in its top corner. Returns a box's width."""
+    gap = 1.6 * mm
+    cell = (pw - 2 * SIDE - 9 * gap) / 10
+    grid_top = top - 20
+    tall = min((grid_top - bottom - 9 * gap) / 10, cell * 1.14)
+    field = min(cell - 4 * mm, tall - 8 * mm)
+    if tall < cell * 0.95 or field < 9 * mm:
+        raise SystemExit(f"{target.name}: a box would be {cell / mm:.1f} x {tall / mm:.1f} mm, too small to colour")
+    for n in w["numbers"]:
+        row, col = divmod(n - 1, 10)
+        x, y = SIDE + col * (cell + gap), grid_top - row * (tall + gap) - tall
+        c.setStrokeColor(SLATE)
+        c.setLineWidth(0.9)
+        c.roundRect(x, y, cell, tall, 1.2 * mm, stroke=1, fill=0)
+        c.setFillColor(INK)
+        draw(c, x + 1.7 * mm, y + tall - 5 * mm, str(n), "Atkinson-Bold", 12)
+        c.acroForm.checkbox(name=f"number_{n:03d}", x=x + (cell - field) / 2, y=y + 1.4 * mm, size=field, checked=False,
+                            buttonStyle="check", borderWidth=0, fillColor=None, textColor=INK, fieldFlags="",
+                            tooltip=f"Number {n}", annotationFlags="print")
+    return cell
+
+
 def make(chart: str, edition: str, target: Path) -> str:
     e, w = cw.EDITIONS[edition], cw.words(chart, edition)
     paper = PAPERS[e["paper"]]
@@ -248,7 +279,8 @@ def make(chart: str, edition: str, target: Path) -> str:
                initialFontName="Atkinson")
     c.setTitle(w["title"])
     c.setAuthor("Brew & Paper")
-    c.setSubject(f"A free printable savings chart for {cw.YEAR}, from brewandpaper.co.uk")
+    year = "" if chart == "100" else f" for {cw.YEAR}"
+    c.setSubject(f"A free printable savings chart{year}, from brewandpaper.co.uk")
     c.setKeywords(f"{chart} savings challenge {cw.fingerprint(chart, edition)}")
     c.setCreator("Brew & Paper")
     c.setProducer("Brew & Paper")
@@ -258,6 +290,8 @@ def make(chart: str, edition: str, target: Path) -> str:
     note = ""
     if chart == "1p":
         note = f", tick boxes {days(c, w, pw, top, bottom, target) / mm:.1f} mm"
+    elif chart == "100":
+        note = f", boxes {hundred(c, w, pw, top, bottom, target) / mm:.1f} mm wide"
     else:
         weeks(c, w, pw, top, bottom, target)
     c.showPage()
@@ -309,6 +343,20 @@ def share_picture(brand: Path, pdf: Path, target: Path, heading_words: str) -> N
     img.save(target, optimize=True)
 
 
+def small_pictures(chart: str, pdf: Path) -> None:
+    """The whole page of a UK chart, small, at 1x and 2x (17zb)."""
+    import pypdfium2
+    from PIL import Image
+
+    page = pypdfium2.PdfDocument(str(pdf))[0]
+    SMALL.mkdir(parents=True, exist_ok=True)
+    big = page.render(scale=4 * SMALL_WIDTH / page.get_width(), may_draw_forms=False).to_pil().convert("RGB")
+    for k, name in ((1, f"{chart}.webp"), (2, f"{chart}-2x.webp")):
+        size = (k * SMALL_WIDTH, k * round(SMALL_WIDTH * page.get_height() / page.get_width()))
+        big.resize(size, Image.LANCZOS).save(SMALL / name, quality=72, method=6)
+        print(f"{name}: {size[0]} x {size[1]}, {(SMALL / name).stat().st_size:,} bytes")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--brand", required=True, type=Path)
@@ -323,6 +371,7 @@ def main() -> None:
     for chart, (target, words) in SHARES.items():
         share_picture(args.brand, ROOT / cw.path(chart, "uk").lstrip("/"), target, words)
         print(f"{target.name}: {target.stat().st_size:,} bytes")
+        small_pictures(chart, ROOT / cw.path(chart, "uk").lstrip("/"))
 
 
 if __name__ == "__main__":
