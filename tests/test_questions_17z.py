@@ -182,6 +182,11 @@ class NewQuestions(unittest.TestCase):
         self.assertEqual((date(2027, 1, 29) - date(2026, 12, 18)).days, 42)
         self.assertEqual((42 // 7, 900 / 6), (6, 150))
 
+    def test_no_links_words_are_only_its_https_address(self):
+        """PageSpeed marks a page down for a link whose words are only its own address."""
+        for name, raw in self.raw.items():
+            self.assertEqual(re.findall(r"<a [^>]*>\s*https?://[^<\s]*\s*</a>", raw), [], name)
+
     def test_a_blank_line_in_an_answer_is_a_new_paragraph(self):
         site = build.Site(ROOT)
         faq = [{"q": "A?", "a": "One.\n\n[Two](/money/)."}, {"q": "B?", "id": "b", "a": "Three."}]

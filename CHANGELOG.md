@@ -13,6 +13,8 @@ Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in
 - Every source was read and checked on 22 December 2026, and is in its page's Sources. A ninth question, on the
   documents for registering a death, waits: one of its sources wouldn't open to be checked.
 - An answer can have more than one paragraph, on the page and in the structured data.
+- The debt calculator's MoneyHelper line has the same words, but its link now takes in the words before the address:
+  PageSpeed had started marking down a link that's only an address.
 
 ## 20 December 2026: the videos' upload times (prompt 17y)
 

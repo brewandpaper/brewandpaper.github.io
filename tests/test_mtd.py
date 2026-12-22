@@ -264,7 +264,8 @@ class Markup(unittest.TestCase):
         form = self.section(DEBT_PAGE, '<section class="calculator"')
         notes = [Page(n).visible.strip() for n in re.findall(r'<p class="calc-note">(.*?)</p>', form, re.S)]
         self.assertEqual(notes[2:], DEBT_LINES, "17w: after the note and its US line")
-        self.assertIn('<a href="https://www.moneyhelper.org.uk" rel="noopener">https://www.moneyhelper.org.uk</a>', form)
+        self.assertIn('<a href="https://www.moneyhelper.org.uk" rel="noopener">MoneyHelper is backed by the government: '
+                      'https://www.moneyhelper.org.uk</a>', form, "17z: the link says where it goes")
 
 
 class Guards(unittest.TestCase):
