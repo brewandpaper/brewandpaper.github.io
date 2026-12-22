@@ -2,6 +2,14 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 22 December 2026: dates in the 1p weekly table, and "calculator" in the titles (prompt 17zc)
+
+- The 1p challenge's weekly table says when each week starts in 2027.
+- The 1p and 52-week pages' titles, headings, descriptions and share pictures say they have a calculator, and each
+  page answers whether you can start late.
+- The 100 savings challenge no longer says what most households can't do.
+- README: what to change when the savings pages move to 2028.
+
 ## 22 December 2026: savings challenge calculators, and a 1 to 100 chart (prompt 17zb)
 
 - The 1p challenge: a calculator under the download buttons. Pick a start date and an order, see today's amount, what

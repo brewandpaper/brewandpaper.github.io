@@ -85,6 +85,7 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   17zb: a third chart and page, `100-day-savings-challenge.json` (numbers 1 to 100, no year on it), and
   `assets/img/charts/`, small pictures of the three charts made by the same script, for the savings guide's "Free
   savings charts to print" (the guide's `free_charts`).
+  17zc: "Moving the savings pages to 2028", at the end of this file, lists what to change in November 2027.
 - `assets/savings-calculator.js` (17zb): the savings challenge calculator on the 1p and 52-week pages (their JSON's
   `calculator`), the site's third script, under the debt calculator's policy: it saves and sends nothing. Dates are
   whole days counted in UTC, so the clocks changing can't skip or repeat one; only "today" is the reader's own. "Print
@@ -189,3 +190,32 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   grows by one picture a product.
 - Every word's colour meets WCAG AA (4.5 to 1, or 3 to 1 for large text) against what it really sits on, measured
   in the headless browser on every page (17l).
+
+## Moving the savings pages to 2028
+
+In November 2027, change these together (17zc). A test fails if a savings page, a page in `content/pages/` or the charts'
+code says 2027 and isn't named here.
+
+**2028 is a leap year.** Every date from 29 February is a day later in the count, and the 1p challenge can be 365 days
+(1 January to 30 December, £667.95) or 366 (to 31 December, £671.61). HQ decides which first: £667.95, £3.65, £108.50, the
+month totals and "365 days" all follow from it, on the page, in the chart and in the calculator (`count: 365`).
+
+1. `tools/chart_words.py`: `YEAR` and `DAYS`, and each chart's file names, titles and opening lines. The month totals, the
+   weekly table and its dates are worked out from these. The PDFs' names have the year in them, so keep the 2027 files in
+   `assets/charts/` for anyone with an old link.
+2. `tools/make_chart.py`: the headings on two share pictures (`SHARES`). Then run it to make the charts, the share
+   pictures and the small pictures again.
+3. `content/pages/1p-savings-challenge.json`: the title, description, heading, "In short", the calculator's opening date
+   (`opens`) and its no-JavaScript line, "Starts (2027)" on the weekly table, the first question's answer, the share
+   picture's description, and the 2027 pack's line and listings. With no year on them but fixed to 2027's calendar: the
+   figures in "How it adds up", "The catch" and the questions.
+4. `content/pages/52-week-savings-challenge.json`: the title, description, heading, the calculator's opening date, the
+   share picture's description, and the 2027 pack's line and listings.
+5. `content/pages/100-day-savings-challenge.json`: "Start on 1 January 2027 and you'll finish on 10 April" (9 April in
+   2028). Its chart has no year.
+6. `content/guides/savings-challenges.json`: the title, description, trail, heading, answer, the 1p line's 365 days, the
+   video (its title says 2027) and the pack in "Want it to add up for you?". Its checklist PDF is then made again.
+7. `content/guides/money.json`: the 2027 pack and the 1p chart's line, both under savings.
+8. `content/pages/home.json`: the 52-week chart's line and the 2027 pack in the table.
+9. The tests that hold these words and dates: `tests/test_chart.py`, `tests/test_savings_17zb.py` and
+   `tests/js/savings-calculator.test.js`.

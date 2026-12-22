@@ -546,6 +546,12 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .plan-go .button[disabled] { opacity: 0.5; cursor: default; }
 .weekly .adds-up { width: 100%; line-height: 1.35; }
 .weekly .adds-up th, .weekly .adds-up td { padding-block: 0.4rem; }
+.weekly .adds-up tbody th, .weekly .adds-up td { white-space: nowrap; }
+.weekly .adds-up td:nth-child(2) { font-weight: 400; }
+@media (max-width: 32.49rem) {      /* four columns */
+  .weekly .adds-up th, .weekly .adds-up td { padding-right: var(--s1); }
+  .weekly .adds-up th:nth-child(3), .weekly .adds-up td:nth-child(3) { padding-right: var(--s3); }
+}
 /* 17zb: "Free savings charts to print" on the savings guide: three small pictures of the charts, each a link */
 .free-charts h2 { margin-top: var(--s4); }
 .chart-pictures { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid;

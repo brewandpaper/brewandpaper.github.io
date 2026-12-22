@@ -158,15 +158,30 @@ class Pages(unittest.TestCase):
         box = self.section(ONE_P_PAGE, '<section class="weekly"')
         self.assertEqual(Page(box).headings["h2"], ["1p challenge weekly amounts"])
         self.assertIn("<p>Week 1 is 28p, and each week costs 49p more than the last.</p>", box)
-        rows = re.findall(r'<tr><th scope="row">([^<]+)</th><td>([^<]+)</td><td>([^<]+)</td></tr>', box)
-        want, total = [], 0
+        self.assertEqual(re.findall(r'<th scope="col">([^<]+)<', box), ["Week", "Starts (2027)", "Save", "Running total"])
+        rows = re.findall(r'<tr><th scope="row">([^<]+)</th><td>([^<]+)</td><td>([^<]+)</td><td>([^<]+)</td></tr>', box)
+        want, total, starts = [], 0, date(2027, 1, 1)               # 17zc: each week's first day
         for week in range(1, 53):
             amount = 28 + 49 * (week - 1)               # HQ's own line, not the page's code
             total += amount
-            want.append((str(week), pounds(amount), pounds(total)))
-        want.append(("Day 365", "£3.65", pounds(total + 365)))
+            want.append((str(week), f"{starts.day} {MONTHS[starts.month - 1][:3]}", pounds(amount), pounds(total)))
+            starts += timedelta(days=7)
+        want.append(("Day 365", "31 Dec", "£3.65", pounds(total + 365)))
         self.assertEqual(rows, want)
-        self.assertEqual((rows[51][1], rows[52][2]), ("£25.27", "£667.95"))
+        self.assertEqual((rows[0][1], rows[1][1], rows[51][1:3], rows[52][3]), ("1 Jan", "8 Jan", ("24 Dec", "£25.27"), "£667.95"))
+
+    def test_the_figures_for_starting_late(self):
+        """17zc: what's saved by 20 January, and by week 4."""
+        self.assertEqual((sum(range(1, 21)), sum(range(1, 5))), (210, 10))
+
+    def test_the_readme_names_every_file_that_says_2027(self):
+        """17zc: so none is missed when the pages move to 2028. The chart pages, their code and the pages that link."""
+        note = (ROOT / "README.md").read_text(encoding="utf-8").split("## Moving the savings pages to 2028")[1].split("\n## ")[0]
+        places = [*(ROOT / "content/pages").glob("*.json"), *(ROOT / "content/guides").glob("*savings*.json"),
+                  ROOT / "content/guides/money.json", ROOT / "tools/chart_words.py", ROOT / "tools/make_chart.py"]
+        for path in places:
+            if "2027" in path.read_text(encoding="utf-8"):
+                self.assertIn(f"`{path.relative_to(ROOT).as_posix()}`", note)
 
     def test_the_100_pages_table_and_figures(self):
         raw = self.raw[HUNDRED_PAGE]
@@ -179,8 +194,8 @@ class Pages(unittest.TestCase):
         self.assertEqual(sum(range(94, 101)), 679)
         self.assertEqual(date(2027, 1, 1) + timedelta(days=99), date(2027, 4, 10))
         self.assertEqual(round(100 * sum(range(1, 51)) / numbers), 25)
-        for line in ("it's £5,050 in 100 days, which most households can't do. That's £50.50 a day on average, and in "
-                     "order the last seven days alone come to £679.", "Start on 1 January 2027 and you'll finish on 10 April.",
+        for line in ("it's £5,050 in 100 days. That's £50.50 a day on average, and in order the last seven days alone "
+                     "come to £679. It's a lot to find, so check it fits before you start.", "Start on 1 January 2027 and you'll finish on 10 April.",
                      "averages about 51p a day", "it averages £5.05 a day", "about £25 a day", "it takes 50 weeks"):
             self.assertIn(line, text)
         self.assertNotIn("/listing/4621380457", raw, "one card, the tracker's, and no pack")
@@ -383,6 +398,19 @@ class InTheBrowser(unittest.TestCase):
                 self.assertEqual((wide, cut), (360, 0), f"{path} {view}: nothing scrolls sideways or is cut off")
                 self.assertLessEqual(right, 344.5, f"{path} {view}")
                 self.assertGreaterEqual(short, 44, f"{path} {view}: everything's big enough to tap")
+
+    def test_the_weekly_table_is_readable_on_a_360_px_phone(self):
+        """17zc: four columns, each row on one line, nothing cut off, at the size of the words around it."""
+        self.open(ONE_P, "2026-12-22T09:00", width=360, height=780, scale=2, phone=True)
+        right, lines, size = self.browser.js("""(() => {
+            const cells = [...document.querySelectorAll('.weekly tbody th, .weekly tbody td')], words = document.createRange();
+            const boxes = cells.map(c => { words.selectNodeContents(c); return words.getClientRects().length; });
+            return [Math.max(...[...document.querySelectorAll('.weekly th, .weekly td')].map(c => c.getBoundingClientRect().right)),
+                    Math.max(...[...document.querySelectorAll('.weekly tbody tr')].map(r => r.getBoundingClientRect().height)),
+                    Math.min(...cells.map(c => parseFloat(getComputedStyle(c).fontSize)))]; })()""")
+        self.assertLessEqual(right, 344.5)
+        self.assertLess(lines, 45, "every row is one line")
+        self.assertGreaterEqual(size, 16)
 
     def test_nothing_moves_when_the_script_fills_it_in(self):
         """The calculator is near the top of its page, so its place is kept: no layout shift, before the start or

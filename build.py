@@ -859,16 +859,21 @@ class Site:
                 f'<tbody>\n{body}</tbody>\n</table>\n')
 
     @staticmethod
-    def weekly_rows(last: str) -> list[tuple[str, str, str]]:
-        """17zb: the 1p challenge's 52 weeks, each with its amount and the running total, then day 365 on its own."""
+    def weekly_rows(last: str) -> list[tuple[str, str, str, str]]:
+        """17zb: the 1p challenge's 52 weeks, each with its first day (17zc), its amount and the running total, then day 365
+        on its own."""
+        def starts(day: int) -> str:
+            when = chart_words.day_date(day)
+            return f"{when.day} {chart_words.MONTHS[when.month - 1][:3]}"
+
         rows, total = [], 0
         for week in range(1, chart_words.WEEKS + 1):
             amount = chart_words.penny_week(week)
             total += amount
-            rows.append((str(week), amount, total))
-        rows.append((last, chart_words.DAYS, total + chart_words.DAYS))
-        return [(name, *(f"{n}p" if n < 100 else chart_words.pounds("£", n) for n in (amount, total)))
-                for name, amount, total in rows]
+            rows.append((str(week), starts(7 * week - 6), amount, total))
+        rows.append((last, starts(chart_words.DAYS), chart_words.DAYS, total + chart_words.DAYS))
+        return [(name, day, *(f"{n}p" if n < 100 else chart_words.pounds("£", n) for n in (amount, total)))
+                for name, day, amount, total in rows]
 
     @staticmethod
     def adds_up_rows(c: dict) -> list[tuple[str, ...]]:

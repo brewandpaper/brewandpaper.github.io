@@ -2,12 +2,12 @@
   "_comment": "17q, 17r: the free 52-week savings chart's page. The charts' own words and arithmetic are in tools/chart_words.py; the tables' figures are worked out from it, never typed.",
   "path": "/52-week-savings-challenge/",
   "lang": "en-GB",
-  "title": "52-Week Savings Challenge 2027: Free Printable Chart",
-  "description": "A free one-page 52-week savings chart for 2027. Save £1 in week 1 and £52 in week 52, and you'll have £1,378. Print it and start this week. No sign-up.",
+  "title": "52-Week Savings Challenge 2027: Calculator & Printable Chart",
+  "description": "A free 52-week savings calculator and one-page chart for 2027. Save £1 in week 1 and £52 in week 52, and you'll have £1,378. No sign-up.",
   "eyebrow": "Free printable · A4 and US Letter",
   "crumb": "52-week savings challenge",
-  "h1": "The 52-week savings challenge for 2027, with a free printable chart",
-  "in_short": "the 52-week savings challenge means saving £1 in week one, £2 in week two and so on. After 52 weeks you'll have £1,378. A free printable chart is below.",
+  "h1": "The 52-week savings challenge for 2027: calculator and free printable chart",
+  "in_short": "the 52-week savings challenge means saving £1 in week one, £2 in week two and so on. After 52 weeks you'll have £1,378. A calculator and a free printable chart are below.",
   "chart": "52-week",
   "buttons": {
     "uk": "Download the UK chart (A4, £)",
@@ -109,6 +109,10 @@
     {
       "q": "What's the 52-week envelope challenge?",
       "a": "It's the 52-week challenge done with cash. Number 52 envelopes from 1 to 52, then put £1 in the first, £2 in the second, and so on up to £52. Fill one a week, in order or picked at random, and you'll have £1,378 by the end. Our free chart works for it too: tick off each week as you fill its envelope. It's safer to move the cash to the bank now and then."
+    },
+    {
+      "q": "Can I start the 52-week challenge late?",
+      "a": "Yes. Either pick your own start date in the calculator and run for 52 weeks from there, or catch up with one payment. If you joined at the start of week 4, £10 would cover weeks 1 to 4 at £1 a week."
     }
   ],
   "more": {

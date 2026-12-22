@@ -55,9 +55,10 @@ OUT = ROOT / "assets" / "charts"
 SHARES = {"52-week": (ROOT / "assets" / "og-52-week-savings-challenge.png", "The 52-week savings challenge for 2027"),
           "1p": (ROOT / "assets" / "og-1p-savings-challenge.png", "The 1p savings challenge for 2027"),
           "100": (ROOT / "assets" / "og-100-savings-challenge.png", "The 100 savings challenge")}
+WITH_CALCULATOR = ("52-week", "1p")                # 17zc: their pages' titles say so, and so do their share pictures
 SMALL = ROOT / "assets" / "img" / "charts"        # 17zb: the savings challenges page's three picture links
 SMALL_WIDTH = 180
-SHARE_LINE = "Free printable chart"
+SHARE_LINE, CALCULATOR_LINE = "Free printable chart", "Calculator and free printable chart"
 PAPERS = {"A4": A4, "Letter": LETTER}
 SIDE, TOP, FOOT = 16 * mm, 14 * mm, 11 * mm      # the margins; the footer's last line sits FOOT above the paper's foot
 GAP = 10 * mm                                     # between the two columns, and between the two write-in lines
@@ -299,7 +300,7 @@ def make(chart: str, edition: str, target: Path) -> str:
     return note
 
 
-def share_picture(brand: Path, pdf: Path, target: Path, heading_words: str) -> None:
+def share_picture(brand: Path, pdf: Path, target: Path, heading_words: str, line_under: str) -> None:
     """A chart page's share picture, in og-home.png's style (tools/prepare_assets.home_share_picture), with a render
     of the UK chart where the home page has its hero."""
     import pypdfium2
@@ -337,7 +338,7 @@ def share_picture(brand: Path, pdf: Path, target: Path, heading_words: str) -> N
     for line in lines:
         draw_on.text((64, ty), line, font=heading, fill=GREEN)
         ty += 62
-    draw_on.text((64, ty + 18), SHARE_LINE, font=body, fill=GREEN)
+    draw_on.text((64, ty + 18), line_under, font=body, fill=GREEN)
     draw_on.text((64, ty + 62), "brewandpaper.co.uk", font=body, fill=GREEN)
     draw_on.rectangle((0, 610, 1200, 630), fill=GREEN)
     img.save(target, optimize=True)
@@ -369,7 +370,8 @@ def main() -> None:
             note = make(chart, edition, target)
             print(f"{target.name}: {target.stat().st_size:,} bytes{note}")
     for chart, (target, words) in SHARES.items():
-        share_picture(args.brand, ROOT / cw.path(chart, "uk").lstrip("/"), target, words)
+        share_picture(args.brand, ROOT / cw.path(chart, "uk").lstrip("/"), target, words,
+                      CALCULATOR_LINE if chart in WITH_CALCULATOR else SHARE_LINE)
         print(f"{target.name}: {target.stat().st_size:,} bytes")
         small_pictures(chart, ROOT / cw.path(chart, "uk").lstrip("/"))
 
