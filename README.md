@@ -87,6 +87,9 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   17zb: a third chart and page, `100-day-savings-challenge.json` (numbers 1 to 100, no year on it), and
   `assets/img/charts/`, small pictures of the three charts made by the same script, for the savings guide's "Free
   savings charts to print" (the guide's `free_charts`).
+  17zf: the 52-week and 1p pages' `tables`, each a section of its own with its `kind`: "weeks", "week-months" and "steps"
+  (52-week), "penny-months" and "penny-weeks" (1p). Every figure is worked out in build.py (`look_up`) from
+  `tools/chart_words.py`. A table with `show` is closed on a phone until that line is tapped.
   17zc: "Moving the savings pages to 2028", at the end of this file, lists what to change in November 2027.
 - `content/pages/for-professionals.json` (17ze): the page for people who give our files to their clients. Its cards'
   prices are in `content/prices.json`, and its quote is read from the guide named in `quote_from`, so the two can't
@@ -98,7 +101,7 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `calculator`), the site's third script, under the debt calculator's policy: it saves and sends nothing. Dates are
   whole days counted in UTC, so the clocks changing can't skip or repeat one; only "today" is the reader's own. "Print
   my plan" adds A4 sheets of the view on screen, prints them and takes them away again. Without JavaScript the
-  calculator isn't shown and the pages' fixed 2027 tables are (the 1p page's `weekly` one too). Tested under Node
+  calculator isn't shown and the pages' fixed 2027 tables are. Tested under Node
   (`tests/js/savings-calculator.test.js`) and, against Python's own calendar and in the browser, by
   `tests/test_savings_17zb.py`.
 - `assets/charts/making-tax-digital-first-year-2027-uk-a4.pdf` (17s, with 17t's footer): the Making Tax Digital
@@ -219,13 +222,14 @@ month totals and "365 days" all follow from it, on the page, in the chart and in
    (`opens`) and its no-JavaScript line, "Starts (2027)" on the weekly table, the first question's answer, the share
    picture's description, and the 2027 pack's line and listings. With no year on them but fixed to 2027's calendar: the
    figures in "How it adds up", "The catch" and the questions.
-4. `content/pages/52-week-savings-challenge.json`: the title, description, heading, the calculator's opening date, the
-   share picture's description, and the 2027 pack's line and listings.
+4. `content/pages/52-week-savings-challenge.json`: the title, description, heading, the calculator's opening date, "1
+   January 2027" and "Starts (2027)" on the week-by-week table, the share picture's description, and the 2027 pack's line
+   and listings. With no year on them but fixed to 2027's calendar: £15 and £210 in the "paid monthly" answer.
 5. `content/pages/100-day-savings-challenge.json`: "Start on 1 January 2027 and you'll finish on 10 April" (9 April in
    2028). Its chart has no year.
 6. `content/guides/savings-challenges.json`: the title, description, trail, heading, answer, the 1p line's 365 days, the
    video (its title says 2027) and the pack in "Want it to add up for you?". Its checklist PDF is then made again.
 7. `content/guides/money.json`: the 2027 pack and the 1p chart's line, both under savings.
 8. `content/pages/home.json`: the 52-week chart's line and the 2027 pack in the table.
-9. The tests that hold these words and dates: `tests/test_chart.py`, `tests/test_savings_17zb.py` and
-   `tests/js/savings-calculator.test.js`.
+9. The tests that hold these words and dates: `tests/test_chart.py`, `tests/test_savings_17zb.py`,
+   `tests/test_savings_17zf.py` and `tests/js/savings-calculator.test.js`.

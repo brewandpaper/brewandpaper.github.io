@@ -169,8 +169,11 @@ class Browser:
     def _page_socket(self) -> str:
         port_file = Path(self.profile) / "DevToolsActivePort"       # the browser writes the port it chose here
         for _ in range(150):
-            if port_file.is_file() and port_file.read_text(encoding="utf-8").strip():
-                port = port_file.read_text(encoding="utf-8").split()[0]
+            try:            # 17zf: on Windows the file can't be read while the browser is still writing it, so look again
+                port = (port_file.read_text(encoding="utf-8").split() or [""])[0]
+            except OSError:
+                port = ""
+            if port:
                 try:
                     tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=5).read())
                     pages = [t for t in tabs if t.get("type") == "page"]

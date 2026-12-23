@@ -34,8 +34,9 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "debt-payoff-colouring-pack", "subscription-tracker",
     "debt-payoff-tracker",                             # 17e
     "simple-budget-uk", "simple-budget-standard", "book-tracker",                     # 17f
-    "iahf-ew-own-name-25", "iahf-ew-own-name-100"}                                    # 17ze
-NOT_LIVE = ["dark edition", "dark mode", "money bundle", "Symptom Tracker", "Habit Tracker", "Wedding Planner",
+    "iahf-ew-own-name-25", "iahf-ew-own-name-100",                                    # 17ze
+    "money-bundle-uk", "money-bundle-us-global"}                                      # 17zf
+NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker", "Habit Tracker", "Wedding Planner",
             "Paycheck Budget"]
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
@@ -1186,7 +1187,7 @@ class Built(unittest.TestCase):
         self.assertIn('<p class="card-kicker">Budget spreadsheet · beginners</p>', budget)
         self.assertIn('<p class="card-format">Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € '
                       'edition</p>', budget)
-        self.assertIn('<p class="card-outcome">One page that shows what&#x27;s left to spend this month, with no '
+        self.assertIn('<p class="card-outcome">See what&#x27;s left to spend this month on one tab, with no '
                       'jargon.</p>', budget)
         uk, other = (f"https://brewandpaper.etsy.com/listing/{n}" for n in ("4631734994", "4631736840"))
         self.assertIn(f'<a class="button" href="{uk}" rel="noopener" aria-label="See the UK edition on Etsy: Simple '

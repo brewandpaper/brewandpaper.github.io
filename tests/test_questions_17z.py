@@ -174,8 +174,9 @@ class NewQuestions(unittest.TestCase):
         self.assertIn("probate", self.pages[EW_PAGE].visible)
         self.assertNotIn("probate", self.pages[US_PAGE].visible.lower(), "the US guide isn't touched")
         for name in CHANGED:
-            self.assertEqual(self.json[name]["reviewed"], "2026-12-22", name)
-            self.assertIn("22 December 2026", self.pages[name].visible, name)
+            day = 23 if name == CHART_PAGE else 22             # 17zf: that page has changed since
+            self.assertEqual(self.json[name]["reviewed"], f"2026-12-{day}", name)
+            self.assertIn(f"{day} December 2026", self.pages[name].visible, name)
 
     def test_there_are_nine_and_17zas_changes_are_everywhere(self):
         """17za: the source that wouldn't open isn't used, and the chart's boxes are ticked, not coloured in."""

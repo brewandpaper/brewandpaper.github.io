@@ -73,7 +73,7 @@
   },
   "callout": "has these categories ready to fill in.",
   "help": {
-    "intro": "Our Simple Budget is a one-page spreadsheet to get you started. When you want more detail, our Money Kit has room to grow.",
+    "intro": "Our Simple Budget is a small spreadsheet to get you started, with the whole month on one tab. When you want more detail, our Money Kit has room to grow.",
     "products": ["simple-budget", "money-kit"]
   },
   "faq": [

@@ -20,7 +20,7 @@
 
 ## Free printables
 
-- [The 52-week savings challenge for 2027: calculator and free printable chart](https://brewandpaper.co.uk/52-week-savings-challenge/): A free 52-week savings calculator and one-page chart for 2027. Save £1 in week 1 and £52 in week 52, and you'll have £1,378. No sign-up.
+- [The 52-week savings challenge for 2027: a free money saving chart and calculator](https://brewandpaper.co.uk/52-week-savings-challenge/): A free 52-week savings calculator and one-page chart for 2027. Save £1 in week 1 and £52 in week 52, and you'll have £1,378. No sign-up.
 - [The 1p savings challenge for 2027: calculator and free printable chart](https://brewandpaper.co.uk/1p-savings-challenge/): A free 1p savings challenge calculator and printable chart for 2027. Save 1p on 1 January, £3.65 on 31 December, and you'll have £667.95. No sign-up.
 - [The 100 savings challenge, with a free printable 1 to 100 chart](https://brewandpaper.co.uk/100-day-savings-challenge/): A free printable 100 savings challenge chart. Save 1p to £1 once each for £50.50, or £1 to £100 for £5,050. One page, no sign-up.
 
@@ -31,7 +31,7 @@
 - Register and File set (Spreadsheet and fillable PDF · UK): The What Exists Register and the If Anything Happens File together: the detail in one, the summary in the other.
 - If Anything Happens File, US edition (Fillable PDF · US edition · US Letter): A calm record of what exists and what you'd want, written for life in the US.
 - Money Kit (Spreadsheet for Excel and Google Sheets · UK edition, and US and Global edition): Know what's left to spend, with a 15-minute check-in on a Sunday.
-- Simple Budget (Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € edition): One page that shows what's left to spend this month, with no jargon.
+- Simple Budget (Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € edition): See what's left to spend this month on one tab, with no jargon.
 - Savings Challenge Tracker (Spreadsheet for Excel and Google Sheets): Six savings challenges that fill themselves in as you save.
 - Debt Payoff Tracker (Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own order): See your debt-free date, and keep it true with each month's statement.
 - 2027 Savings Challenge pack (Printable PDF · A4, US Letter and A6 cards): Eight savings challenges for 2027 to colour in as you save.

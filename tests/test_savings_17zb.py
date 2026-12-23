@@ -226,7 +226,8 @@ class Pages(unittest.TestCase):
             self.assertIn(f"https://brewandpaper.co.uk{path})", llms.split("## Free printables")[1].split("## Our files")[0])
             self.assertIn(f'<a href="{path}">', re.search(r'<p class="free-line">.*?</p>', self.raw["index.html"]).group(0))
         for name in (*paths, SAVINGS_PAGE):
-            self.assertIn('<time datetime="2026-12-22">22 December 2026</time>', self.raw[name], name)
+            day = 23 if name in (ONE_P_PAGE, CHART_PAGE) else 22                                   # 17zf: two of them
+            self.assertIn(f'<time datetime="2026-12-{day}">{day} December 2026</time>', self.raw[name], name)
 
 
 class InTheBrowser(unittest.TestCase):
@@ -468,7 +469,7 @@ class InTheBrowser(unittest.TestCase):
             self.browser.open(ONE_P, width=1280)
             shown = self.browser.js("""[document.querySelector('.calc-no-script').getClientRects().length,
                 document.getElementById('savings-calculator').getClientRects().length,
-                document.querySelectorAll('.weekly tbody tr').length, document.querySelectorAll('.bullets .adds-up tbody tr').length]""")
+                document.querySelectorAll('.weekly tbody tr').length, document.querySelectorAll('.monthly .adds-up tbody tr').length]""")
         finally:
             self.browser.ws.call("Emulation.setScriptExecutionDisabled", value=False)
         self.assertEqual(shown, [1, 0, 53, 12])

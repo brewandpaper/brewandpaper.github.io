@@ -2,12 +2,12 @@
   "_comment": "17q, 17r: the free 52-week savings chart's page. The charts' own words and arithmetic are in tools/chart_words.py; the tables' figures are worked out from it, never typed.",
   "path": "/52-week-savings-challenge/",
   "lang": "en-GB",
-  "title": "52-Week Savings Challenge 2027: Calculator & Printable Chart",
+  "title": "52-Week Savings Challenge 2027: Free Money Saving Chart",
   "description": "A free 52-week savings calculator and one-page chart for 2027. Save £1 in week 1 and £52 in week 52, and you'll have £1,378. No sign-up.",
   "eyebrow": "Free printable · A4 and US Letter",
   "crumb": "52-week savings challenge",
-  "h1": "The 52-week savings challenge for 2027: calculator and free printable chart",
-  "in_short": "the 52-week savings challenge means saving £1 in week one, £2 in week two and so on. After 52 weeks you'll have £1,378. A calculator and a free printable chart are below.",
+  "h1": "The 52-week savings challenge for 2027: a free money saving chart and calculator",
+  "in_short": "the 52-week savings challenge means saving £1 in week one, £2 in week two and so on. After 52 weeks you'll have £1,378. A calculator and a free money saving chart to print are below.",
   "chart": "52-week",
   "buttons": {
     "uk": "Download the UK chart (A4, £)",
@@ -67,6 +67,40 @@
     ],
     "after": "By the halfway point you've saved £351, about a quarter of the total. The second half of the year saves the other £1,027."
   },
+  "tables": [
+    {
+      "kind": "weeks",
+      "h2": "The 52-week challenge week by week",
+      "line": "Week 1 starts on 1 January 2027. Starting another day? Use the calculator above.",
+      "columns": [
+        "Week",
+        "Starts (2027)",
+        "Save",
+        "Running total"
+      ],
+      "show": "Show all 52 weeks"
+    },
+    {
+      "kind": "week-months",
+      "h2": "Monthly totals, if you're paid monthly",
+      "line": "Add up the weeks that start in each month, and move that amount on payday.",
+      "columns": [
+        "Month",
+        "Weeks",
+        "Move on payday",
+        "Running total"
+      ]
+    },
+    {
+      "kind": "steps",
+      "h2": "Want a bigger or smaller total?",
+      "columns": [
+        "More each week",
+        "Last week",
+        "You'll save"
+      ]
+    }
+  ],
   "catch": {
     "h2": "The catch, and two ways round it",
     "paras": [
@@ -99,12 +133,16 @@
       "a": "£1,378 over 52 weeks: £1 in week 1, rising by £1 a week to £52 in week 52."
     },
     {
+      "q": "How much is the yearly savings challenge?",
+      "a": "The best-known one saves £1,378 in a year, by putting away £1 in week 1 and £1 more each week. [The 1p version saves £667.95 over 365 days.](/1p-savings-challenge/)"
+    },
+    {
       "q": "What's the reverse 52-week challenge?",
       "a": "The same amounts the other way round: £52 in week 1, down to £1 in week 52. It still saves £1,378, and the last four weeks come to just £10."
     },
     {
       "q": "Can I do it if I'm paid monthly?",
-      "a": "Yes. Add up the weeks that fall in each month and move that amount on payday: weeks 1 to 4 come to £10, and weeks 49 to 52 to £202."
+      "a": "Yes. Add up the weeks that start in each month and move that amount on payday: £15 in January, rising to £210 in October. The monthly table is above."
     },
     {
       "q": "What's the 52-week envelope challenge?",
@@ -130,5 +168,5 @@
     "alt": "The free 52-week savings chart for 2027: one page with 52 weeks in two columns, each with its amount, the running total and a box to tick."
   },
   "published": "2026-12-10",
-  "reviewed": "2026-12-22"
+  "reviewed": "2026-12-23"
 }

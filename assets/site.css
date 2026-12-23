@@ -347,6 +347,10 @@ p, ul, ol { margin: 0 0 var(--s2); }
     .card-action { grid-row: 6; margin-top: 0; }       /* fills its row, so the row's buttons are one height */
     .card-below { grid-row: 7; }
   }
+  @supports selector(::details-content) {      /* 17zf: a long table is open, with nothing to press */
+    .long-table summary { display: none; }
+    .long-table::details-content { display: block; content-visibility: visible; }
+  }
 }
 
 @media (min-width: 48rem) {
@@ -442,10 +446,9 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .pack-line { margin-top: var(--s3); }
 .free-line { margin: var(--s3) 0 0; }
 .top-line { font-weight: 600; }
-/* 17r: the reverse chart's two links under its way round the catch, the 1p chart's month totals in a list, and the
-   1p challenge's line above the related pages; each link on a line of its own, tall enough to tap */
+/* 17r: the reverse chart's two links under its way round the catch, and the 1p challenge's line above the related
+   pages; each link on a line of its own, tall enough to tap */
 .chart-link { display: inline-block; padding: 0.3rem 0; font-weight: 600; text-wrap: balance; }
-.bullets .adds-up { margin-top: var(--s1); }
 .more-line { font-weight: 600; }
 .top-line a { display: inline-block; margin-right: var(--s2); }
 @media print {
@@ -544,14 +547,21 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .plan-box { display: inline-block; width: 1.05rem; height: 1.05rem; border: 2px solid var(--green); border-radius: 0.2rem;
   background: var(--white); vertical-align: -0.15rem; }
 .plan-go .button[disabled] { opacity: 0.5; cursor: default; }
-.weekly .adds-up { width: 100%; line-height: 1.35; }
-.weekly .adds-up th, .weekly .adds-up td { padding-block: 0.4rem; }
-.weekly .adds-up tbody th, .weekly .adds-up td { white-space: nowrap; }
-.weekly .adds-up td:nth-child(2) { font-weight: 400; }
+/* 17zc, 17zf: the chart pages' tables by week and by month. Of four columns, the second (a date, or which weeks) is
+   lighter than the money */
+.weekly .adds-up, .monthly .adds-up { width: 100%; line-height: 1.35; }
+.weekly .adds-up th, .weekly .adds-up td, .monthly .adds-up th, .monthly .adds-up td { padding-block: 0.4rem; }
+.weekly .adds-up tbody th, .weekly .adds-up td, .monthly .adds-up tbody th, .monthly .adds-up td { white-space: nowrap; }
+.adds-up td:nth-child(2):nth-last-child(3) { font-weight: 400; }
 @media (max-width: 32.49rem) {      /* four columns */
-  .weekly .adds-up th, .weekly .adds-up td { padding-right: var(--s1); }
+  .weekly .adds-up th, .weekly .adds-up td, .monthly .adds-up th, .monthly .adds-up td { padding-right: var(--s1); }
   .weekly .adds-up th:nth-child(3), .weekly .adds-up td:nth-child(3) { padding-right: var(--s3); }
 }
+@media (max-width: 22.49rem) { .monthly .adds-up { font-size: 1rem; } }        /* the narrowest phones: September fits */
+/* 17zf: a long table, closed on a phone behind its own words. From 520 px wide, and on paper, it's always open (above, at
+   the breakpoint); a browser too old for ::details-content keeps the words to press */
+.long-table summary { min-height: var(--tap); padding: 0.6rem 0; color: var(--green); font-weight: 600; cursor: pointer; }
+.long-table summary:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
 /* 17zb: "Free savings charts to print" on the savings guide: three small pictures of the charts, each a link */
 .free-charts h2 { margin-top: var(--s4); }
 .chart-pictures { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid;

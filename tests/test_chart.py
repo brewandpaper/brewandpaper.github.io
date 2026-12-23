@@ -45,23 +45,25 @@ TITLES = {("52-week", "uk"): "52-Week Savings Challenge 2027", ("52-week", "us")
 MONTH_TOTALS = [496, 1274, 2325, 3165, 4216, 4995, 6107, 7068, 7755, 8959, 9585, 10850]
 PAGES_HQ = {
     CHART_PAGE: {
-        "title": "52-Week Savings Challenge 2027: Calculator & Printable Chart",
-        "h1": "The 52-week savings challenge for 2027: calculator and free printable chart",
+        "title": "52-Week Savings Challenge 2027: Free Money Saving Chart",
+        "h1": "The 52-week savings challenge for 2027: a free money saving chart and calculator",
         "description": "A free 52-week savings calculator and one-page chart for 2027. Save £1 in week 1 and £52 in "
                        "week 52, and you'll have £1,378. No sign-up.",
         "buttons": [("52-week", "Download the UK chart (A4, £)"), ("52-week", "Download the US chart (US Letter, $)")],
         "in_short": "In short: the 52-week savings challenge means saving £1 in week one, £2 in week two and so on. "
-                    "After 52 weeks you'll have £1,378. A calculator and a free printable chart are below.",
+                    "After 52 weeks you'll have £1,378. A calculator and a free money saving chart to print are below.",
         "h2": ["52-week challenge calculator", "What's on the chart",                                     # 17zb
-               "How it adds up", "The catch, and two ways round it", "Want it to add up for you?",
+               "How it adds up", "The 52-week challenge week by week", "Monthly totals, if you're paid monthly",      # 17zf
+               "Want a bigger or smaller total?", "The catch, and two ways round it", "Want it to add up for you?",
                "Questions and answers", "More on savings challenges"],
-        "questions": ["How much do you save with the 52-week challenge?", "What's the reverse 52-week challenge?",
+        "questions": ["How much do you save with the 52-week challenge?", "How much is the yearly savings challenge?",      # 17zf
+                      "What's the reverse 52-week challenge?",
                       "Can I do it if I'm paid monthly?", "What's the 52-week envelope challenge?",        # 17z
                       "Can I start the 52-week challenge late?"],                                                    # 17zc
         "more": ["/1p-savings-challenge/", "/100-day-savings-challenge/", "/savings-challenges/", "/money/"],
     },
     ONE_P_PAGE: {
-        "title": "1p Savings Challenge 2027: Calculator & Printable Chart",
+        "title": "1p Savings Challenge Chart 2027: Monthly Totals & Calculator",
         "h1": "The 1p savings challenge for 2027: calculator and free printable chart",
         "description": "A free 1p savings challenge calculator and printable chart for 2027. Save 1p on 1 January, "
                        "£3.65 on 31 December, and you'll have £667.95. No sign-up.",
@@ -71,7 +73,8 @@ PAGES_HQ = {
                     "£3.65 on 31 December. Over the 365 days of 2027 you'll save £667.95, and December alone comes "
                     "to £108.50. A calculator and a free printable chart are below.",
         "h2": ["1p challenge calculator", "What's on the chart",                                          # 17zb
-               "How it adds up", "The catch, and three ways round it", "1p challenge weekly amounts", "Want it to add up for you?",
+               "How it adds up", "1p challenge monthly totals", "1p challenge weekly amounts",                     # 17zf
+               "The catch, and three ways round it", "Want it to add up for you?",
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much does the 1p challenge save in a year?", "How much is December in the 1p challenge?",
                       "Can I do the 1p challenge monthly?", "Can I start the 1p challenge late?"],               # 17zc
@@ -399,8 +402,9 @@ class ThePages(unittest.TestCase):
 
     def test_each_question_is_answered_with_its_number_and_marked_up_as_the_guides_are(self):
         want = {CHART_PAGE: {"How much do you save with the 52-week challenge?": ["£1,378"],
+                             "How much is the yearly savings challenge?": ["£1,378", "£667.95", "365 days"],       # 17zf
                              "What's the reverse 52-week challenge?": ["£52", "£1,378", "£10"],
-                             "Can I do it if I'm paid monthly?": ["£10", "£202"],
+                             "Can I do it if I'm paid monthly?": ["£15", "£210"],
                              "What's the 52-week envelope challenge?": ["£52", "£1,378"],                  # 17z
                              "Can I start the 52-week challenge late?": ["52 weeks", "£10"]},                    # 17zc
                 ONE_P_PAGE: {"How much does the 1p challenge save in a year?": ["£667.95", "£3.65"],
@@ -415,7 +419,7 @@ class ThePages(unittest.TestCase):
             self.assertEqual(list(answers), list(questions), name)
             for q, figures in questions.items():
                 self.assertLessEqual(sentence_count(answers[q]), 5 if "envelope" in q else 3 if name == HUNDRED_PAGE
-                                     or "late" in q else 2, q)     # 17z, 17zc: HQ's words
+                                     or "late" in q or "paid monthly" in q else 2, q)     # 17z, 17zc, 17zf: HQ's words
                 for figure in figures:
                     self.assertIn(figure, answers[q], q)
             graph = [i for _, b in self.page[name].jsonld for i in json.loads(b)["@graph"]]
@@ -446,13 +450,14 @@ class ThePages(unittest.TestCase):
 
     def test_the_arithmetic_on_the_1p_page(self):
         raw, main = self.raw[ONE_P_PAGE], self.main[ONE_P_PAGE]
-        adds_up = raw[raw.index('id="how-it-adds-up"'):raw.index('id="the-catch-and-')]
+        adds_up = raw[raw.index('id="how-it-adds-up"'):raw.index('id="1p-challenge-monthly-totals"')]
         self.assertEqual(re.findall(r'<tr><th scope="row">(\w+)</th><td>(£[\d,.]+)</td></tr>', adds_up),
                          [("March", "£40.95"), ("June", "£164.71"), ("September", "£374.01"), ("December", "£667.95")])
         catch = raw[raw.index('id="the-catch-and-'):raw.index('id="help"')]
-        months = re.findall(r'<tr><th scope="row">(\w+)</th><td>(£[\d,.]+)</td></tr>', catch)
+        self.assertNotIn("<table", catch, "17zf: the month totals have a section of their own")
+        monthly = raw[raw.index('id="1p-challenge-monthly-totals"'):raw.index('id="1p-challenge-weekly-amounts"')]
+        months = re.findall(r'<tr><th scope="row">(\w+)</th><td>(£[\d,.]+)</td><td>£[\d,.]+</td></tr>', monthly)
         self.assertEqual(months, [(cw.MONTHS[m], f"£{t // 100}.{t % 100:02d}") for m, t in enumerate(MONTH_TOTALS)])
-        self.assertIn('aria-label="Each month&#x27;s total"', catch)
         for line in ("December costs £108.50, more than January to April put together (£72.60)",
                      "By the end of June you've saved £164.71",
                      "The second half of the year saves the other £503.24.",
@@ -462,9 +467,9 @@ class ThePages(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<li>", catch)), 3, "three ways round it")
 
     def test_four_hundred_to_six_hundred_words(self):
-        """17q; 17zb: to read, that is, without the calculator to use or the weekly table to look things up in."""
+        """17q; 17zb: to read, that is, without the calculator to use or (17zf) the tables to look things up in."""
         for name in PAGES_HQ:
-            words = len(Page(re.sub(r'<section class="(?:calculator|weekly)".*?</section>', "", re.search(
+            words = len(Page(re.sub(r'<section class="(?:calculator|weekly|monthly|steps)".*?</section>', "", re.search(
                 r'<article class="guide chart.*?</article>', self.raw[name], re.S).group(0), flags=re.S)).visible.split())
             self.assertTrue(400 <= words <= 600, f"{name}: {words}")
 

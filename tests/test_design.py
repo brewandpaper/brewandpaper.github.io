@@ -82,14 +82,16 @@ WHICH = [("Every account, pension and policy listed, with totals kept for you", 
 WHICH_MONEY = [
     ("To know what's left each week, with bills, pots and a 15-minute Sunday check-in",
      "Money Kit (spreadsheet)", ["Money Kit"]),
-    ("One page that shows what's left this month, with no jargon", "Simple Budget (spreadsheet)", ["Simple Budget"]),
+    ("What's left this month on one tab, with no jargon", "Simple Budget (spreadsheet)", ["Simple Budget"]),
     ("To save towards something with a challenge that fills itself in",
      "Savings Challenge Tracker (spreadsheet), or the 2027 Savings Challenge pack to colour in on paper",
      ["Savings Challenge Tracker", "2027 Savings Challenge pack"]),
     ("To see your debt-free date and keep it true each month",
      "Debt Payoff Tracker (spreadsheet), or the Debt Payoff Colouring Pack on paper",
      ["Debt Payoff Tracker", "Debt Payoff Colouring Pack"]),
-    ("To find every subscription and cancel one", "Subscription Sort-Out (printable)", ["Subscription Sort-Out"])]
+    ("To find every subscription and cancel one", "Subscription Sort-Out (printable)", ["Subscription Sort-Out"]),
+    ("All three money spreadsheets, for less than buying them one by one",                  # 17zf
+     "Money bundle (spreadsheets), or the US and Global edition", ["Money bundle", "US and Global edition"])]
 FACTS = ["Instant download from Etsy", "Works in Excel, Google Sheets or any PDF app", "Never asks for passwords"]
 CARD = re.compile(r'<article class="card card-(\w+)">\n(.*?)</article>', re.S)
 
@@ -1016,7 +1018,8 @@ class InABrowser(unittest.TestCase):
             story = self.browser.js("document.querySelector('.story').getBoundingClientRect().height")
             table = self.browser.js("document.querySelectorAll('.which')[1].getBoundingClientRect().height")
             self.assertLess(story, 600, f"{width} px: the story")
-            self.assertLess(table, 800, f"{width} px: the money section's table")
+            # 17zf: 900 (it was 800), for the money bundles' row, about 120 px on a phone
+            self.assertLess(table, 900, f"{width} px: the money section's table")
             # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone); 17zb: 3,000, as
             # that line names all three charts; 17ze1: 3,100, for the line to the page for professionals (113 px at 360 px)
             self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 3100, f"{width} px")

@@ -2,7 +2,7 @@
   "_comment": "17r: the free 1p savings chart's page. The chart's own words and arithmetic are in tools/chart_words.py; the tables' figures are worked out from it, never typed.",
   "path": "/1p-savings-challenge/",
   "lang": "en-GB",
-  "title": "1p Savings Challenge 2027: Calculator & Printable Chart",
+  "title": "1p Savings Challenge Chart 2027: Monthly Totals & Calculator",
   "description": "A free 1p savings challenge calculator and printable chart for 2027. Save 1p on 1 January, £3.65 on 31 December, and you'll have £667.95. No sign-up.",
   "eyebrow": "Free printable · A4 and US Letter",
   "crumb": "1p savings challenge",
@@ -61,6 +61,30 @@
     ],
     "after": "By the end of June you've saved £164.71, about a quarter of the total. The second half of the year saves the other £503.24."
   },
+  "tables": [
+    {
+      "kind": "penny-months",
+      "h2": "1p challenge monthly totals",
+      "line": "Skip the daily saving and move each month's total on payday.",
+      "columns": [
+        "Month",
+        "Move on payday",
+        "Running total"
+      ]
+    },
+    {
+      "kind": "penny-weeks",
+      "h2": "1p challenge weekly amounts",
+      "line": "Week 1 is 28p, and each week costs 49p more than the last.",
+      "columns": [
+        "Week",
+        "Starts (2027)",
+        "Save",
+        "Running total"
+      ],
+      "last": "Day 365"
+    }
+  ],
   "catch": {
     "h2": "The catch, and three ways round it",
     "paras": [
@@ -69,28 +93,9 @@
     ],
     "list": [
       "Do it in reverse. Start at £3.65 on 1 January and save 1p less each day. You still save £667.95, and December costs just £4.96.",
-      {
-        "text": "If you're paid monthly, skip the daily saving and move each month's total on payday:",
-        "table": "months",
-        "columns": [
-          "Month",
-          "Move on payday"
-        ],
-        "label": "Each month's total"
-      },
+      "If you're paid monthly, [skip the daily saving and move each month's total on payday](#1p-challenge-monthly-totals).",
       "Tick any box you can afford that day, in any order, until they're all ticked. On a tight day, tick a 3p box; on a good one, a £3 box."
     ]
-  },
-  "weekly": {
-    "h2": "1p challenge weekly amounts",
-    "line": "Week 1 is 28p, and each week costs 49p more than the last.",
-    "columns": [
-      "Week",
-      "Starts (2027)",
-      "Save",
-      "Running total"
-    ],
-    "last": "Day 365"
   },
   "help": {
     "h2": "Want it to add up for you?",
@@ -130,5 +135,5 @@
     "alt": "The free 1p savings chart for 2027: one page with a column for each month, each day's amount and a box to tick, and each month's total."
   },
   "published": "2026-12-10",
-  "reviewed": "2026-12-22"
+  "reviewed": "2026-12-23"
 }

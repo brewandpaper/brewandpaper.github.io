@@ -534,6 +534,7 @@ class Site:
             parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
                      f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}{self.quote(g)}'
                      f'{self.cards(g["help"]["products"], current=g["path"], sizes="guide")}\n'
+                     + (f'<p class="pack-line">{self.inline(g["help"]["after"])}</p>\n' if g["help"].get("after") else "")  # 17zf
                      + (self.professionals_line() if g["help"].get("professionals") else "") + '</section>')    # 17ze
         # an answer's web addresses are links (17e), written [words](https://...) like any other
         faq = self.questions(g["faq"])
@@ -825,14 +826,13 @@ class Site:
         """A free savings chart's page (17q, 17r), in a guide's layout and with its parts: the breadcrumb, the
         eyebrow, the h1, then straight under it the "In short" answer with the figures in it (17r), when it was last
         reviewed, the download buttons, a few lines on the chart, how it adds up (a real table, its figures from
-        tools/chart_words.py), the catch and the ways round it (one may link to another chart, or hold a table of
-        month totals), the Savings Challenge Tracker's card under its "From" price (shown as the home page shows
+        tools/chart_words.py), its `tables` to look things up in (17zf: by week, by month or by step), the catch and
+        the ways round it (one may link to another chart), the Savings Challenge Tracker's card under its "From" price (shown as the home page shows
         prices, from content/prices.json) and a line for the 2027 pack, the questions (the guides' own component and
         FAQPage markup), the related pages and the guidance line. The footer's AI line is the template's, as on every
         page. No byline: Dom's name is only where it already was. The PDFs are plain links, so they open in the
         browser's own viewer, with nothing to sign up for. 17zb: a page may have a `calculator`, straight after its
-        buttons, with the lines on the chart under a heading of their own (`about_heading`); a `how` and a `weekly`
-        table; and a catch that's only words, or a help box with no pack line."""
+        buttons, with the lines on the chart under a heading of their own (`about_heading`); a `how`; and a catch that's only words, or a help box with no pack line."""
         c = self.pages[key]
         url = f"{self.base}{c['path']}"
         reviewed = f'<time datetime="{c["reviewed"]}">{long_date(c["reviewed"])}</time>'
@@ -860,17 +860,12 @@ class Site:
                      f'<p>{self.inline(a["intro"])}</p>\n'
                      + self.chart_table(a["columns"], self.adds_up_rows(c), f"{ident}-heading")
                      + f'<p>{self.inline(a["after"])}</p>\n</section>')
+        parts += [self.look_up(c, t) for t in c.get("tables", [])]                  # 17zf
         k = c["catch"]
         paras = "".join(f"<p>{self.inline(p)}</p>\n" for p in k["paras"])
-        items = "".join(f"<li>{self.catch_item(c, i)}</li>\n" for i in k.get("list", []))
+        items = "".join(f"<li>{self.catch_item(i)}</li>\n" for i in k.get("list", []))
         parts.append(f'<section id="{slug(k["h2"])}">\n<h2>{esc(k["h2"])}</h2>\n{paras}'
                      + (f'<ul class="bullets">\n{items}</ul>\n' if items else "") + '</section>')
-        if c.get("weekly"):                     # 17zb
-            w = c["weekly"]
-            ident = slug(w["h2"])
-            parts.append(f'<section class="weekly" id="{ident}">\n<h2 id="{ident}-heading">{esc(w["h2"])}</h2>\n'
-                         f'<p>{self.inline(w["line"])}</p>\n'
-                         + self.chart_table(w["columns"], self.weekly_rows(w["last"]), f"{ident}-heading") + '</section>')
         h = c["help"]
         price = self.prices["products"][h["product"]]
         pack = f'\n<p class="pack-line">{self.inline(h["pack"])}</p>' if h.get("pack") else ""
@@ -903,31 +898,77 @@ class Site:
                          share=(c["share"]["picture"], c["share"]["alt"]),
                          script=SAVINGS_JS if c.get("calculator") else False)                      # 17zb
 
+    def look_up(self, c: dict, t: dict) -> str:
+        """17zf: a section of a chart's page that's a table to look things up in, by its `kind`, every figure worked out
+        from tools/chart_words.py. One with `show`, a long one, is closed on a phone until its words are tapped (its
+        rows are in the page all the same); assets/site.css shows it whole on anything wider."""
+        css, rows = {"weeks": ("weekly", self.week_rows), "week-months": ("monthly", self.week_month_rows),
+                     "steps": ("steps", lambda: self.step_rows(c["calculator"]["steps"])),
+                     "penny-weeks": ("weekly", lambda: self.weekly_rows(t["last"])),
+                     "penny-months": ("monthly", self.penny_month_rows)}[t["kind"]]
+        ident = slug(t["h2"])
+        table = self.chart_table(t["columns"], rows(), f"{ident}-heading")
+        if t.get("show"):
+            table = f'<details class="long-table">\n<summary>{esc(t["show"])}</summary>\n{table}</details>\n'
+        line = f'<p>{self.inline(t["line"])}</p>\n' if t.get("line") else ""
+        return (f'<section class="{css}" id="{ident}">\n<h2 id="{ident}-heading">{esc(t["h2"])}</h2>\n{line}{table}'
+                f'</section>')
+
     @staticmethod
-    def chart_table(columns: list[str], rows: list[tuple[str, ...]], label: str, named: bool = False) -> str:
-        """A table of figures on a chart's page, read out row by row: labelled by its heading's id, or
-        `named` by the words given."""
+    def starts(day: int) -> str:
+        """The date of a day of the year, short, for a table: 24 Dec."""
+        when = chart_words.day_date(day)
+        return f"{when.day} {chart_words.MONTHS[when.month - 1][:3]}"
+
+    @classmethod
+    def week_rows(cls) -> list[tuple[str, ...]]:
+        """17zf: the 52-week challenge's weeks, each with its first day in the chart's year, its amount and the running
+        total."""
+        return [(str(w), cls.starts(7 * w - 6), chart_words.money("£", chart_words.amount(w)),
+                 chart_words.money("£", chart_words.total(w))) for w in range(1, chart_words.WEEKS + 1)]
+
+    @staticmethod
+    def week_month_rows() -> list[tuple[str, ...]]:
+        """17zf: the 52-week challenge by month: the weeks that start in it, what they come to and the running total."""
+        rows = []
+        for m, name in enumerate(chart_words.MONTHS, 1):
+            weeks = [w for w in range(1, chart_words.WEEKS + 1) if chart_words.day_date(7 * w - 6).month == m]
+            rows.append((name, f"{weeks[0]} to {weeks[-1]}",
+                         chart_words.money("£", sum(chart_words.amount(w) for w in weeks)),
+                         chart_words.money("£", chart_words.total(weeks[-1]))))
+        return rows
+
+    @staticmethod
+    def step_rows(steps: dict) -> list[tuple[str, ...]]:
+        """17zf: the calculator's weekly steps, in pennies: each one's last week and its total."""
+        return [(chart_words.short("£", step), chart_words.short("£", step * chart_words.WEEKS),
+                 chart_words.short("£", step * chart_words.total(chart_words.WEEKS))) for step in map(int, steps)]
+
+    @staticmethod
+    def penny_month_rows() -> list[tuple[str, ...]]:
+        """The 1p challenge's month totals (17r) and, since 17zf, the running total."""
+        return [(name, chart_words.pounds("£", chart_words.pennies_total(chart_words.month_days(m))),
+                 chart_words.pounds("£", chart_words.through_month(m))) for m, name in enumerate(chart_words.MONTHS, 1)]
+
+    @staticmethod
+    def chart_table(columns: list[str], rows: list[tuple[str, ...]], label: str) -> str:
+        """A table of figures on a chart's page, read out row by row and labelled by its heading's id."""
         head = "".join(f'<th scope="col">{esc(text)}</th>' for text in columns)
         body = "".join(f'<tr><th scope="row">{esc(first)}</th>' + "".join(f"<td>{esc(cell)}</td>" for cell in rest)
                        + "</tr>\n" for first, *rest in rows)
-        names = f'aria-label="{esc(label)}"' if named else f'aria-labelledby="{label}"'
-        return (f'<table class="adds-up" {names}>\n<thead>\n<tr>{head}</tr>\n</thead>\n'
+        return (f'<table class="adds-up" aria-labelledby="{label}">\n<thead>\n<tr>{head}</tr>\n</thead>\n'
                 f'<tbody>\n{body}</tbody>\n</table>\n')
 
-    @staticmethod
-    def weekly_rows(last: str) -> list[tuple[str, str, str, str]]:
+    @classmethod
+    def weekly_rows(cls, last: str) -> list[tuple[str, str, str, str]]:
         """17zb: the 1p challenge's 52 weeks, each with its first day (17zc), its amount and the running total, then day 365
         on its own."""
-        def starts(day: int) -> str:
-            when = chart_words.day_date(day)
-            return f"{when.day} {chart_words.MONTHS[when.month - 1][:3]}"
-
         rows, total = [], 0
         for week in range(1, chart_words.WEEKS + 1):
             amount = chart_words.penny_week(week)
             total += amount
-            rows.append((str(week), starts(7 * week - 6), amount, total))
-        rows.append((last, starts(chart_words.DAYS), chart_words.DAYS, total + chart_words.DAYS))
+            rows.append((str(week), cls.starts(7 * week - 6), amount, total))
+        rows.append((last, cls.starts(chart_words.DAYS), chart_words.DAYS, total + chart_words.DAYS))
         return [(name, day, *(f"{n}p" if n < 100 else chart_words.pounds("£", n) for n in (amount, total)))
                 for name, day, amount, total in rows]
 
@@ -943,9 +984,8 @@ class Site:
             return [(str(w), chart_words.money("£", chart_words.total(w))) for w in a["weeks"]]
         return [(chart_words.MONTHS[m - 1], chart_words.pounds("£", chart_words.through_month(m))) for m in a["months"]]
 
-    def catch_item(self, c: dict, item) -> str:
-        """One way round a chart's catch: its words, then (17r) the links to another chart's PDFs, or the table of the
-        1p chart's month totals."""
+    def catch_item(self, item) -> str:
+        """One way round a chart's catch: its words, then (17r) the links to another chart's PDFs."""
         if isinstance(item, str):
             return self.inline(item)
         out = self.inline(item["text"])
@@ -953,10 +993,6 @@ class Site:
             d = item["downloads"]
             out += "".join(f'<br><a class="chart-link" href="{chart_words.path(d["chart"], ed)}" '
                            f'type="application/pdf">{esc(d["links"][ed])}</a>' for ed in chart_words.EDITIONS)
-        if item.get("table") == "months":
-            rows = [(name, chart_words.pounds("£", chart_words.pennies_total(chart_words.month_days(m))))
-                    for m, name in enumerate(chart_words.MONTHS, 1)]
-            out += "\n" + self.chart_table(item["columns"], rows, item["label"], named=True).rstrip("\n")
         return out
 
     def about_photo(self) -> str:

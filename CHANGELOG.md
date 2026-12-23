@@ -2,6 +2,17 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 23 December 2026: the savings pages for January, and the money bundles (prompt 17zf)
+
+- The 52-week page's title is now "52-Week Savings Challenge 2027: Free Money Saving Chart". It has three new tables: all
+  52 weeks with their 2027 dates, the total to move each month if you're paid monthly, and what bigger or smaller weekly
+  steps save. A new question, how much the yearly savings challenge is, and a new answer for anyone paid monthly.
+- The 1p page's title is now "1p Savings Challenge Chart 2027: Monthly Totals & Calculator". Its monthly totals have a
+  section of their own, with a running total, and "The catch" comes after both tables.
+- The home page and the Sunday money check-in link to the two money bundles, new on Etsy today.
+- The Simple Budget has four tabs, so its card, the home page's table and the first budget guide now say what's left this
+  month is on one tab.
+
 ## 23 December 2026: the menu on phones, and Felicity's credit (prompt 17ze1)
 
 - On a phone, Shop on Etsy sits beside the logo and the three links share the line under them, so the header is 105 px
