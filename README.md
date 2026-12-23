@@ -150,7 +150,7 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 ## Rules
 
 - No cookies, no prices but the three "From" lines (17l) and those under `products` in `content/prices.json`,
-  no ratings or testimonials, and no requests to anyone else's server (the fonts are our own files) but one: Cloudflare Web Analytics' beacon (17m), exactly as Cloudflare
+  no ratings or testimonials, and nothing fetched from anyone else's server (the fonts are our own files) but one: Cloudflare Web Analytics' beacon (17m), exactly as Cloudflare
   gave it, just before `</body>` in `templates/base.html`, so every page has it once. It counts visits without cookies
   and stores nothing on the visitor's device; its token is public by design. No other script from anywhere else. Our
   own JavaScript is the debt calculator (17j), on `/debt-snowball-vs-avalanche/` only, and since then the Making Tax
