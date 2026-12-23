@@ -1018,9 +1018,8 @@ class InABrowser(unittest.TestCase):
             self.assertLess(story, 600, f"{width} px: the story")
             self.assertLess(table, 800, f"{width} px: the money section's table")
             # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone); 17zb: 3,000, as
-            # that line names all three charts; 17ze: 3,200, for the line to the page for professionals (about 115 px)
-            # and the menu's Shop button on a line of its own (52 px)
-            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 3200, f"{width} px")
+            # that line names all three charts; 17ze1: 3,100, for the line to the page for professionals (113 px at 360 px)
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 3100, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
@@ -1041,8 +1040,7 @@ class InABrowser(unittest.TestCase):
         self.browser.open("/", width=390, height=844, scale=2, phone=True)
         rows = self.browser.js("[...new Set([...document.querySelectorAll('.site-header .logo, .site-nav a')]"
                                ".map(e => Math.round(e.getBoundingClientRect().top)))].length")
-        self.assertEqual(rows, 3, "the logo, then the three links, then the Shop button: 17ze, with For professionals in "
-                                  "the menu the button no longer fits beside the links on a phone")
+        self.assertEqual(rows, 2, "the logo on one row and the nav on the next")
 
     # 2, the header ------------------------------------------------------------------------------------------------
     def test_the_current_page_is_underlined_in_the_nav(self):

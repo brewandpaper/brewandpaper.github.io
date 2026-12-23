@@ -76,7 +76,7 @@ FUNERAL_PDF = "brew-and-paper_funeral-wishes-checklist.pdf"            # 17p: "c
 CELEBRANT = ("What a celebrant said",
              "I also encourage people to plan ahead, leaving all the information in one place, using a framework like "
              "that provided by Brew & Paper.",
-             "Felicity Harvest, funeral celebrant, East Sussex. We sent Felicity a copy to try.")
+             "Felicity Harvest, Humanist funeral celebrant, East Sussex. We sent Felicity a copy to try.")
 US_PAGE = "us/emergency-binder/index.html"
 EMAIL = "hello@brewandpaper.co.uk"                # 17d: the only email address anywhere in the site or the repo
 # 17v: but for HMRC's own public address for reporting phishing, in HQ's words on the State Pension tax guide only

@@ -589,6 +589,20 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .plan-sheet-day .plan-table th, .plan-sheet-day .plan-table td { height: 6.9mm; padding: 0; white-space: nowrap; }
   .plan-sheet-day .plan-box { width: 4.2mm; height: 4.2mm; border: 0.8pt solid #000; border-radius: 0; vertical-align: middle; }
 }
+/* 17ze1: the header on a phone (HQ's mock-up): the logo and the Shop button on one row, the three links together on the
+   next. The page's own order stays logo, links, button, so the keyboard and screen readers keep it: the menu's box steps
+   aside (display: contents) and `order` draws the button before the links, with an empty full-width item to end its row.
+   The text keeps its size. When it's enlarged and the button no longer fits beside the logo, it takes a row of its own */
+@media (max-width: 32.49rem) {
+  .header-row { gap: 0 var(--s1); padding: var(--s1) 0; }
+  .header-row::after { content: ""; order: 2; flex: 0 0 100%; }
+  .logo img { width: clamp(160px, 50vw, 190px); }
+  .site-nav { display: contents; }
+  .site-nav .button { order: 1; padding: 0 var(--s1); white-space: nowrap; }
+  .site-nav a:not(.button) { order: 3; }
+  .site-nav a:nth-child(-n + 2) { margin-right: var(--s2); }
+  .site-nav a:nth-child(3) { margin-right: auto; }
+}
 /* 17ze: the page for professionals. Two example covers side by side at every width; then a card for each edition, two
    across from 520 px, whose names, lines, prices and buttons line up across a row (subgrid) */
 .professionals { padding-top: var(--s3); }

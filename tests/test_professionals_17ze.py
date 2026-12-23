@@ -43,6 +43,10 @@ COVER_FILES = {
     "wide-logo-3x.webp": "c0f733dd70e8cd9a",
     "wide-logo.webp": "301c03dd8fedebfd",
 }
+# the logo, the three links and the Shop button, in the page's own order: where each is drawn, and how wide its words are
+BOXES = """[...document.querySelectorAll('.logo, .site-nav a')].map(e => { const r = e.getBoundingClientRect();
+    return {name: e.textContent.trim() || 'logo', left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+            width: r.width, height: r.height, words: e.scrollWidth, size: parseFloat(getComputedStyle(e).fontSize)}; })"""
 
 
 class Professionals(unittest.TestCase):
@@ -138,22 +142,87 @@ class Professionals(unittest.TestCase):
         self.assertTrue(answer.endswith("See our editions for professionals."), answer)
 
     def test_the_menu_on_a_phone(self):
-        """The three links share a line at 320, 360 and 390 px in the text size the menu has everywhere (16 px), nothing is
-        cut off, and the Shop button is under them; from 520 px the four are on one line."""
-        if not find_browser():
-            self.skipTest("no Chrome, Chromium or Edge on this computer, so the menu wasn't measured")
-        js = """[...document.querySelectorAll('.site-nav a')].map(e => { const r = e.getBoundingClientRect();
-                return [Math.round(r.top), r.right, parseFloat(getComputedStyle(e).fontSize)]; })"""
+        """17ze1: at 320, 360 and 390 px the Shop button shares the logo's line, at least 8 px clear of it, and the three
+        links share the line under them, in the text size the menu has everywhere (16 px): the header is 105 px tall and
+        nothing is cut off. From 520 px the menu's own four are on one line, as before."""
+        self.need_browser()
         with Browser(self.out) as browser:
-            for width in (320, 360, 390, 520):
+            for width in (320, 360, 390, 519, 520):
                 browser.open(ADDRESS, width=width, height=844, scale=2, phone=width < 520)
-                links = browser.js(js)
-                self.assertEqual(len({top for top, _, _ in links[:3]}), 1, f"{width} px: the links on one line")
-                self.assertEqual(links[3][0] > links[0][0], width < 520, f"{width} px: the button")
-                self.assertLessEqual(max(right for _, right, _ in links), width - 16, f"{width} px: nothing cut off")
-                self.assertEqual({size for _, _, size in links}, {16}, f"{width} px: the text isn't shrunk")
+                logo, *links, button = boxes = browser.js(BOXES)
+                self.assertEqual(len({b["top"] for b in links}), 1, f"{width} px: the links on one line")
+                self.assertEqual({b["size"] for b in (*links, button)}, {16}, f"{width} px: the text isn't shrunk")
+                self.assertGreaterEqual(min(b["height"] for b in boxes), 44, f"{width} px: tall enough to tap")
+                self.assertLessEqual(max(b["right"] for b in boxes), width - 16, f"{width} px: nothing cut off")
+                self.assertEqual(browser.js("document.documentElement.scrollWidth"), width)
+                height = browser.js("document.querySelector('.site-header').getBoundingClientRect().height")
+                if width < 520:
+                    self.assertEqual(button["top"], logo["top"], f"{width} px: the button on the logo's line")
+                    self.assertGreaterEqual(button["left"] - logo["right"], 8, f"{width} px: clear of the logo")
+                    self.assertGreaterEqual(links[0]["top"], logo["bottom"], f"{width} px: the links underneath")
+                    self.assertEqual(height, 105, f"{width} px")
+                else:
+                    self.assertEqual(button["top"], links[0]["top"], f"{width} px: the button beside the links")
+                    self.assertEqual(height, 129, f"{width} px")
                 tops = browser.js("[...document.querySelectorAll('.cover-pair img')].map(i => i.getBoundingClientRect().top)")
                 self.assertEqual(len(set(tops)), 1, f"{width} px: the covers side by side")
+
+    def test_the_menu_with_text_at_200_percent(self):
+        """17ze1: twice the text size, set the browser's way (which moves the breakpoint too) and as larger text alone:
+        nothing in the header overlaps or is cut off. The button may take a line of its own."""
+        self.need_browser()
+        with Browser(self.out) as browser:
+            for way in ("browser", "text"):
+                for width in (320, 360, 390, 519, 768, 1280):
+                    if way == "browser":
+                        browser.ws.call("Page.setFontSizes", fontSizes={"standard": 32})
+                    browser.open(ADDRESS, width=width, height=844, scale=1, phone=width < 520)
+                    if way == "text":
+                        browser.ws.call("Page.setFontSizes", fontSizes={"standard": 16})
+                        browser.js("document.documentElement.style.fontSize = '200%'")
+                    boxes, where = browser.js(BOXES), f"{way}, {width} px"
+                    self.assertEqual({b["size"] for b in boxes[1:]}, {32}, f"{where}: the text did double")
+                    for n, a in enumerate(boxes):
+                        self.assertGreaterEqual(a["left"], 0, where)
+                        self.assertLessEqual(a["right"], width, f"{where}: {a['name']} is cut off")
+                        self.assertLessEqual(a["words"], a["width"] + 1, f"{where}: {a['name']}'s words fit its box")
+                        for b in boxes[n + 1:]:
+                            apart = (a["right"] <= b["left"] or b["right"] <= a["left"]
+                                     or a["bottom"] <= b["top"] or b["bottom"] <= a["top"])
+                            self.assertTrue(apart, f"{where}: {a['name']} and {b['name']} overlap")
+
+    def test_the_menus_order_for_the_keyboard_and_screen_readers(self):
+        """17ze1: drawn above the links on a phone, the button still comes last for the Tab key and for a screen reader;
+        each stop shows its focus outline, whole, and the menu is still announced as the navigation called Main."""
+        self.need_browser()
+        order = ["Brew & Paper, home", "Guides", "For professionals", "About", "Shop on Etsy"]
+        with Browser(self.out) as browser:
+            browser.open(ADDRESS, width=320, height=844, scale=1, phone=True)
+            stops = []
+            for _ in range(6):
+                for kind in ("rawKeyDown", "keyUp"):
+                    browser.ws.call("Input.dispatchKeyEvent", type=kind, key="Tab", code="Tab", windowsVirtualKeyCode=9)
+                stops.append(browser.js("""(() => { const e = document.activeElement, s = getComputedStyle(e),
+                    r = e.getBoundingClientRect(), out = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+                    return [e.querySelector('img')?.alt || e.textContent.trim(), s.outlineStyle, parseFloat(s.outlineWidth),
+                            r.left - out >= 0 && r.top - out >= 0 && r.right + out <= innerWidth]; })()"""))
+            self.assertEqual([name for name, *_ in stops], ["Skip to the content", *order])
+            for name, style, thick, whole in stops[1:]:
+                self.assertNotEqual(style, "none", name)
+                self.assertGreaterEqual(thick, 2, name)
+                self.assertTrue(whole, f"{name}: the outline is cut off")
+            browser.ws.call("Accessibility.enable")
+            nodes = [n for n in browser.ws.call("Accessibility.getFullAXTree")["nodes"] if not n.get("ignored")]
+            read = [(n["role"]["value"], n.get("name", {}).get("value")) for n in nodes]
+            self.assertIn(("navigation", "Main"), read)
+            tree = {n["nodeId"]: n for n in nodes}
+            menu = next(n for n in nodes if n["role"]["value"] == "navigation" and n["name"]["value"] == "Main")
+            self.assertEqual([tree[c]["name"]["value"] for c in menu["childIds"]
+                              if c in tree and tree[c]["role"]["value"] == "link"], order[1:])
+
+    def need_browser(self):
+        if not find_browser():
+            self.skipTest("no Chrome, Chromium or Edge on this computer, so the menu wasn't measured")
 
 
 if __name__ == "__main__":

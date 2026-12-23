@@ -2,6 +2,12 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 23 December 2026: the menu on phones, and Felicity's credit (prompt 17ze1)
+
+- On a phone, Shop on Etsy sits beside the logo and the three links share the line under them, so the header is 105 px
+  tall (it was 181). From 520 px wide nothing changes.
+- Felicity Harvest's credit says "Humanist funeral celebrant", as our Etsy listings do.
+
 ## 23 December 2026: a page for professionals (prompt 17ze)
 
 - New page: For professionals, for people who give the If Anything Happens File to their clients. Two example covers with
