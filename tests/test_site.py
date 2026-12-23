@@ -43,6 +43,7 @@ DIGIT_FONTS = ["/assets/fonts/arimo-digits-400.woff2", "/assets/fonts/arimo-digi
 PRINT_TIP = "Or print this whole page: use Print in your browser's menu."               # 17n: every guide's
 PICTURE_BYTES = {"card": 7_000, "card-2x": 16_000, "card-3x": 30_000,                      # tools/prepare_assets.py
                  "hero": 30_000, "hero-2x": 64_000, "hero-3x": 110_000}                    # 17l: a 3x of each
+LARGER_3X = {"savings-challenge-tracker": 45_000}       # 17zd: its small figures were fuzzy in 30 KB
 EW_PAGE = "getting-your-affairs-in-order/index.html"     # 17c: was if-anything-happens-file/
 SAVINGS_PAGE = "savings-challenges/index.html"          # 17h
 DEBT_PAGE = "debt-snowball-vs-avalanche/index.html"      # 17h
@@ -976,12 +977,15 @@ class Built(unittest.TestCase):
             self.assertLessEqual(total, 300 * 1024, f"{name}: {total:,} bytes")
         first, whole = (page_weight(self.out, "index.html", first_screen=screen) for screen in (True, False))
         cards = len(self.site.products)
-        self.assertLessEqual(whole, first + cards * PICTURE_BYTES["card-3x"], f"the home page, read to its end: {whole:,}")
+        extra = sum(limit - PICTURE_BYTES["card-3x"] for limit in LARGER_3X.values())                     # 17zd
+        self.assertLessEqual(whole, first + cards * PICTURE_BYTES["card-3x"] + extra,
+                             f"the home page, read to its end: {whole:,}")
         img = self.out / "assets" / "img"
         for key in self.site.products:
             self.assertLessEqual((img / "cards" / f"{key}.webp").stat().st_size, PICTURE_BYTES["card"], key)
             self.assertLessEqual((img / "cards" / f"{key}-2x.webp").stat().st_size, PICTURE_BYTES["card-2x"], key)
-            self.assertLessEqual((img / "cards" / f"{key}-3x.webp").stat().st_size, PICTURE_BYTES["card-3x"], key)
+            self.assertLessEqual((img / "cards" / f"{key}-3x.webp").stat().st_size,
+                                 LARGER_3X.get(key, PICTURE_BYTES["card-3x"]), key)
         self.assertLessEqual((img / "hero.webp").stat().st_size, PICTURE_BYTES["hero"])
         self.assertLessEqual((img / "hero-2x.webp").stat().st_size, PICTURE_BYTES["hero-2x"])
         self.assertLessEqual((img / "hero-3x.webp").stat().st_size, PICTURE_BYTES["hero-3x"])
@@ -1161,7 +1165,8 @@ class Built(unittest.TestCase):
         """17f sections 2 and 3: the Simple Budget straight after the Money Kit, with its UK edition's button and its
         other edition in the "Also:" line; the Book Tracker last in Home and family, with the listing's mulberry band
         and no guide. Their pictures are cut from screenshots of the products themselves. 17l: the Simple Budget's is
-        its listing's own tablet and phone on the wooden table, and the Book Tracker's a clean render on a device."""
+        its listing's own tablet and phone on the wooden table, and the Book Tracker's a clean render on a device. 17zd:
+        the Simple Budget's is HQ's own card picture."""
         raw = self.raw["index.html"]
         order = [key for key, p in self.site.products.items() if p["family"] == "money"]
         self.assertEqual(order[:2], ["money-kit", "simple-budget"])
@@ -1191,9 +1196,38 @@ class Built(unittest.TestCase):
                          ["https://brewandpaper.etsy.com/listing/4631738662"])
         self.assertNotIn("card-guide", books, "no guide, like the Emergency Information Card")
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
-        self.assertIn('"simple-budget": "simple-budget/listing/standard/bp_sb_img1_hero_v1.jpg",', tool)
+        self.assertIn('"simple-budget": ("website-cards/website-card_simple-budget_2026-12-23.png", 30_000),', tool)
         self.assertIn('"book-tracker": ("website-screens/books-dashboard-tablet.png", "website-screens/books-library-'
                       'phone.png"),', tool)
+
+    # 17zd: three cards with HQ's own pictures, and two facts ---------------------------------------------------------
+    def test_three_money_cards_have_their_new_pictures_and_words(self):
+        """17zd section 1: pictures already in a card's shape, used whole, each with HQ's words, on every page that
+        shows the card."""
+        tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
+        table = tool[tool.index("CARD_SHAPED = {"):tool.index("CARD = (280, 210)")]
+        self.assertEqual(re.findall(r'"([\w-]+)": \("website-cards/website-card_\1_2026-12-23\.png", ([\d_]+)\)', table),
+                         [("money-kit", "30_000"), ("savings-challenge-tracker", "45_000"), ("simple-budget", "30_000")])
+        for key, alt in {
+                "money-kit": "The Money Kit's left to spend figure, £338.90, above its chart of money in and money out.",
+                "savings-challenge-tracker": "Three of the tracker's savings challenges, partly filled in: 52-week, 100 "
+                                             "envelopes and penny a day.",
+                "simple-budget": "The Simple Budget's left to spend figure, £617.26, above its spending table."}.items():
+            self.assertEqual(self.site.products[key]["alt"], alt)
+            shown = [a["alt"] for page in self.pages.values() for tag, a in page.tags
+                     if tag == "img" and a["src"] == f"/assets/img/cards/{key}.webp"]
+            self.assertGreaterEqual(len(shown), 2, f"{key}: on the home page and a guide")
+            self.assertEqual(set(shown), {alt}, key)
+
+    def test_the_files_page_count_and_the_money_kits_month(self):
+        """17zd section 2: the England and Wales file has 44 pages since its version 1.2 (the US edition, 42), and the
+        Money Kit's left to spend is for the month, so its card doesn't say each week."""
+        self.assertIn("already laid out: 44 pages to type into", self.raw["getting-your-affairs-in-order/index.html"])
+        for path, text in self.all_text_files():
+            self.assertNotIn("41 pages", text, path.relative_to(self.out))
+            self.assertNotIn("left to spend each week", text.replace("&#x27;", "'"), path.relative_to(self.out))
+        self.assertEqual(self.site.products["money-kit"]["outcome"],
+                         "Know what's left to spend, with a 15-minute check-in on a Sunday.")
 
     # 17g: Google's verification file, and the Simple Budget on the money guide -----------------------------------
     def test_googles_verification_file_is_served_exactly_as_written(self):

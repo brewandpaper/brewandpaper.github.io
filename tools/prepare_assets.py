@@ -9,13 +9,15 @@ standard library.
 
 The second form (prompt 17e) is for a new product: add its main listing image to PICTURES below (or, for a
 spreadsheet or PDF file whose listing picture isn't on the wooden table, its clean renders to SCREENS or
-PAGES_ON_TABLE, 17l), and `--only` makes that card's pictures and leaves every other file as it is.
+PAGES_ON_TABLE, 17l; or a picture HQ has already made in a card's shape to CARD_SHAPED, 17zd), and `--only` makes that
+card's pictures and leaves every other file as it is.
 
 Writes into assets/:
 - img/cards/<key>.webp, <key>-2x.webp and <key>-3x.webp: each product's card picture (prompt 17d; 17l, the 3x file).
   It is the preview part of the product's main listing image, the pages or screens, without the coloured band and its
   headline, as a 4:3 picture 280 px wide and again at 560 and 840 px for sharp screens. One look for each kind of
-  product (17l): a spreadsheet on a tablet and a phone on the wooden table, a PDF file's pages on the wooden table, a
+  product (17l): a spreadsheet on a tablet and a phone on the wooden table (17zd: or, for the three in CARD_SHAPED,
+  its own figures large on slate blue, as on its new listing picture), a PDF file's pages on the wooden table, a
   printable's illustrated pages fanned on cream. A spreadsheet in SCREENS or a PDF file in PAGES_ON_TABLE is put on
   the table here, from clean renders (tools/render_screens.py);
 - img/hero.webp, hero-2x.webp and hero-3x.webp: the home page's picture, drawn here from real renders: the What
@@ -48,18 +50,12 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 MAIN = "etsy-shop/main-images_2026-11-23"
-# each product's main listing image (the first picture on its listing, the newest version of it). The Money Kit's is
-# the US and Global edition's: the UK edition's has a "UK edition" badge over its preview, and the card is for both.
-# 17l: the Simple Budget's is the $, £ or € edition's for the same reason; it was cut from a screenshot (17f), and its
-# listing picture is already the spreadsheets' look
+# each product's main listing image (the first picture on its listing, the newest version of it)
 PICTURES = {
     "if-anything-happens-file": f"{MAIN}/bp_iahf_img1_hero_v3.jpg",
     "register-and-file-set": f"{MAIN}/bp_bundle_img1_hero_v3.jpg",
     "emergency-information-card": "emergency-card/listing/bp_ecard_img1_hero_v1.png",
     "medication-tracker": "medication-tracker/listing/bp_med_img1_hero_v1.png",
-    "money-kit": f"{MAIN}/bp_moneykit_img1_hero_v4.jpg",
-    "simple-budget": "simple-budget/listing/standard/bp_sb_img1_hero_v1.jpg",
-    "savings-challenge-tracker": f"{MAIN}/bp_tracker_img1_hero_v4.jpg",
     "debt-payoff-tracker": "debt-tracker/listing/bp_debt_img1_hero_v1.png",
     "savings-challenge-pack": "savings-pack/listing/bp_pack_img1_hero_v4.png",
     "debt-payoff-colouring-pack": "debt-pack/listing/bp_debtpack_img1_hero_v1.png",
@@ -86,6 +82,13 @@ PAGES_ON_TABLE = {
     "later-life-move-planner": ("later-life-move/pages/later-life-move_open-this-first.png",
                                 "later-life-move/pages/later-life-move_cover.png",
                                 "later-life-move/pages/later-life-move_example_room-by-room.png"),
+}
+# 17zd: a picture already in a card's shape (4:3, with no band or headline), used whole: its file, and the most bytes its
+# 3x file may take. The tracker's penny a day figures are fuzzy in 30 KB, so its 3x file may take 45 KB
+CARD_SHAPED = {
+    "money-kit": ("website-cards/website-card_money-kit_2026-12-23.png", 30_000),
+    "savings-challenge-tracker": ("website-cards/website-card_savings-challenge-tracker_2026-12-23.png", 45_000),
+    "simple-budget": ("website-cards/website-card_simple-budget_2026-12-23.png", 30_000),
 }
 CARD = (280, 210)                    # 4:3, the width of a card when four sit side by side
 SCALES = (1, 2, 3)                   # 17l: and two and three times each way, so a phone's sharp screen gets a sharp one
@@ -137,9 +140,18 @@ def card(image: Image.Image, folder: Path, key: str) -> list[int]:
     return card_files(image.crop((left, 0, left + width, top)), folder, key)
 
 
-def card_files(preview: Image.Image, folder: Path, key: str) -> list[int]:
+def whole_card(images: Path, folder: Path, key: str) -> list[int]:
+    """A picture already in a card's shape, whole (17zd)."""
+    source, largest = CARD_SHAPED[key]
+    image = Image.open(images / source).convert("RGB")
+    if image.width * CARD[1] != image.height * CARD[0]:
+        raise ValueError(f"{source} is {image.size}, not 4:3")
+    return card_files(image, folder, key, largest)
+
+
+def card_files(preview: Image.Image, folder: Path, key: str, largest: int = CARD_3X_BYTES) -> list[int]:
     """The card's picture at 1x, 2x and 3x (17l), each squeezed to its own size."""
-    limits = dict(zip(SCALES, (CARD_BYTES, CARD_2X_BYTES, CARD_3X_BYTES)))
+    limits = dict(zip(SCALES, (CARD_BYTES, CARD_2X_BYTES, largest)))
     return [squeeze(preview.resize((CARD[0] * k, CARD[1] * k), Image.LANCZOS),
                     folder / f"{key}{'' if k == 1 else f'-{k}x'}.webp", limits[k]) for k in SCALES]
 
@@ -311,7 +323,7 @@ def main() -> None:
     parser.add_argument("--brand", type=Path)
     parser.add_argument("--pages", type=Path,
                         help="the folder of the If Anything Happens File's page previews (file_p01.png, file_p02.png)")
-    keys = sorted(PICTURES | SCREENS | PAGES_ON_TABLE)
+    keys = sorted(PICTURES | SCREENS | PAGES_ON_TABLE | CARD_SHAPED)
     parser.add_argument("--only", nargs="+", metavar="KEY", choices=keys,
                         help="make these products' card pictures and nothing else")
     parser.add_argument("--videos", action="store_true", help="make the walkthrough videos' covers and nothing else")
@@ -321,13 +333,14 @@ def main() -> None:
     cards = ASSETS / "img" / "cards"
 
     def make(key: str) -> None:
-        if key in SCREENS:
-            image = devices(args.images, key)
+        if key in CARD_SHAPED:
+            sizes = whole_card(args.images, cards, key)
+        elif key in SCREENS:
+            sizes = card(devices(args.images, key), cards, key)
         elif key in PAGES_ON_TABLE:
-            image = pages_on_table(args.images, key)
+            sizes = card(pages_on_table(args.images, key), cards, key)
         else:
-            image = Image.open(args.images / PICTURES[key])
-        sizes = card(image, cards, key)
+            sizes = card(Image.open(args.images / PICTURES[key]), cards, key)
         print(f"{key}: {', '.join(f'{s:,}' for s in sizes)} bytes")
 
     def heroes() -> None:

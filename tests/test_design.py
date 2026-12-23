@@ -1281,7 +1281,8 @@ class InABrowser(unittest.TestCase):
                 asked = [p for p in browser.fetched() if p != "/favicon.ico"]
                 self.assertEqual(len(asked), len(set(asked)), f"{name}: nothing is fetched twice")
                 each = {"-3x": 30_000, "-2x": 16_000, "": 7_000}[suffix]
-                self.assertLessEqual(weight(asked), weight(first) + len(cards) * each, name)
+                extra = 15_000 if suffix == "-3x" else 0            # 17zd: the Savings Challenge Tracker's 3x, 45 KB
+                self.assertLessEqual(weight(asked), weight(first) + len(cards) * each + extra, name)
 
     # 5 and 6 --------------------------------------------------------------------------------------------------------
     def test_a_tick_box_ticks_when_its_line_is_tapped(self):

@@ -72,9 +72,9 @@
       "kicker": "Budget spreadsheet",
       "family": "money",
       "colour": "slate",
-      "outcome": "Know what's left to spend each week, with a 15-minute check-in on a Sunday.",
+      "outcome": "Know what's left to spend, with a 15-minute check-in on a Sunday.",
       "format": "Spreadsheet for Excel and Google Sheets · UK edition, and US and Global edition",
-      "alt": "The Money Kit's This month tab on a tablet, with its Log on a phone beside it.",
+      "alt": "The Money Kit's left to spend figure, £338.90, above its chart of money in and money out.",
       "guide": "/money/",
       "links": [
         {"key": "money-kit-uk", "label": "See the UK edition on Etsy"},
@@ -89,7 +89,7 @@
       "colour": "slate",
       "outcome": "One page that shows what's left to spend this month, with no jargon.",
       "format": "Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € edition",
-      "alt": "The Simple Budget's This month page on a tablet, with its Log on a phone beside it.",
+      "alt": "The Simple Budget's left to spend figure, £617.26, above its spending table.",
       "guide": "/money/",
       "links": [
         {"key": "simple-budget-uk", "label": "See the UK edition on Etsy"},
@@ -104,7 +104,7 @@
       "colour": "slate",
       "outcome": "Six savings challenges that fill themselves in as you save.",
       "format": "Spreadsheet for Excel and Google Sheets",
-      "alt": "The Savings Challenge Tracker's Challenges tab on a tablet and a phone.",
+      "alt": "Three of the tracker's savings challenges, partly filled in: 52-week, 100 envelopes and penny a day.",
       "guide": "/savings-challenges/",
       "links": [
         {"key": "savings-challenge-tracker", "label": "See it on Etsy"}

@@ -2,6 +2,13 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 23 December 2026: three new card pictures, and two facts (prompt 17zd)
+
+- The Money Kit's, the Simple Budget's and the Savings Challenge Tracker's cards have new pictures, with the products'
+  own figures large enough to read, to match their new listing pictures on Etsy.
+- Getting your affairs in order: the If Anything Happens File is 44 pages, not 41.
+- The Money Kit's card no longer says its left to spend figure is for each week: it's for the month.
+
 ## 22 December 2026: dates in the 1p weekly table, and "calculator" in the titles (prompt 17zc)
 
 - The 1p challenge's weekly table says when each week starts in 2027.

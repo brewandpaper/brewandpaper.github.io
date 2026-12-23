@@ -63,7 +63,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   3. its pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py` where that picture is
      already the right kind (17l: a spreadsheet on a device on the wooden table, a PDF's pages on the table, or a
      printable's illustrated fan), or else a spreadsheet's clean renders to `SCREENS` (on the tablet and phone of
-     the debt tracker's picture) or a PDF's pages to `PAGES_ON_TABLE` (on the If Anything Happens File's table),
+     the debt tracker's picture) or a PDF's pages to `PAGES_ON_TABLE` (on the If Anything Happens File's table), or
+     a picture HQ has already made in a card's shape, 4:3 with no headline, to `CARD_SHAPED` (17zd: used whole),
      and run `python tools/prepare_assets.py --images … --only <key>`. `tools/render_screens.py` makes the clean
      renders, from the product repo's built filled examples.
 
@@ -121,7 +122,9 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   page's. `tools/prepare_assets.py --images … --brand … --pages …` makes the pictures (it needs Pillow; the build
   doesn't): each card's is the preview part of its main listing image, without the headline band (or, for a product
   in `SCREENS` or `PAGES_ON_TABLE`, clean renders put into one of those photos), cut to 4:3 at 280 px wide with
-  files at twice and three times the size (`<key>.webp`, `<key>-2x.webp` and, 17l, `<key>-3x.webp`); the home
+  files at twice and three times the size (`<key>.webp`, `<key>-2x.webp` and, 17l, `<key>-3x.webp`). 17zd: the
+  Money Kit's, the Simple Budget's and the Savings Challenge Tracker's aren't a tablet and phone on the table but the
+  product's own figures, large on slate blue, as on their new listing pictures (`CARD_SHAPED`). The home
   page's is put together in code from a clean render of the register's Summary and real pages of the file, with no
   words added, at 1x, 2x and 3x. `--hero` also makes `assets/og-home.png`, the home page's share picture.
 - `assets/fonts/`: the brand's fonts, served from this site: Fraunces for headings and Atkinson Hyperlegible for
@@ -186,8 +189,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   is a 2:1 strip from its top-left corner (17f), so a phone's page is shorter; wider, it's the whole 4:3 picture.
 - Every page weighs 300 KB or less with its fonts and the heaviest pictures a screen could ask for. The home page
   is held to that for what loads before any scrolling: it has a picture for every product, each loads only as it's
-  scrolled to, and each is held to its own size (16 KB at most; 17l: 30 KB for a phone's 3x file), so the whole page
-  grows by one picture a product.
+  scrolled to, and each is held to its own size (16 KB at most; 17l: 30 KB for a phone's 3x file; 17zd: 45 KB for the
+  Savings Challenge Tracker's, whose small figures were fuzzy in 30), so the whole page grows by one picture a product.
 - Every word's colour meets WCAG AA (4.5 to 1, or 3 to 1 for large text) against what it really sits on, measured
   in the headless browser on every page (17l).
 
