@@ -1,0 +1,62 @@
+{
+  "path": "/for-professionals/",
+  "lang": "en-GB",
+  "title": "End of life planner for your clients | Brew & Paper",
+  "description": "A calm, fillable file your clients can finish at home, with your name on the cover. For organisers, doulas, celebrants, will writers and funeral directors.",
+  "updated": "2026-12-23",
+  "eyebrow": "For professionals",
+  "h1": "A calm file to give your clients, with your name on the cover",
+  "answer": "The If Anything Happens File is a fillable PDF that helps people write down what their family would need: who to call, what exists, where the paperwork is and what they'd like. You can give it to your clients as it is, with your name typed on the cover, or we can make an edition with your name and logo printed there.",
+  "link_line": "Help people put their affairs in order for a living? See our [editions for professionals](/for-professionals/).",
+  "covers": {
+    "caption": "Two example covers. The practices are made up.",
+    "pictures": [
+      {"file": "wide-logo", "alt": "An example cover of the If Anything Happens File, with a wide navy logo reading Example Will Writers under the words Provided by, and a contact line below it."},
+      {"file": "name-only", "alt": "An example cover of the If Anything Happens File with no logo: the words Your Practice Name in bold under Provided by, and a contact line below them."}
+    ]
+  },
+  "share": {
+    "picture": "/assets/og-for-professionals.png",
+    "alt": "Two example covers of the If Anything Happens File, one with a logo and one with a name alone, beside the Brew & Paper logo."
+  },
+  "which": {
+    "h2": "Which one suits you?",
+    "button": "See it on Etsy",
+    "editions": [
+      {"key": "iahf-ew-own-name-25", "colour": "brown", "name": "Your name and logo, up to 25 households", "line": "We print your practice name, logo and a contact line on the cover, normally within 3 working days."},
+      {"key": "iahf-ew-own-name-100", "colour": "brown", "name": "Your name and logo, up to 100 households", "line": "The same, for busier practices."},
+      {"key": "iahf-ew-professional", "colour": "brown", "name": "Professional licence, up to 25 households", "line": "An instant download. Type your name in the “Provided by” box yourself."},
+      {"key": "later-life-move-planner-professional", "colour": "teal", "name": "Later-Life Move Planner, professional licence, up to 25 households", "line": "A room-by-room plan for a move to a smaller home or a care home."}
+    ]
+  },
+  "how": {
+    "h2": "How your own edition is made",
+    "steps": [
+      "Order on Etsy and tell us your practice name exactly as it should appear. Add a contact line and upload your logo if you'd like them.",
+      "We make your cover and message you a picture of it to check.",
+      "Say it's right, or tell us what to change.",
+      "Your files are then in your Etsy Purchases, normally within 3 working days of your order."
+    ]
+  },
+  "what": {
+    "h2": "What your clients get",
+    "list": [
+      "45 A4 pages, to type into or print, in four short sittings",
+      "One page for the family to open first",
+      "Lasting powers of attorney, care and funeral wishes, and where things are kept",
+      "No passwords, PINs or full account numbers, ever",
+      "Written for England and Wales. It isn't a will and has no legal force"
+    ]
+  },
+  "quote_from": "/getting-your-affairs-in-order/",
+  "faq": [
+    {"q": "Can I give it to clients I'm charging?", "a": "Yes. The licence covers up to 25 or up to 100 client households, in person, online or at a workshop, paid or unpaid. It isn't for resale or for posting publicly."},
+    {"q": "Does the licence run out?", "a": "No. It lasts until you've used your households."},
+    {"q": "Can I use it across my team?", "a": "Yes. One licence covers your business: you and anyone who works with you."},
+    {"q": "I don't have a logo. Does that matter?", "a": "No. The cover works with your name alone."},
+    {"q": "Can I see my cover before I decide?", "a": "Yes. [Message us on Etsy](etsy:shop) with your practice name and we'll send you a picture of a sample."},
+    {"q": "Do you see what my clients write?", "a": "No. Each copy is a file on their own device or on paper. We never see it."},
+    {"q": "Do you have an edition for Scotland or Northern Ireland?", "a": "Not yet. The rules on wills and powers of attorney are different there. The What Exists Register works anywhere in the UK."}
+  ],
+  "closing": "For anything else, [message us on Etsy](etsy:shop)."
+}

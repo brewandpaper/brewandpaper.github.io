@@ -2,6 +2,15 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 23 December 2026: a page for professionals (prompt 17ze)
+
+- New page: For professionals, for people who give the If Anything Happens File to their clients. Two example covers with
+  made-up practices, the four professional editions with their prices and links, how an edition with a practice's own
+  name is made, and seven questions and answers.
+- It's in the main menu and the footer of every page, and linked from the home page, from Getting your affairs in order,
+  from the funeral wishes checklist and from Moving home in later life.
+- On a phone the menu's Shop on Etsy button is now on a line of its own, under the three links.
+
 ## 23 December 2026: three new card pictures, and two facts (prompt 17zd)
 
 - The Money Kit's, the Simple Budget's and the Savings Challenge Tracker's cards have new pictures, with the products'

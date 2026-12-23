@@ -72,8 +72,9 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `SECTIONS` in `tests/test_design.py`, and build.
 - `content/prices.json`: each home page section's "From" price (17l), the lowest in the section, with "UK prices, as
   shown on Etsy." under the first. HQ updates these if prices change; the lowest price in each section must stay
-  true. They're the only prices on the site, with one more since 17q: under `products`, the Savings Challenge
-  Tracker's, shown as "From …" on the free chart's page. It's the launch price, £3.49 until 31 January 2027; change
+  true. They're the only prices on the site, with a few more under `products`: since 17ze, the four editions' on the
+  page for professionals, each shown exactly as it is there, and since 17q the Savings Challenge Tracker's, shown as
+  "From …" on the free chart's page. It's the launch price, £3.49 until 31 January 2027; change
   it here when the listing's price changes.
 - `assets/charts/` (17q, 17r): the free savings charts for 2027, one fillable page each in two editions (A4 in
   pounds, US Letter in dollars): the 52-week chart, its reverse, and the 1p chart (the US one titled "365-Day Penny
@@ -87,6 +88,12 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `assets/img/charts/`, small pictures of the three charts made by the same script, for the savings guide's "Free
   savings charts to print" (the guide's `free_charts`).
   17zc: "Moving the savings pages to 2028", at the end of this file, lists what to change in November 2027.
+- `content/pages/for-professionals.json` (17ze): the page for people who give our files to their clients. Its cards'
+  prices are in `content/prices.json`, and its quote is read from the guide named in `quote_from`, so the two can't
+  differ. `link_line` is the line that leads to it from the home page and from each guide whose `help` has
+  `"professionals": true`. Its two covers (`assets/img/covers/`) and its share picture are made by
+  `tools/prepare_assets.py --images … --brand … --covers`; the practices on them are made up, and a real practice's
+  cover, name or logo is never used.
 - `assets/savings-calculator.js` (17zb): the savings challenge calculator on the 1p and 52-week pages (their JSON's
   `calculator`), the site's third script, under the debt calculator's policy: it saves and sends nothing. Dates are
   whole days counted in UTC, so the clocks changing can't skip or repeat one; only "today" is the reader's own. "Print
@@ -142,8 +149,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 
 ## Rules
 
-- No cookies, no prices but the three "From" lines (17l), no ratings or testimonials, and no requests to anyone
-  else's server (the fonts are our own files) but one: Cloudflare Web Analytics' beacon (17m), exactly as Cloudflare
+- No cookies, no prices but the three "From" lines (17l) and those under `products` in `content/prices.json`,
+  no ratings or testimonials, and no requests to anyone else's server (the fonts are our own files) but one: Cloudflare Web Analytics' beacon (17m), exactly as Cloudflare
   gave it, just before `</body>` in `templates/base.html`, so every page has it once. It counts visits without cookies
   and stores nothing on the visitor's device; its token is public by design. No other script from anywhere else. Our
   own JavaScript is the debt calculator (17j), on `/debt-snowball-vs-avalanche/` only, and since then the Making Tax

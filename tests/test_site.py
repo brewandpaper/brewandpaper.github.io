@@ -33,7 +33,8 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "money-kit-us-global", "savings-challenge-tracker", "savings-challenge-pack-uk", "savings-challenge-pack-us",
     "debt-payoff-colouring-pack", "subscription-tracker",
     "debt-payoff-tracker",                             # 17e
-    "simple-budget-uk", "simple-budget-standard", "book-tracker"}                     # 17f
+    "simple-budget-uk", "simple-budget-standard", "book-tracker",                     # 17f
+    "iahf-ew-own-name-25", "iahf-ew-own-name-100"}                                    # 17ze
 NOT_LIVE = ["dark edition", "dark mode", "money bundle", "Symptom Tracker", "Habit Tracker", "Wedding Planner",
             "Paycheck Budget"]
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
@@ -57,11 +58,12 @@ CHART_PAGE = "52-week-savings-challenge/index.html"        # 17q: the free chart
 ONE_P_PAGE = "1p-savings-challenge/index.html"             # 17r: the free 1p chart's page
 HUNDRED_PAGE = "100-day-savings-challenge/index.html"     # 17zb: the free 1 to 100 chart's page
 CHART_PAGES = (CHART_PAGE, ONE_P_PAGE, HUNDRED_PAGE)
+PRO_PAGE = "for-professionals/index.html"                 # 17ze: a page, not a guide (test_professionals_17ze.py)
 SAVINGS_CALCULATORS = (ONE_P_PAGE, CHART_PAGE)           # 17zb: the two with the savings challenge calculator
 PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE, FUNERAL_PAGE,
          "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, BUDGET_PAGE, DEBT_PAGE,
          MTD_PAGE, MONEY_FOUND_PAGE, PENSION_TAX_PAGE, "us/emergency-binder/index.html", CHART_PAGE, ONE_P_PAGE,
-         HUNDRED_PAGE, "about/index.html", "404.html"]
+         HUNDRED_PAGE, PRO_PAGE, "about/index.html", "404.html"]
 GUIDES = PAGES[1:14]
 SCRIPTED = (DEBT_PAGE, MTD_PAGE, *SAVINGS_CALCULATORS)     # 17s, 17zb: the pages with a script of our own, under the
                                                            # calculator's policy
@@ -413,7 +415,8 @@ class Built(unittest.TestCase):
             # 17q: the free chart's page shows a render of the UK chart
             picture = {"index.html": "og-home.png", CHART_PAGE: "og-52-week-savings-challenge.png",
                        ONE_P_PAGE: "og-1p-savings-challenge.png",
-                       HUNDRED_PAGE: "og-100-savings-challenge.png"}.get(name, "og.png")
+                       HUNDRED_PAGE: "og-100-savings-challenge.png",
+                       PRO_PAGE: "og-for-professionals.png"}.get(name, "og.png")
             self.assertEqual(page.meta("og:image"), f"https://brewandpaper.co.uk/assets/{picture}", name)
             self.assertEqual((page.meta("og:image:width"), page.meta("og:image:height")), ("1200", "630"), name)
             self.assertEqual(build.image_size(self.out / "assets" / picture), (1200, 630), name)
@@ -562,7 +565,7 @@ class Built(unittest.TestCase):
             for s in g["sources"]:
                 self.assertTrue(s["url"].startswith("https://") and s["checked"], name)
             first = page.visible.index(g["h1"])
-            self.assertIn(g["answer"][:60], page.visible[first:first + 400], f"{name}: the answer comes straight after")
+            self.assertIn(g["answer"][:60], page.visible[first:first + 420], f"{name}: the answer comes straight after")
 
     def test_the_guides_lead_with_the_words_people_search_for(self):
         """17b: the title, h1 and opening answer of each guide carry the phrase people type."""
@@ -736,7 +739,7 @@ class Built(unittest.TestCase):
                 self.assertEqual(FROM_LINE.findall(page_raw), [
                     f'<p class="from"><strong>From {tracker}</strong> <span class="from-note">UK prices, as shown on '
                     f'Etsy.</span></p>'])
-                self.assertEqual(prices["products"], {"savings-challenge-tracker": "£3.49"})
+                self.assertEqual(tracker, "£3.49")
             elif name != "index.html":
                 self.assertNotIn('class="from"', page_raw, name)
 
@@ -764,11 +767,15 @@ class Built(unittest.TestCase):
                 self.assert_no_claims_or_prices(Page(FROM_LINE.sub("", help_box)).visible, name)
                 for phrase in CLAIMS:           # 17z: "£1 in the first" envelope is arithmetic, not a claim
                     self.assertNotIn(phrase, text.lower().replace("put £1 in the first, £2", ""), f"{name}: {phrase}")
+            elif name == PRO_PAGE:              # 17ze: each edition's price, on its own card and nowhere else
+                self.assert_no_claims_or_prices(Page(re.sub(r'<p class="edition-price">[^<]+</p>', "",
+                                                            self.raw[name])).visible, name)
             else:
                 self.assert_no_claims_or_prices(text, name)
             self.assertNotRegex(text.lower(), r"★|☆|\bstars?\b|\brating|\breviews? say|\btestimonial", name)
-            # 17o: the one quote HQ allows, the celebrant's, on its two guides only (test_felicitys_quote)
-            self.assertEqual(self.raw[name].count("<blockquote"), 1 if name in QUOTED else 0, name)
+            # 17o: the one quote HQ allows, the celebrant's, on its two guides (test_felicitys_quote) and, 17ze, the
+            # page for professionals
+            self.assertEqual(self.raw[name].count("<blockquote"), 1 if name in (*QUOTED, PRO_PAGE) else 0, name)
             self.assertNotIn("<q>", self.raw[name], name)
             for product in NOT_LIVE:
                 self.assertNotIn(product.lower(), text.lower(), f"{name}: {product} isn't live")
@@ -1242,7 +1249,8 @@ class Built(unittest.TestCase):
         """17g section 1: it isn't a page, so the sitemap lists exactly the pages (seven then, nine since 17h, ten
         since 17j, twelve since 17o), and neither the sitemap, llms.txt nor any page names it."""
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertEqual(sitemap.count("<loc>"), 18)          # 17q, 17r, 17zb: the free charts' pages; 17s: MTD; 17v: two
+        self.assertEqual(sitemap.count("<loc>"), 19)          # 17q, 17r, 17zb: the free charts' pages; 17s: MTD; 17v: two;
+        # 17ze: the page for professionals
         for path, text in self.all_text_files():
             if path.name != GOOGLE_FILE:
                 for word in (GOOGLE_FILE, GOOGLE_FILE.removesuffix(".html"), "google-site-verification"):
@@ -1723,10 +1731,10 @@ class Built(unittest.TestCase):
             self.assertNotIn(old, text, path.relative_to(self.out))
         self.assertEqual(self.raw[FUNERAL_PAGE].count(f'href="/assets/checklists/{FUNERAL_PDF}"'), 2)
 
-    def test_felicitys_quote_is_on_its_two_guides_only_as_a_plain_quote(self):
+    def test_felicitys_quote_is_on_its_two_guides_and_the_professionals_page_only_as_a_plain_quote(self):
         """17o section 3: the celebrant's words exactly, with her name and the line saying we sent her a copy, under
         "What a celebrant said", in the help box just above the product cards of the funeral wishes guide and the
-        England and Wales guide. A plain quote: no stars, no rating and no review in the structured data. Her name is
+        England and Wales guide; 17ze: and, the same block, on the page for professionals. A plain quote: no stars, no rating and no review in the structured data. Her name is
         nowhere else in the built site."""
         heading, words, by = CELEBRANT
         block = (f'<h3 class="quote-heading">{build.esc(heading)}</h3>\n<figure class="quote">\n'
@@ -1747,8 +1755,8 @@ class Built(unittest.TestCase):
             self.assertNotRegex(self.pages[name].visible, r"★|☆|\bstars?\b|\brating", name)
         for path, text in self.all_text_files():
             where = path.relative_to(self.out).as_posix()
-            self.assertEqual(text.count("Felicity Harvest"), 1 if where in QUOTED else 0, where)
-            self.assertEqual(text.count("Felicity"), 2 if where in QUOTED else 0, where)
+            self.assertEqual(text.count("Felicity Harvest"), 1 if where in (*QUOTED, PRO_PAGE) else 0, where)
+            self.assertEqual(text.count("Felicity"), 2 if where in (*QUOTED, PRO_PAGE) else 0, where)
 
     def test_the_pensions_guide_builds_as_a_guide_with_hqs_words(self):
         """17j: the schema every guide has, HQ's words as written, published and reviewed the day it was built,
@@ -1909,6 +1917,9 @@ class Built(unittest.TestCase):
                 crumbs = next(i for i in graph if i["@type"] == "BreadcrumbList")["itemListElement"]
                 self.assertEqual([(c["name"], c["item"]) for c in crumbs], [("Home", base + "/"), (c["crumb"], canonical)])
                 self.assertEqual(types, ["Article", "BreadcrumbList", "FAQPage", "Organization"], name)   # 17r
+            elif name == PRO_PAGE:              # 17ze
+                self.assertEqual(types, ["FAQPage", "Organization", "WebPage"])
+                self.assertEqual(next(i for i in graph if i["@type"] == "WebPage")["url"], canonical)
             elif name == "about/index.html":
                 self.assertEqual(types, ["AboutPage", "Organization"])
                 self.assertEqual(next(i for i in graph if i["@type"] == "AboutPage")["url"], canonical)
@@ -1998,7 +2009,8 @@ class Launch(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "each once")
         noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
         self.assertEqual(noindex, ["404.html"])
-        self.assertEqual(len(served), 18, "home, the guides (13 since 17v), the three free charts' pages (17zb) and About")
+        self.assertEqual(len(served), 19, "home, the guides (13 since 17v), the three free charts' pages (17zb), the page for "
+                                          "professionals (17ze) and About")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -589,3 +589,30 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .plan-sheet-day .plan-table th, .plan-sheet-day .plan-table td { height: 6.9mm; padding: 0; white-space: nowrap; }
   .plan-sheet-day .plan-box { width: 4.2mm; height: 4.2mm; border: 0.8pt solid #000; border-radius: 0; vertical-align: middle; }
 }
+/* 17ze: the page for professionals. Two example covers side by side at every width; then a card for each edition, two
+   across from 520 px, whose names, lines, prices and buttons line up across a row (subgrid) */
+.professionals { padding-top: var(--s3); }
+.covers { margin: var(--s3) 0 0; }
+.cover-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.cover-pair img { width: 100%; border: 1px solid var(--line); border-radius: 0.3rem; background: var(--white); }
+.covers figcaption { margin-top: var(--s1); color: var(--muted); font-size: 1rem; }
+.edition-note { margin: 0; color: var(--muted); font-size: 1rem; }
+h2:has(+ .edition-note) { margin-bottom: var(--s1); }
+.editions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s2); }
+.edition { display: flex; flex-direction: column; margin-top: var(--s2); padding: var(--s2); background: var(--white);
+  border: 1px solid var(--line); border-top: 6px solid var(--green); border-radius: 0.6rem; }
+.edition h3 { margin: 0 0 var(--s1); font-size: 1.2rem; text-wrap: balance; }
+.edition p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.edition .edition-price { padding: var(--s1) 0 var(--s2); font-size: 1.3rem; font-weight: 700; }
+.edition-action { display: flex; margin-top: auto; }
+.edition-action .button { flex: 1; font-size: 1rem; }
+.edition.card-brown { border-top-color: var(--brew); }
+.edition.card-teal { border-top-color: var(--teal); }
+.steps li { margin: var(--s1) 0; }
+.professionals-line { margin: var(--s3) 0 0; }
+@supports (grid-template-rows: subgrid) {
+  .edition { display: grid; grid-template-rows: subgrid; grid-row: span 4; }
+}
+@media (max-width: 32.49rem) {      /* a phone: one card to a row */
+  .editions { grid-template-columns: minmax(0, 1fr); }
+}

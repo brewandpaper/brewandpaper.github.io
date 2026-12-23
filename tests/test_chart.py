@@ -548,7 +548,8 @@ class TheLinksToThem(unittest.TestCase):
         sitemap = self.read("sitemap.xml")
         for path in ("/52-week-savings-challenge/", "/1p-savings-challenge/", "/100-day-savings-challenge/"):
             self.assertIn(f"<loc>https://brewandpaper.co.uk{path}</loc>", sitemap)
-        self.assertEqual(sitemap.count("<loc>"), 18)      # 17s: the Making Tax Digital guide; 17v: two more; 17zb: the 100 chart
+        self.assertEqual(sitemap.count("<loc>"), 19)      # 17s: the Making Tax Digital guide; 17v: two more; 17zb: the 100
+        # chart; 17ze: the page for professionals
 
     def test_the_built_site_serves_every_pdf(self):
         for key in FILES:

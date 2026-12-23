@@ -10,7 +10,10 @@ Pages serves from main. Python's standard library only.
 - links.json: every Etsy address, by key. Pages name a link by key, never by a typed address.
 - content/products.json: the product list, one entry per live product (its own first lines say what an entry
   needs). content/guides/*.json: one guide each. content/pages/*.json: Home, About and the not-found page.
-  content/prices.json: each home section's "From" price (17l), the only prices on the site.
+  content/prices.json: each home section's "From" price (17l), and under `products` the prices of single listings
+  (17q, 17ze): the only prices on the site.
+- content/pages/for-professionals.json (17ze): the page for people who give our files to their clients, with the line
+  that links to it from the home page and two guides (`link_line`).
 - assets/checklists/: each guide's free printable checklist (17l), made by tools/make_checklists.py; the build links
   each guide to its own (`checklist_path`).
 - content/pages/52-week-savings-challenge.json (17q) and content/pages/1p-savings-challenge.json (17r): the free
@@ -102,6 +105,9 @@ SHARE = {"default": ("/assets/og.png", "The Brew & Paper logo with the words Lif
 # 17q, 17r: the free savings charts' pages (content/pages/<name>.json), after the guides in the sitemap and llms.txt;
 # each names its share picture, a render of its UK chart (tools/make_chart.py)
 CHART_PAGES = ("52-week-savings-challenge", "1p-savings-challenge", "100-day-savings-challenge")       # 17zb: the third
+PROFESSIONALS = "for-professionals"        # 17ze: content/pages/for-professionals.json, a page and not a guide
+COVER_SIZE = (264, 373)      # 17ze: assets/img/covers/<name>.webp, at 1x, 2x and 3x (tools/prepare_assets.py --covers)
+COVER_SIZES = "(min-width: 37rem) 16.5rem, calc(50vw - 1.5rem)"       # two side by side at every width
 CHART_PICTURE = (180, 255)   # 17zb: assets/img/charts/<chart>.webp, with -2x.webp (tools/make_chart.py)
 # how wide a card's picture is shown, so a browser picks the right file: four across, two across, then, below PHONE,
 # one card to a row with its picture the card's full width (17e). A guide's column is narrower, so its cards are never
@@ -324,7 +330,7 @@ class Site:
              og_type: str = "website", index: bool = True, current: str = "", script: bool | str = False,
              share: str | tuple = "default", video: bool = False) -> str:
         """A whole page. Until the site is launched every page says noindex; the not-found page always does.
-        `current` marks where the reader is in the header: "home", "guide" or "about". `script` is for the page with
+        `current` marks where the reader is in the header: "home", "guide", "professionals" (17ze) or "about". `script` is for the page with
         the debt calculator (17j): its script, and the policy that keeps it to this site and sends nothing. 17x: a page
         with a `video` has the player's script too, under the same policy but for the one place its player comes from."""
         if len(title) > 60 or len(description) > 155:          # 17a; 17k: no page is let past
@@ -339,7 +345,9 @@ class Site:
                          f'{label}</a>' for key, label in SOCIAL if self.config[key])    # ordinary links, same tab
         guides = ' aria-current="true"' if current == "guide" else ""        # a guide is in the Guides part of the site
         about = ' aria-current="page"' if current == "about" else ""
-        nav = (f'<a href="/#guides"{guides}>Guides</a>\n<a href="/about/"{about}>About</a>\n'
+        pros = ' aria-current="page"' if current == "professionals" else ""
+        nav = (f'<a href="/#guides"{guides}>Guides</a>\n<a href="/for-professionals/"{pros}>For professionals</a>\n'
+               f'<a href="/about/"{about}>About</a>\n'
                f'<a class="button button-small" href="{esc(self.links["shop"])}" rel="noopener">Shop on Etsy</a>')
         where = ", ".join(self.config[key] for key in ("trader_name", "address") if self.config[key])
         trader = f'<p class="small">{esc(where)}</p>\n' if where else ""
@@ -379,6 +387,8 @@ class Site:
             which = "".join(self.which(w) for w in c["which"] if w["after"] == family["key"])
             which += "".join(f'<p class="free-line">{self.inline(f["line"])}</p>\n'      # 17q: the free chart
                              for f in c.get("free", []) if f["after"] == family["key"])
+            if n == 0:                                                      # 17ze: the end of "If anything happens"
+                which += self.professionals_line()
             parts.append(f'<section class="family" id="{family["key"]}">\n<div class="wrap">\n'
                          f'<h2>{esc(family["heading"])}</h2>\n{self.from_line(family["key"], note=n == 0)}'
                          f'{self.cards(keys)}\n{which}</div>\n</section>')
@@ -523,7 +533,8 @@ class Site:
         if g.get("help"):           # 17s: a guide may have no product block
             parts.append(f'<section class="help" id="help">\n<h2>How Brew &amp; Paper can help</h2>\n'
                      f'<p>{self.inline(g["help"]["intro"])}</p>\n{not_a_will}{self.quote(g)}'
-                     f'{self.cards(g["help"]["products"], current=g["path"], sizes="guide")}\n</section>')
+                     f'{self.cards(g["help"]["products"], current=g["path"], sizes="guide")}\n'
+                     + (self.professionals_line() if g["help"].get("professionals") else "") + '</section>')    # 17ze
         # an answer's web addresses are links (17e), written [words](https://...) like any other
         faq = self.questions(g["faq"])
         parts.append(f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{faq}</section>')
@@ -765,6 +776,51 @@ class Site:
                           "about": {"@id": f"{self.base}/#organization"}})
         return self.page("/about/", c["title"], c["description"], body, jsonld=ld, current="about")
 
+    def professionals_line(self) -> str:
+        """17ze: the one line that leads to the page for professionals, in the same words wherever it's shown."""
+        return f'<p class="professionals-line">{self.inline(self.pages[PROFESSIONALS]["link_line"])}</p>\n'
+
+    def professionals(self) -> str:
+        """The page for professionals (17ze): the answer, two example covers side by side, a card for each edition with
+        its price from content/prices.json, how an edition with a practice's name on it is made, what clients get, the
+        celebrant's quote as it stands on the guide named by `quote_from`, and the questions."""
+        c = self.pages[PROFESSIONALS]
+        width, height = COVER_SIZE
+        covers = "".join(
+            f'<img src="/assets/img/covers/{p["file"]}.webp" srcset="{srcset("/assets/img/covers/" + p["file"], width)}" '
+            f'sizes="{COVER_SIZES}" alt="{esc(p["alt"])}" width="{width}" height="{height}" decoding="async">\n'
+            for p in c["covers"]["pictures"])
+        w = c["which"]
+        editions = "".join(
+            f'<article class="edition card-{e["colour"]}">\n<h3>{esc(e["name"])}</h3>\n<p>{esc(e["line"])}</p>\n'
+            f'<p class="edition-price">{esc(self.prices["products"][e["key"]])}</p>\n'
+            f'<p class="edition-action"><a class="button" href="{esc(self.etsy(e["key"]))}" rel="noopener" '
+            f'aria-label="{esc(w["button"])}: {esc(e["name"])}">{esc(w["button"])}</a></p>\n</article>\n'
+            for e in w["editions"])
+        steps = "".join(f"<li>{self.inline(s)}</li>\n" for s in c["how"]["steps"])
+        gets = "".join(f"<li>{self.inline(i)}</li>\n" for i in c["what"]["list"])
+        quoted = next(g for g in self.guides if g["path"] == c["quote_from"])
+        parts = [f'<p class="eyebrow">{esc(c["eyebrow"])}</p>', f'<h1>{esc(c["h1"])}</h1>',
+                 f'<p class="answer">{self.inline(c["answer"])}</p>',
+                 f'<figure class="covers">\n<div class="cover-pair">\n{covers}</div>\n'
+                 f'<figcaption>{esc(c["covers"]["caption"])}</figcaption>\n</figure>',
+                 f'<section id="{slug(w["h2"])}">\n<h2>{esc(w["h2"])}</h2>\n'
+                 f'<p class="edition-note">{esc(self.prices["note"])}</p>\n<div class="editions">\n{editions}</div>\n'
+                 f'</section>',
+                 f'<section id="{slug(c["how"]["h2"])}">\n<h2>{esc(c["how"]["h2"])}</h2>\n<ol class="steps">\n{steps}</ol>\n'
+                 f'</section>',
+                 f'<section id="{slug(c["what"]["h2"])}">\n<h2>{esc(c["what"]["h2"])}</h2>\n<ul class="bullets">\n{gets}</ul>\n'
+                 f'{self.quote(quoted)}</section>',
+                 f'<section class="faq" id="questions">\n<h2>Questions and answers</h2>\n{self.questions(c["faq"])}</section>',
+                 f'<p class="closing">{self.inline(c["closing"])}</p>']
+        body = '<article class="wrap narrow professionals">\n' + "\n".join(parts) + "\n</article>"
+        url = f"{self.base}{c['path']}"
+        web = {"@type": "WebPage", "url": url, "name": c["title"], "description": c["description"],
+               "inLanguage": c["lang"], "publisher": {"@id": f"{self.base}/#organization"}}
+        return self.page(c["path"], c["title"], c["description"], body, lang=c["lang"],
+                         jsonld=self.jsonld(web, self.faq_page(c["faq"])), current="professionals",
+                         share=(c["share"]["picture"], c["share"]["alt"]))
+
     def chart_page(self, key: str) -> str:
         """A free savings chart's page (17q, 17r), in a guide's layout and with its parts: the breadcrumb, the
         eyebrow, the h1, then straight under it the "In short" answer with the figures in it (17r), when it was last
@@ -928,6 +984,7 @@ class Site:
     def pages_with_dates(self) -> list[tuple[str, str]]:
         return ([("/", self.pages["home"]["updated"])] + [(g["path"], g["reviewed"]) for g in self.guides]
                 + [(self.pages[p]["path"], self.pages[p]["reviewed"]) for p in CHART_PAGES]          # 17q, 17r
+                + [(self.pages[PROFESSIONALS]["path"], self.pages[PROFESSIONALS]["updated"])]        # 17ze
                 + [("/about/", self.pages["about"]["updated"])])
 
     def sitemap(self) -> str:
@@ -948,9 +1005,11 @@ class Site:
                              for p in self.products.values())
         free = "\n".join(f"- [{self.pages[p]['h1']}]({self.base}{self.pages[p]['path']}): {self.pages[p]['description']}"
                          for p in CHART_PAGES)               # 17q, 17r: the free charts
+        pro = self.pages[PROFESSIONALS]                     # 17ze
         return (f"# Brew & Paper\n\n> {c['llms_summary']}\n\n## Guides\n\n{guides}\n\n## Free printables\n\n{free}\n\n"
                 f"## Our files\n\n{products}\n\n"
-                f"Every file is on our Etsy shop: {self.etsy('shop')}\n\n## About\n\n"
+                f"Every file is on our Etsy shop: {self.etsy('shop')}\n\n## For professionals\n\n"
+                f"- [{pro['h1']}]({self.base}{pro['path']}): {pro['description']}\n\n## About\n\n"
                 f"- [About Brew & Paper]({self.base}/about/): who we are, how the files work, how we use AI, and "
                 f"privacy.\n\n{AI_LINE}\n")
 
@@ -1050,6 +1109,7 @@ def build(out: Path = DOCS, root: Path = ROOT) -> Path:
         write(out, g["path"], site.guide(g))
     for key in CHART_PAGES:                                            # 17q, 17r
         write(out, site.pages[key]["path"], site.chart_page(key))
+    write(out, site.pages[PROFESSIONALS]["path"], site.professionals())            # 17ze
     write(out, "/about/", site.about())
     write(out, "/404.html", site.not_found())
     write(out, "/sitemap.xml", site.sitemap())

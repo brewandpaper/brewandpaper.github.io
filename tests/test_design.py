@@ -198,14 +198,15 @@ class Design(unittest.TestCase):
             nav = raw[raw.index('<nav class="site-nav" aria-label="Main">'):raw.index("</nav>")]
             self.assertIn('<a class="button button-small" href="https://brewandpaper.etsy.com" rel="noopener">'
                           'Shop on Etsy</a>', nav, name)
-            self.assertEqual(nav.count("<a "), 3, name)
+            self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["Guides", "For professionals", "About", "Shop on Etsy"], name)
             guides = '<a href="/#guides" aria-current="true">Guides</a>' in nav
             about = '<a href="/about/" aria-current="page">About</a>' in nav
+            pros = '<a href="/for-professionals/" aria-current="page">For professionals</a>' in nav      # 17ze
             home = '<a class="logo" href="/" aria-current="page">' in raw
             # 17q: the free chart's page sits with the guides, in a guide's layout
-            self.assertEqual((home, guides, about),
-                             (name == "index.html", name in GUIDES or name in CHART_PAGES, name == "about/index.html"),
-                             name)
+            self.assertEqual((home, guides, pros, about),
+                             (name == "index.html", name in GUIDES or name in CHART_PAGES,
+                              name == "for-professionals/index.html", name == "about/index.html"), name)
             self.assertEqual(raw.count("aria-current="), 0 if name == "404.html" else 1, name)
         self.assertRegex(self.css, r"\.site-nav a\[aria-current\] \{ text-decoration: underline;")
         self.assertIn("--tap: 2.75rem;", self.css, "44 px at the usual text size")
@@ -443,7 +444,7 @@ class Design(unittest.TestCase):
         for name, page in self.pages.items():
             for tag, a in page.tags:
                 if tag == "img" and "logo" not in a["src"]:
-                    self.assertRegex(a["src"], r"^/assets/img/(cards/[\w-]+|charts/[\w-]+|hero|video/[\w-]+-640)\.webp$", name)
+                    self.assertRegex(a["src"], r"^/assets/img/(cards/[\w-]+|charts/[\w-]+|covers/[\w-]+|hero|video/[\w-]+-640)\.webp$", name)
         tool = (ROOT / "tools" / "prepare_assets.py").read_text(encoding="utf-8")
         self.assertIn("card_files(image.crop((left, 0, left + width, top)), folder, key)", tool, "only the part above "
                                                                                               "the band")
@@ -772,7 +773,7 @@ class InABrowser(unittest.TestCase):
         cls.tmp.cleanup()
 
     def paths(self):
-        return ["/"] + [g["path"] for g in self.site.guides] + ["/about/", "/404.html"]
+        return ["/"] + [g["path"] for g in self.site.guides] + ["/for-professionals/", "/about/", "/404.html"]
 
     @staticmethod
     def rows(grid: list[dict]) -> list[list[dict]]:
@@ -1017,8 +1018,9 @@ class InABrowser(unittest.TestCase):
             self.assertLess(story, 600, f"{width} px: the story")
             self.assertLess(table, 800, f"{width} px: the money section's table")
             # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone); 17zb: 3,000, as
-            # that line names all three charts
-            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 3000, f"{width} px")
+            # that line names all three charts; 17ze: 3,200, for the line to the page for professionals (about 115 px)
+            # and the menu's Shop button on a line of its own (52 px)
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 3200, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
@@ -1039,18 +1041,23 @@ class InABrowser(unittest.TestCase):
         self.browser.open("/", width=390, height=844, scale=2, phone=True)
         rows = self.browser.js("[...new Set([...document.querySelectorAll('.site-header .logo, .site-nav a')]"
                                ".map(e => Math.round(e.getBoundingClientRect().top)))].length")
-        self.assertEqual(rows, 2, "the logo on one row and the nav on the next")
+        self.assertEqual(rows, 3, "the logo, then the three links, then the Shop button: 17ze, with For professionals in "
+                                  "the menu the button no longer fits beside the links on a phone")
 
     # 2, the header ------------------------------------------------------------------------------------------------
     def test_the_current_page_is_underlined_in_the_nav(self):
         js = """[...document.querySelectorAll('.site-nav a:not(.button)')].map(a =>
                 [a.textContent, a.getAttribute('aria-current'), getComputedStyle(a).textDecorationLine])"""
+        pros = ["For professionals", None, "none"]                                                # 17ze
         self.browser.open("/about/", width=1280)
-        self.assertEqual(self.browser.js(js), [["Guides", None, "none"], ["About", "page", "underline"]])
+        self.assertEqual(self.browser.js(js), [["Guides", None, "none"], pros, ["About", "page", "underline"]])
         self.browser.open("/money/", width=1280)
-        self.assertEqual(self.browser.js(js), [["Guides", "true", "underline"], ["About", None, "none"]])
+        self.assertEqual(self.browser.js(js), [["Guides", "true", "underline"], pros, ["About", None, "none"]])
         self.browser.open("/", width=1280)
-        self.assertEqual(self.browser.js(js), [["Guides", None, "none"], ["About", None, "none"]])
+        self.assertEqual(self.browser.js(js), [["Guides", None, "none"], pros, ["About", None, "none"]])
+        self.browser.open("/for-professionals/", width=1280)
+        self.assertEqual(self.browser.js(js), [["Guides", None, "none"], ["For professionals", "page", "underline"],
+                                               ["About", None, "none"]])
 
     # 3, the hero ----------------------------------------------------------------------------------------------------
     def test_the_hero_picture_sits_beside_the_words_or_under_the_buttons(self):

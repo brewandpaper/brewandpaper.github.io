@@ -35,6 +35,12 @@ Writes into assets/:
 
     python tools/prepare_assets.py --images "<the Brew & Paper images folder>" --videos
 
+- img/covers/<name>.webp, -2x.webp and -3x.webp (17ze): the two example covers on the page for professionals, whole,
+  and og-for-professionals.png, its share picture, from the same two. The practices on them are made up: never use a
+  real practice's cover, name or logo. `--covers` makes these and nothing else:
+
+    python tools/prepare_assets.py --images "<the Brew & Paper images folder>" --brand "<brew-and-paper>/brand" --covers
+
 Every picture is squeezed to a size in bytes, so the home page stays inside its 300 KB budget even when a sharp screen
 asks for every 3x file. Paths below are relative to the folders given, so nothing about the computer they came from is
 in this public repo.
@@ -103,6 +109,11 @@ VIDEO_COVERS = {
     "money-kit-uk": "youtube/v4-thumbnails/03_money-kit-uk_thumbnail_v4.png",
 }
 VIDEO_WIDTHS = {1280: 90_000, 640: 32_000}     # each cover's widths, and the most bytes each may take
+# 17ze: the page for professionals' two example covers, A4 pages with made-up practices on them
+COVERS = {"wide-logo": "cobranded/listing/bp_cobranded_example-1_wide-logo_cover_300dpi.png",
+          "name-only": "cobranded/listing/bp_cobranded_example-4_name-only_cover_300dpi.png"}
+COVER, COVER_BYTES = (264, 373), (9_000, 20_000, 34_000)
+PROFESSIONALS_HEADING = "A calm file to give your clients, with your name on the cover"     # the page's h1
 PAPER, INK, GREEN, BREW = "#F6F1E7", "#22303A", "#2F5D50", "#B07A45"
 HOME_HEADING = "Calm spreadsheets and printables for life admin and money"      # 17l: og-home.png's words
 
@@ -284,7 +295,7 @@ def share_picture(brand: Path, target: Path) -> None:
     img.save(target, optimize=True)
 
 
-def home_share_picture(brand: Path, picture: Image.Image, target: Path) -> None:
+def home_share_picture(brand: Path, picture: Image.Image, target: Path, title: str = HOME_HEADING) -> None:
     """og-home.png (17l): the home page's share picture, 1200 x 630 in og.png's style: Paper, the logo, the home page's
     heading and the site's address on the left, its hero on the right, and the green line along the foot."""
     fonts = brand / "fonts"
@@ -298,7 +309,7 @@ def home_share_picture(brand: Path, picture: Image.Image, target: Path) -> None:
     heading.set_variation_by_axes([wanted.get(a["name"].decode() if isinstance(a["name"], bytes) else a["name"],
                                               a["default"]) for a in heading.get_variation_axes()])
     body = ImageFont.truetype(str(fonts / "AtkinsonHyperlegible-Regular.ttf"), 30)
-    words, lines = HOME_HEADING.split(), [""]
+    words, lines = title.split(), [""]
     for word in words:                                  # the heading, wrapped to the left half
         trial = f"{lines[-1]} {word}".strip()
         if draw.textlength(trial, font=heading) > 500 and lines[-1]:
@@ -317,6 +328,24 @@ def home_share_picture(brand: Path, picture: Image.Image, target: Path) -> None:
     img.save(target, optimize=True)
 
 
+def covers(images: Path, brand: Path) -> None:
+    """17ze: the two example covers at 1x, 2x and 3x, and the page's share picture with both side by side."""
+    folder = ASSETS / "img" / "covers"
+    folder.mkdir(parents=True, exist_ok=True)
+    pair = Image.new("RGBA", (590, 408), (0, 0, 0, 0))
+    for n, (name, source) in enumerate(COVERS.items()):
+        page = Image.open(images / source).convert("RGB")
+        for k, limit in zip(SCALES, COVER_BYTES):
+            target = folder / f"{name}{'' if k == 1 else f'-{k}x'}.webp"
+            size = squeeze(page.resize((COVER[0] * k, COVER[1] * k), Image.LANCZOS), target, limit)
+            print(f"{target.name}: {size:,} bytes")
+        small = page.resize((286, 404), Image.LANCZOS)
+        ImageDraw.Draw(small).rectangle((0, 0, 285, 403), outline="#DCD3C3", width=2)
+        pair.paste(small, (n * 304, 2))
+    home_share_picture(brand, pair, ASSETS / "og-for-professionals.png", PROFESSIONALS_HEADING)
+    print("og-for-professionals.png written")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--images", required=True, type=Path)
@@ -327,6 +356,8 @@ def main() -> None:
     parser.add_argument("--only", nargs="+", metavar="KEY", choices=keys,
                         help="make these products' card pictures and nothing else")
     parser.add_argument("--videos", action="store_true", help="make the walkthrough videos' covers and nothing else")
+    parser.add_argument("--covers", action="store_true",
+                        help="with --brand: make the page for professionals' covers and share picture only (17ze)")
     parser.add_argument("--hero", action="store_true",
                         help="with --brand and --pages: make the home page's pictures and its share picture only")
     args = parser.parse_args()
@@ -362,6 +393,11 @@ def main() -> None:
                 target = folder / (f"{name}.webp" if width == 1280 else f"{name}-{width}.webp")
                 picture = cover if width == 1280 else cover.resize((width, width * 9 // 16), Image.LANCZOS)
                 print(f"{target.name}: {squeeze(picture, target, limit):,} bytes")
+        return
+    if args.covers:                             # 17ze
+        if not args.brand:
+            parser.error("--covers needs --brand")
+        covers(args.images, args.brand)
         return
     if args.only:
         for key in args.only:
