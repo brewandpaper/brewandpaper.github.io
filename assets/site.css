@@ -558,6 +558,24 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .weekly .adds-up th:nth-child(3), .weekly .adds-up td:nth-child(3) { padding-right: var(--s3); }
 }
 @media (max-width: 22.49rem) { .monthly .adds-up { font-size: 1rem; } }        /* the narrowest phones: September fits */
+/* 17zg: the savings guide's two tables and the 1p page's bigger steps. The first has words in it, so its rows take two
+   lines or more and sit at the top of their cells; its money never splits */
+.glance .adds-up, .goals .adds-up, .daily .adds-up { width: 100%; line-height: 1.35; }
+.glance .adds-up th, .glance .adds-up td { vertical-align: top; }
+.glance .adds-up thead th { vertical-align: bottom; }
+.glance .adds-up td:nth-child(n + 3), .goals .adds-up tbody th, .goals .adds-up td, .daily .adds-up tbody th,
+  .daily .adds-up td { white-space: nowrap; }
+.glance .adds-up th:last-child, .glance .adds-up td:last-child, .daily .adds-up th:last-child,
+  .daily .adds-up td:last-child { padding-right: 0; }
+@media (max-width: 32.49rem) {
+  .glance .adds-up { font-size: 1rem; }
+  .glance .adds-up thead th { font-size: 0.95rem; }
+  .glance .adds-up th, .glance .adds-up td, .daily .adds-up th, .daily .adds-up td { padding-right: var(--s1); }
+}
+/* 17zg: the home page's New Year line, a slim line of its own between the three facts and "Why Brew & Paper" */
+.new-year { padding: var(--s3) 0 0; }
+.new-year p { margin-block: 0; line-height: 1.5; }
+.new-year a { white-space: nowrap; }
 /* 17zf: a long table, closed on a phone behind its own words. From 520 px wide, and on paper, it's always open (above, at
    the breakpoint); a browser too old for ::details-content keeps the words to press */
 .long-table summary { min-height: var(--tap); padding: 0.6rem 0; color: var(--green); font-weight: 600; cursor: pointer; }

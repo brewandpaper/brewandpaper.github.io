@@ -1022,7 +1022,10 @@ class InABrowser(unittest.TestCase):
             self.assertLess(table, 900, f"{width} px: the money section's table")
             # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone); 17zb: 3,000, as
             # that line names all three charts; 17ze1: 3,100, for the line to the page for professionals (113 px at 360 px)
-            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table, 3100, f"{width} px")
+            # 17zg: the New Year line, while home.json has it, is held to its own height, so the rest keeps its limit
+            new_year = self.browser.js("document.querySelector('.new-year')?.getBoundingClientRect().height ?? 0")
+            self.assertLess(new_year, 110, f"{width} px: the New Year line")
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table - new_year, 3100, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():

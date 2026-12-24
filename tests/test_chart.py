@@ -57,6 +57,7 @@ PAGES_HQ = {
                "Want a bigger or smaller total?", "The catch, and two ways round it", "Want it to add up for you?",
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much do you save with the 52-week challenge?", "How much is the yearly savings challenge?",      # 17zf
+                      "Can I do it as a Friday savings challenge?",                                                  # 17zg
                       "What's the reverse 52-week challenge?",
                       "Can I do it if I'm paid monthly?", "What's the 52-week envelope challenge?",        # 17z
                       "Can I start the 52-week challenge late?"],                                                    # 17zc
@@ -74,6 +75,7 @@ PAGES_HQ = {
                     "to £108.50. A calculator and a free printable chart are below.",
         "h2": ["1p challenge calculator", "What's on the chart",                                          # 17zb
                "How it adds up", "1p challenge monthly totals", "1p challenge weekly amounts",                     # 17zf
+               "A bigger daily step: 2p, 5p or 10p",                                                       # 17zg
                "The catch, and three ways round it", "Want it to add up for you?",
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much does the 1p challenge save in a year?", "How much is December in the 1p challenge?",
@@ -403,6 +405,7 @@ class ThePages(unittest.TestCase):
     def test_each_question_is_answered_with_its_number_and_marked_up_as_the_guides_are(self):
         want = {CHART_PAGE: {"How much do you save with the 52-week challenge?": ["£1,378"],
                              "How much is the yearly savings challenge?": ["£1,378", "£667.95", "365 days"],       # 17zf
+                             "Can I do it as a Friday savings challenge?": ["1 January 2027", "24 December", "£1,378"],  # 17zg
                              "What's the reverse 52-week challenge?": ["£52", "£1,378", "£10"],
                              "Can I do it if I'm paid monthly?": ["£15", "£210"],
                              "What's the 52-week envelope challenge?": ["£52", "£1,378"],                  # 17z
@@ -419,7 +422,7 @@ class ThePages(unittest.TestCase):
             self.assertEqual(list(answers), list(questions), name)
             for q, figures in questions.items():
                 self.assertLessEqual(sentence_count(answers[q]), 5 if "envelope" in q else 3 if name == HUNDRED_PAGE
-                                     or "late" in q or "paid monthly" in q else 2, q)     # 17z, 17zc, 17zf: HQ's words
+                                     or "late" in q or "paid monthly" in q or "Friday" in q else 2, q)     # 17z, 17zc, 17zf, 17zg: HQ's words
                 for figure in figures:
                     self.assertIn(figure, answers[q], q)
             graph = [i for _, b in self.page[name].jsonld for i in json.loads(b)["@graph"]]

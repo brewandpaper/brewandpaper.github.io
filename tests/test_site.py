@@ -150,8 +150,10 @@ ORGANIZATION = {"@type": "Organization", "@id": "https://brewandpaper.co.uk/#org
                 "sameAs": ["https://brewandpaper.etsy.com", "https://www.instagram.com/brewandpaperuk/",
                            "https://uk.pinterest.com/brewandpaper/"],
                 "email": "hello@brewandpaper.co.uk"}              # 17j: on every page, with HQ's three sameAs links
-GUIDE_WORDS = re.compile(r'<p class="answer">.*?</p>|<section (?:class="(?:ritual|faq|checker|notice|sources)" )?'
+GUIDE_WORDS = re.compile(r'<p class="answer">.*?</p>|<nav class="toc".*?</nav>|'
+                         r'<section (?:class="(?:ritual|faq|checker|notice|sources|glance|goals)" )?'
                          r'id="[^"]+">.*?</section>', re.S)      # 17v: a source's own title may hold an amount
+# 17zg: and the savings guide's two tables, and a heading with an amount in it, which the contents list repeats
 # 17s: HQ's Making Tax Digital guide breaks three of the guides' house rules on purpose: six questions (3 to 5), no
 # product block and its own printable in place of a checklist. 17u: its answer is back under the 50 to 70 words rule
 OWN_PRINTABLE = (MTD_PAGE,)
@@ -1355,7 +1357,8 @@ class Built(unittest.TestCase):
             self.assertEqual(canonical, ["https://brewandpaper.co.uk" + path], name)
             self.assertNotIn("noindex", raw, name)
             self.assertEqual(self.new_guide(path)["published"], "2026-12-04", name)
-            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-22", name)                        # 17z
+            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-24" if name == SAVINGS_PAGE       # 17zg
+                             else "2026-12-22", name)                                                  # 17z
 
     def test_the_new_guides_come_straight_after_the_money_guide_everywhere(self):
         """17h: in the sitemap, llms.txt, the home page's guide list and About's, and among the money guide's related
@@ -1483,8 +1486,8 @@ class Built(unittest.TestCase):
             self.assertAlmostEqual(shown, value, places=2, msg=words)
 
     # 17i: HQ's answers on the two new guides -----------------------------------------------------------------
-    BULLETS = {SAVINGS_PAGE: ["The three challenges, side by side", "Making the 100 envelope challenge fit",
-                              "Which one to pick"],
+    BULLETS = {SAVINGS_PAGE: ["The three challenges, side by side", "A monthly savings challenge",          # 17zg
+                              "Making the 100 envelope challenge fit", "Which one to pick"],
                DEBT_PAGE: ["How each method works", "A worked example"],
                PENSIONS_PAGE: ["What changes on 6 April 2027"],          # 17j: its other list keeps its tick boxes
                BUDGET_PAGE: ["What comes off your pay (2026 to 2027)", "Everyday spending",

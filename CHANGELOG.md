@@ -2,6 +2,16 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 24 December 2026: savings challenges at a glance, and a New Year line (prompt 17zg)
+
+- The savings guide's title is now "2027 Savings Challenges UK: Weekly, Monthly & 1p a Day". Its first section is now a
+  table of six challenges side by side. There are two new sections, a monthly savings challenge and what it takes to save
+  £1,000 to £10,000 in a year, and a new question about a daily one. Its printable checklist has the monthly challenge too.
+- The 1p page has a table of bigger daily steps: 2p, 5p and 10p.
+- The 52-week page says that its dates in 2027 are all Fridays, and answers whether it can be a Friday challenge.
+- The home page has a line for anyone starting a savings challenge for 2027, linking to the three free charts.
+- The Later-Life Move Planner's card shows version 1.1's pages.
+
 ## 24 December 2026: two sentences about the money bundle (prompt 17zf1)
 
 - The home page's table and the Sunday money check-in now say which three spreadsheets the money bundle has: the Money

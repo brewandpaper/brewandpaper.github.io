@@ -85,9 +85,9 @@ SPOTS, BAND = ((124, 469, 682), (726, 469, 1281), (1323, 469, 1877)), 1210
 PAGES_ON_TABLE = {
     "if-anything-happens-file-us": ("website-screens/iahf-us-open-this-first.png", "website-screens/iahf-us-cover.png",
                                     "website-screens/iahf-us-bank.png"),
-    "later-life-move-planner": ("later-life-move/pages/later-life-move_open-this-first.png",
-                                "later-life-move/pages/later-life-move_cover.png",
-                                "later-life-move/pages/later-life-move_example_room-by-room.png"),
+    "later-life-move-planner": ("later-life-move/v1.1/pages/later-life-move_v1.1_open-this-first.png",      # 17zg
+                                "later-life-move/v1.1/pages/later-life-move_v1.1_cover.png",
+                                "later-life-move/v1.1/pages/later-life-move_v1.1_example_room-by-room.png"),
 }
 # 17zd: a picture already in a card's shape (4:3, with no band or headline), used whole: its file, and the most bytes its
 # 3x file may take. The tracker's penny a day figures are fuzzy in 30 KB, so its 3x file may take 45 KB

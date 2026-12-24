@@ -381,6 +381,8 @@ class Site:
                  f'</div>\n</section>']
         facts = "".join(f'<li>{icon(f["icon"])}<span>{esc(f["text"])}</span></li>\n' for f in c["facts"])
         parts.append(f'<div class="facts">\n<div class="wrap">\n<ul>\n{facts}</ul>\n</div>\n</div>')
+        if c.get("new_year"):                   # 17zg: take the key out of home.json and the line goes
+            parts.append(f'<div class="new-year">\n<p class="wrap">{self.inline(c["new_year"])}</p>\n</div>')
         parts.append(self.story(c["story"]))
         places = [(f["key"], f["heading"]) for f in self.families] + [("guides", c["guides_heading"])]
         jump = '\n<span aria-hidden="true">·</span>\n'.join(f'<a href="/#{key}">{esc(text)}</a>'
@@ -516,6 +518,8 @@ class Site:
             for sub in s.get("sublists", []):          # 17s: short lists under their own small headings
                 items = "".join(f"<li>{self.inline(i)}</li>\n" for i in sub["list"])
                 body += f'<h3>{esc(sub["h3"])}</h3>\n<ul class="bullets">\n{items}</ul>\n'
+            if s.get("table"):                        # 17zg: before the section's last words
+                body += self.guide_table(s["table"], f'{slug(s["h2"])}-heading')
             body += "".join(f"<p>{self.inline(p)}</p>\n" for p in s.get("after", []))
             if s.get("checker"):                      # 17s
                 body += self.checker(s["checker"], when(g["reviewed"]))
@@ -527,7 +531,9 @@ class Site:
                 parts.append(f'<section class="calculator" id="{slug(s["h2"])}">\n<h2>{esc(s["h2"])}</h2>\n{body}'
                              f'</section>')
                 continue
-            parts.append(f'<section id="{slug(s["h2"])}">\n<h2>{esc(s["h2"])}</h2>\n{body}</section>')
+            ident = slug(s["h2"])
+            css, named = (f' class="{s["table"]["kind"]}"', f' id="{ident}-heading"') if s.get("table") else ("", "")
+            parts.append(f'<section{css} id="{ident}">\n<h2{named}>{esc(s["h2"])}</h2>\n{body}</section>')
         r = g["ritual"]
         steps = "".join(f"<li>{self.inline(s)}</li>\n" for s in r["steps"])
         parts.append(f'<section class="ritual" id="{slug(r["h2"])}">\n<h2>{esc(r["h2"])}</h2>\n'
@@ -909,7 +915,8 @@ class Site:
         css, rows = {"weeks": ("weekly", self.week_rows), "week-months": ("monthly", self.week_month_rows),
                      "steps": ("steps", lambda: self.step_rows(c["calculator"]["steps"])),
                      "penny-weeks": ("weekly", lambda: self.weekly_rows(t["last"])),
-                     "penny-months": ("monthly", self.penny_month_rows)}[t["kind"]]
+                     "penny-months": ("monthly", self.penny_month_rows),
+                     "penny-steps": ("daily", lambda: self.penny_step_rows(t["steps"]))}[t["kind"]]      # 17zg
         ident = slug(t["h2"])
         table = self.chart_table(t["columns"], rows(), f"{ident}-heading")
         if t.get("show"):
@@ -955,10 +962,40 @@ class Site:
                  chart_words.pounds("£", chart_words.through_month(m))) for m, name in enumerate(chart_words.MONTHS, 1)]
 
     @staticmethod
-    def chart_table(columns: list[str], rows: list[tuple[str, ...]], label: str) -> str:
-        """A table of figures on a chart's page, read out row by row and labelled by its heading's id."""
+    def penny_step_rows(steps: list[int]) -> list[tuple[str, ...]]:
+        """17zg: the 1p challenge in bigger daily steps, in pennies: the first day, the last day and the total."""
+        year = chart_words.pennies_total(range(1, chart_words.DAYS + 1))
+        return [(f"{step}p a day", *(chart_words.short("£", n) for n in (step, step * chart_words.DAYS, step * year)))
+                for step in steps]
+
+    def guide_table(self, t: dict, label: str) -> str:
+        """17zg: a table in a guide's section, built as the chart pages' are, by its `kind`: "glance", the savings
+        challenges side by side, or "goals", what a year's total takes each week and each month."""
+        rows = {"glance": self.glance_rows, "goals": self.goal_rows}[t["kind"]](t)
+        return self.chart_table(t["columns"], rows, label)
+
+    @staticmethod
+    def glance_rows(t: dict) -> list[tuple[str, ...]]:
+        """17zg: each challenge in its own words, then the most it asks for at once and its total, worked out from its
+        `sums`: a step more each day or week, a number's worth, or a year's goal in months of whole pounds."""
+        def figures(row: dict) -> tuple[int, int]:
+            if row["sums"] == "months":         # the same each month, rounded up; December makes up the exact total
+                return -(-row["goal"] // 12) * 100, row["goal"] * 100
+            count = {"days": chart_words.DAYS, "weeks": chart_words.WEEKS, "numbers": chart_words.NUMBERS}[row["sums"]]
+            return row["step"] * count, row["step"] * chart_words.pennies_total(range(1, count + 1))
+        return [(row["challenge"], row["how"], *(chart_words.short("£", n) for n in figures(row))) for row in t["rows"]]
+
+    @staticmethod
+    def goal_rows(t: dict) -> list[tuple[str, ...]]:
+        """17zg: a year's total in 52 or 12 equal payments, each rounded up to the next penny so it gets there."""
+        return [(chart_words.money("£", goal), *(chart_words.pounds("£", -(-goal * 100 // n))
+                                                for n in (chart_words.WEEKS, 12))) for goal in t["goals"]]
+
+    def chart_table(self, columns: list[str], rows: list[tuple[str, ...]], label: str) -> str:
+        """A table of figures on a chart's page or (17zg) in a guide, read out row by row and labelled by its heading's
+        id. A cell's words may have links in them."""
         head = "".join(f'<th scope="col">{esc(text)}</th>' for text in columns)
-        body = "".join(f'<tr><th scope="row">{esc(first)}</th>' + "".join(f"<td>{esc(cell)}</td>" for cell in rest)
+        body = "".join(f'<tr><th scope="row">{self.inline(first)}</th>' + "".join(f"<td>{self.inline(cell)}</td>" for cell in rest)
                        + "</tr>\n" for first, *rest in rows)
         return (f'<table class="adds-up" aria-labelledby="{label}">\n<thead>\n<tr>{head}</tr>\n</thead>\n'
                 f'<tbody>\n{body}</tbody>\n</table>\n')

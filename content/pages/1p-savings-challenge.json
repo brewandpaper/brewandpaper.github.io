@@ -83,6 +83,23 @@
         "Running total"
       ],
       "last": "Day 365"
+    },
+    {
+      "kind": "penny-steps",
+      "h2": "A bigger daily step: 2p, 5p or 10p",
+      "line": "Same idea, with a bigger step each day. The last day asks the most, so check it before you start.",
+      "columns": [
+        "Step",
+        "Day 1",
+        "Day 365",
+        "You'll save"
+      ],
+      "steps": [
+        1,
+        2,
+        5,
+        10
+      ]
     }
   ],
   "catch": {
@@ -135,5 +152,5 @@
     "alt": "The free 1p savings chart for 2027: one page with a column for each month, each day's amount and a box to tick, and each month's total."
   },
   "published": "2026-12-10",
-  "reviewed": "2026-12-23"
+  "reviewed": "2026-12-24"
 }

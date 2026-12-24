@@ -71,7 +71,7 @@
     {
       "kind": "weeks",
       "h2": "The 52-week challenge week by week",
-      "line": "Week 1 starts on 1 January 2027. Starting another day? Use the calculator above.",
+      "line": "Week 1 starts on Friday 1 January 2027, so every date below is a Friday. Starting another day? Use the calculator above.",
       "columns": [
         "Week",
         "Starts (2027)",
@@ -137,6 +137,10 @@
       "a": "The best-known one saves £1,378 in a year, by putting away £1 in week 1 and £1 more each week. [The 1p version saves £667.95 over 365 days.](/1p-savings-challenge/)"
     },
     {
+      "q": "Can I do it as a Friday savings challenge?",
+      "a": "Yes. 1 January 2027 is a Friday, so the 52 dates in the table are all Fridays, from 1 January to 24 December. Move the money each Friday and you've saved £1,378."
+    },
+    {
       "q": "What's the reverse 52-week challenge?",
       "a": "The same amounts the other way round: £52 in week 1, down to £1 in week 52. It still saves £1,378, and the last four weeks come to just £10."
     },
@@ -168,5 +172,5 @@
     "alt": "The free 52-week savings chart for 2027: one page with 52 weeks in two columns, each with its amount, the running total and a box to tick."
   },
   "published": "2026-12-10",
-  "reviewed": "2026-12-23"
+  "reviewed": "2026-12-24"
 }

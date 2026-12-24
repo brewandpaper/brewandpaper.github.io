@@ -2,8 +2,8 @@
   "order": 7,
   "path": "/savings-challenges/",
   "lang": "en-GB",
-  "title": "2027 savings challenges: 52-week, 100 envelope and 1p a day",
-  "description": "How the 52-week, 100 envelope and 1p a day savings challenges work, what each one saves by the end of 2027, and how to pick one you'll finish.",
+  "title": "2027 Savings Challenges UK: Weekly, Monthly & 1p a Day",
+  "description": "2027 savings challenges side by side: 1p a day, 52-week, monthly and 100 envelopes, with what each one saves. Free charts to print, no sign-up.",
   "summary": "Three popular savings challenges, what each one saves, and how to choose.",
   "eyebrow": "Written in the UK, works anywhere",
   "crumb": "2027 savings challenges",
@@ -22,6 +22,21 @@
   "video": {"id": "TIMUlyIbyZ0", "title": "2027 savings challenge tracker: how to track the 52-week challenge in a spreadsheet", "duration": "PT1M43S", "uploaded": "2026-12-14T20:53:00+00:00", "cover": "savings-challenge-tracker"},
   "sections": [
     {
+      "h2": "2027 savings challenges at a glance",
+      "table": {
+        "kind": "glance",
+        "columns": ["Challenge", "How it works", "The most you'll save at once", "Total"],
+        "rows": [
+          {"challenge": "[1p a day](/1p-savings-challenge/) (daily)", "how": "1p more each day", "sums": "days", "step": 1},
+          {"challenge": "[52-week](/52-week-savings-challenge/), in 50p steps (weekly)", "how": "50p more each week", "sums": "weeks", "step": 50},
+          {"challenge": "[52-week](/52-week-savings-challenge/), in £1 steps (weekly)", "how": "£1 more each week", "sums": "weeks", "step": 100},
+          {"challenge": "£2,027 in 2027 (monthly)", "how": "£169 a month, and £168 in December", "sums": "months", "goal": 2027},
+          {"challenge": "[1 to 100](/100-day-savings-challenge/), at 1p a number", "how": "Each number from 1 to 100, once", "sums": "numbers", "step": 1},
+          {"challenge": "[1 to 100, or 100 envelopes](/100-day-savings-challenge/), at £1 a number", "how": "Each number from 1 to 100, once", "sums": "numbers", "step": 100}
+        ]
+      }
+    },
+    {
       "h2": "The three challenges, side by side",
       "style": "bullets",
       "list": [
@@ -34,6 +49,15 @@
       "h2": "The catch with the 52-week challenge",
       "paras": [
         "It saves the least at the start and the most at the end: £10 across the first four weeks, and £202 across the last four, just as Christmas costs arrive. If that would be hard, do it in reverse: start with £52 in January and finish with £1 in December. The total is the same."
+      ]
+    },
+    {
+      "h2": "A monthly savings challenge",
+      "paras": ["Paid monthly? Here are two that need one transfer a month."],
+      "style": "bullets",
+      "list": [
+        "The same each month: £169 from January to November, then £168 in December. That's £2,027 in 2027.",
+        "The 52-week challenge by the month: add up the weeks that start in each month, from £15 in January to £210 in October. It still saves £1,378. [See every month's total](/52-week-savings-challenge/#monthly-totals-if-you-re-paid-monthly)."
       ]
     },
     {
@@ -55,6 +79,12 @@
         "Money's tight: the 1p a day challenge. It starts at pennies and averages about £12.80 a week.",
         "Want a bigger total, and can afford it: the 100 envelope challenge, or half of it."
       ]
+    },
+    {
+      "h2": "Saving £1,000, £5,000 or £10,000 in a year",
+      "paras": ["If you have a total in mind, this is what it takes. Each amount is rounded up to the next penny, so you get there."],
+      "table": {"kind": "goals", "columns": ["To save", "A week", "A month"], "goals": [1000, 2027, 5000, 10000]},
+      "after": ["These are big amounts for most budgets. Pick one you can spare every time: a smaller one you finish beats a bigger one you stop."]
     },
     {
       "h2": "Where to keep the money",
@@ -79,6 +109,7 @@
     "products": ["savings-challenge-tracker", "savings-challenge-pack"]
   },
   "faq": [
+    {"q": "Is there a daily savings challenge?", "a": "Yes, the 1p a day challenge: 1p on day 1, 2p on day 2, up to £3.65 on day 365. It saves £667.95. [Bigger daily steps are on the 1p page](/1p-savings-challenge/#a-bigger-daily-step-2p-5p-or-10p)."},
     {"q": "When should I start?", "a": "Any week. Count by week or day number rather than the date, and a challenge started in March simply ends the next March."},
     {"q": "Does it work in dollars or euros?", "a": "Yes. The numbers are the same in any currency: $1,378 for the 52-week challenge."},
     {"q": "What if I can't keep up?", "a": "Do a smaller version: half the 100 envelopes, or the 52-week challenge in 50p steps, which saves £689."}
@@ -87,5 +118,5 @@
   "sources": [],
   "no_sources": "This guide is arithmetic and a routine, so it doesn't rely on any official facts. We worked out every total ourselves.",
   "published": "2026-12-04",
-  "reviewed": "2026-12-22"
+  "reviewed": "2026-12-24"
 }

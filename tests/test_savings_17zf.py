@@ -70,7 +70,8 @@ class Pages(unittest.TestCase):
         self.assertEqual(rows, want)
         self.assertEqual(rows[0], ("1", "1 Jan", "£1", "£1"))                          # HQ's
         self.assertEqual(rows[-1], ("52", "24 Dec", "£52", "£1,378"))
-        self.assertIn("<p>Week 1 starts on 1 January 2027. Starting another day? Use the calculator above.</p>",
+        self.assertIn("<p>Week 1 starts on Friday 1 January 2027, so every date below is a Friday. Starting another day? "   # 17zg
+                      "Use the calculator above.</p>",
                       self.section(CHART_PAGE, BY_WEEK))
 
     def test_the_52_week_challenge_by_month(self):
