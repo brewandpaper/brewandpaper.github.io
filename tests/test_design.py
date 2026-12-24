@@ -90,7 +90,7 @@ WHICH_MONEY = [
      "Debt Payoff Tracker (spreadsheet), or the Debt Payoff Colouring Pack on paper",
      ["Debt Payoff Tracker", "Debt Payoff Colouring Pack"]),
     ("To find every subscription and cancel one", "Subscription Sort-Out (printable)", ["Subscription Sort-Out"]),
-    ("All three money spreadsheets, for less than buying them one by one",                  # 17zf
+    ("The Money Kit and both trackers together, for less than buying them one by one",      # 17zf1
      "Money bundle (spreadsheets), or the US and Global edition", ["Money bundle", "US and Global edition"])]
 FACTS = ["Instant download from Etsy", "Works in Excel, Google Sheets or any PDF app", "Never asks for passwords"]
 CARD = re.compile(r'<article class="card card-(\w+)">\n(.*?)</article>', re.S)
@@ -476,11 +476,11 @@ class Design(unittest.TestCase):
         self.assertIn('<h3 id="which-money">Which one do I need?</h3>', box)
         self.assertIn('<table aria-labelledby="which-money">', box)
         self.assertEqual(re.findall(r'<th scope="col">([^<]+)</th>', box), ["If you want…", "Choose"])
-        rows = re.findall(r'<tr><th scope="row">([^<]+)</th><td>(.*?)</td></tr>', box)
+        rows = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td></tr>', box)      # 17zf1: "check-in" in its span
         self.assertEqual(len(rows), len(WHICH_MONEY))
         listings = self.site.links["listings"]
         for (want, choose), (want_text, choose_text, names) in zip(rows, WHICH_MONEY):
-            self.assertEqual(html.unescape(want), want_text)
+            self.assertEqual(text_of(want), want_text)
             self.assertEqual(text_of(choose), choose_text)
             links = re.findall(r'<a href="([^"]+)" rel="noopener">([^<]+)</a>', choose)
             self.assertEqual([n for _, n in links], names, want_text)

@@ -176,8 +176,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `id` can be linked to from its own page, as `[the questions below](#how-long-does-probate-take)`. The structured data
   carries the same words. Each address an answer links to is also in the page's `sources`, with the day it was checked.
 - Headings on a phone (17x): below 520 px, headings balance their lines, and `build.keep_hyphenated_words` keeps a
-  hyphenated word in a heading whole ("20-minute" never ends a line at its hyphen); at 520 px and wider nothing
-  changes.
+  hyphenated word in a heading whole ("20-minute" never ends a line at its hyphen), and "check-in" in a table's cell
+  (17zf1); at 520 px and wider nothing changes.
 - Structured data (17j): every page carries the Organization (name, site, logo, and `sameAs` the shop, Instagram and
   Pinterest); each guide adds an Article with its h1 as the headline and its published and reviewed dates, its
   author (17l: the person in its byline, with About as his page; the shop is the publisher), its breadcrumb and its

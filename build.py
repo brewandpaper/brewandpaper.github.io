@@ -128,17 +128,21 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 
 
 # 17x: a heading never breaks a word at its hyphen ("20-" at a line's end, "minute" on the next): each hyphenated word
-# in a heading goes in a span that keeps it whole. The words stay exactly as they are
+# in a heading goes in a span that keeps it whole. The words stay exactly as they are. 17zf1: "check-in" in a table's
+# cell too, and no other word there
 HYPHENATED = re.compile(r"(?<![\w&#;-])(\w+(?:-\w+)+)")
 HEADING_TAG = re.compile(r"<(h[1-4])\b[^>]*>.*?</\1>", re.S)
+CHECK_IN = re.compile(r"(?<![\w&#;-])(check-ins?)(?![\w-])", re.I)
+CELL_TAG = re.compile(r"<(t[hd])\b[^>]*>.*?</\1>", re.S)
 
 
 def keep_hyphenated_words(body: str) -> str:
-    """Every hyphenated word in the body's headings, in <span class="nobr">, outside any tag."""
-    def heading(m: re.Match) -> str:
-        return re.sub(r">([^<]+)<", lambda t: ">" + HYPHENATED.sub(r'<span class="nobr">\1</span>', t.group(1)) + "<",
-                      m.group(0))
-    return HEADING_TAG.sub(heading, body)
+    """Every hyphenated word in the body's headings, and "check-in" in its tables' cells, in <span class="nobr">, outside
+    any tag."""
+    def keep(words: re.Pattern):
+        return lambda m: re.sub(r">([^<]+)<", lambda t: ">" + words.sub(r'<span class="nobr">\1</span>', t.group(1)) + "<",
+                                m.group(0))
+    return CELL_TAG.sub(keep(CHECK_IN), HEADING_TAG.sub(keep(HYPHENATED), body))
 
 
 def read_json(path: Path):

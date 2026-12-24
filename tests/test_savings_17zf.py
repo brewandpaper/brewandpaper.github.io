@@ -138,11 +138,11 @@ class Pages(unittest.TestCase):
             self.assertEqual(site.etsy(key), address, "the Share & Save form")
         uk, other = BUNDLES.values()
         home, money = self.raw["index.html"], self.raw["money/index.html"]
-        self.assertIn(f'<tr><th scope="row">All three money spreadsheets, for less than buying them one by one</th><td>'
-                      f'<a href="{uk}" rel="noopener">Money bundle</a> (spreadsheets), or the <a href="{other}" '
+        self.assertIn(f'<tr><th scope="row">The Money Kit and both trackers together, for less than buying them one by one</th>'
+                      f'<td><a href="{uk}" rel="noopener">Money bundle</a> (spreadsheets), or the <a href="{other}" '
                       f'rel="noopener">US and Global edition</a></td></tr>\n</tbody>', home, "the last row")
-        line = (f'Want all three? The <a href="{uk}" rel="noopener">money bundle</a> has the Money Kit, the Savings '
-                f'Challenge Tracker and the Debt Payoff Tracker for less than buying them one by one. There&#x27;s a '
+        line = (f'Want more than one? The <a href="{uk}" rel="noopener">money bundle</a> has the Money Kit, the Savings '
+                f'Challenge Tracker and the Debt Payoff Tracker, for less than buying them one by one. There&#x27;s a '
                 f'<a href="{other}" rel="noopener">US and Global edition</a> too.</p>')
         help_box = money[money.index('id="help"'):money.index("</section>", money.index('id="help"'))]
         self.assertIn(line, help_box)

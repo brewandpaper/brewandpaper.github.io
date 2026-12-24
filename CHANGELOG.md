@@ -2,6 +2,12 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 24 December 2026: two sentences about the money bundle (prompt 17zf1)
+
+- The home page's table and the Sunday money check-in now say which three spreadsheets the money bundle has: the Money
+  Kit, the Savings Challenge Tracker and the Debt Payoff Tracker. The Simple Budget, listed beside them, isn't in it.
+- On a phone, "check-in" is kept whole in a table's cell, as it already was in headings.
+
 ## 23 December 2026: the savings pages for January, and the money bundles (prompt 17zf)
 
 - The 52-week page's title is now "52-Week Savings Challenge 2027: Free Money Saving Chart". It has three new tables: all

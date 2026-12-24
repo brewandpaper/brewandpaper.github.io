@@ -237,6 +237,16 @@ class Markup(unittest.TestCase):
                          '<h3><a href="/a-b/"><span class="nobr">Later-Life</span> Move</a></h3>'
                          '<p>a well-known word</p>', "only the words in a heading, never in a tag")
         self.assertEqual(keep("<h2>Doesn&#x27;t count</h2>"), "<h2>Doesn&#x27;t count</h2>")
+        self.assertEqual(keep('<table><tr><th scope="row">A 15-minute Sunday check-in</th><td><a href="/check-in/">Check-ins'
+                              '</a></td></tr></table><p>a check-in</p>'),
+                         '<table><tr><th scope="row">A 15-minute Sunday <span class="nobr">check-in</span></th><td>'
+                         '<a href="/check-in/"><span class="nobr">Check-ins</span></a></td></tr></table><p>a check-in</p>',
+                         "17zf1: in a table's cell, only check-in")
+        for name, raw in self.raw.items():
+            for m in re.finditer(r"<(t[hd]|h[1-4])\b[^>]*>(.*?)</\1>", raw, re.S):
+                loose = m.group(2).replace('<span class="nobr">check-in</span>', "")
+                self.assertNotIn("check-in", re.sub(r"<[^>]+>", "", loose), f"{name}: kept whole")
+        self.assertIn('15-minute Sunday <span class="nobr">check-in</span></th>', self.raw["index.html"])
         mtd = self.raw[MTD_PAGE]
         self.assertIn('<h2>The routine: a <span class="nobr">20-minute</span> quarterly <span class="nobr">catch-up'
                       '</span></h2>', mtd)
