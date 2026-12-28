@@ -125,6 +125,9 @@ LINKS_17ZH = {          # 28 December 2026: the links in HQ's next questions
         ("StepChange", "https://www.stepchange.org/debt-info/debt-collection/bailiff-help-and-advice.aspx")],
     "moving-in-later-life/index.html": [
         ("Leasehold Advisory Service", "https://www.lease-advice.org/leasehold/retirement-properties/buying/")],
+    "what-exists-register/index.html": [        # HQ's first address had gone; the same document, where it is now
+        ("letter of indemnity", "https://www.shareview.co.uk/DocumentRepository/letterofindemnity/li_guidance_notes_"
+         "equiniti.pdf")],
     "getting-your-affairs-in-order/index.html": [
         ("a will", "https://www.gov.uk/make-will"), ("lasting powers of attorney", "https://www.gov.uk/power-of-attorney")],
 }
@@ -551,7 +554,7 @@ class Built(unittest.TestCase):
             marked = [(q["name"], q["acceptedAnswer"]["text"]) for q in faq["mainEntity"]]
             visible = [tuple(x) for x in page.faq]
             self.assertEqual(marked, visible, f"{name}: the FAQ markup matches the visible questions word for word")
-            most = {MTD_PAGE: 6, EW_PAGE: 10, DEBT_PAGE: 8}.get(name, 5)              # 17z, 17zh: HQ's new questions
+            most = {MTD_PAGE: 6, EW_PAGE: 10, DEBT_PAGE: 8, "what-exists-register/index.html": 6}.get(name, 5)              # 17z, 17zh: HQ's new questions
             self.assertTrue(3 <= len(visible) <= most, name)
         for path, text in self.all_text_files():
             self.assertNotRegex(text, r'"@type":\s*"(Product|Offer|AggregateRating|Review)"', path.name)
@@ -1335,7 +1338,7 @@ class Built(unittest.TestCase):
             *zh[EW_PAGE], "https://www.gov.uk/make-will", "https://www.gov.uk/power-of-attorney",
             "https://www.gov.uk/inherits-someone-dies-without-will", *new[EW_PAGE]],
             DEBT_PAGE: new[DEBT_PAGE] + zh[DEBT_PAGE],
-            "moving-in-later-life/index.html": zh["moving-in-later-life/index.html"]})
+            **{name: zh[name] for name in ("moving-in-later-life/index.html", "what-exists-register/index.html")}})
         for g in self.site.guides:                       # the same answers for a search engine, as plain words
             for q in g["faq"]:
                 plain = build.LINK.sub(r"\1", q["a"])

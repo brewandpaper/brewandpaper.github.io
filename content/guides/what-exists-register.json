@@ -80,6 +80,7 @@
   "faq": [
     {"q": "Is it safe to keep a list of all my accounts?", "a": "It's safer when it records where things are, not how to get into them. Never write passwords, PINs or full account numbers: use the last four digits, keep the list behind a password and two-step sign-in, and tell one or two people you trust where it is."},
     {"q": "Do I need a list like this if I've made a will?", "a": "It helps. A list like this says what exists and where the paperwork is, so the person dealing with your estate can find everything."},
+    {"q": "Should I write down where my share certificates are?", "a": "Yes. Write down the company, roughly how many shares, where the paper certificate is, and the name of the registrar on it. If a certificate is lost, the registrar usually asks for a [letter of indemnity](https://www.shareview.co.uk/DocumentRepository/letterofindemnity/li_guidance_notes_equiniti.pdf) and may charge a fee, which takes your family time after a death. Don't write down the full shareholder reference number."},
     {"q": "Does it work outside the UK?", "a": "The list works anywhere, and you can add accounts and pensions in any country. The services in this guide, and the tips in our register, are UK ones."},
     {"q": "Can my family use the same list?", "a": "Each household is best keeping its own copy. Our register's family licence covers up to three households, such as yours, your parents' and a sibling's."},
     {"q": "Should I use Excel or Google Sheets?", "a": "Either. Our register works in Excel and in Google Sheets, with no macros."}
@@ -90,8 +91,9 @@
     {"text": "My Lost Account", "url": "https://www.mylostaccount.org.uk/", "checked": "2026-10-01", "home_page_is_source": true},
     {"text": "NS&I: prize checker", "url": "https://www.nsandi.com/prize-checker", "checked": "2026-10-01", "address_confirmed": "2026-12-02"},
     {"text": "GOV.UK: check your State Pension forecast", "url": "https://www.gov.uk/check-state-pension", "checked": "2026-10-01"},
-    {"text": "GOV.UK: joint property ownership", "url": "https://www.gov.uk/joint-property-ownership", "checked": "2026-10-01"}
+    {"text": "GOV.UK: joint property ownership", "url": "https://www.gov.uk/joint-property-ownership", "checked": "2026-10-01"},
+    {"text": "Equiniti: Guidance notes for the letter of indemnity form (lost share certificates)", "url": "https://www.shareview.co.uk/DocumentRepository/letterofindemnity/li_guidance_notes_equiniti.pdf", "checked": "2026-12-28"}
   ],
   "published": "2026-12-02",
-  "reviewed": "2026-12-02"
+  "reviewed": "2026-12-28"
 }

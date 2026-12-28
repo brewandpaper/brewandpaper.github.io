@@ -1,5 +1,5 @@
 """Tests for prompt 17zh: the chart pages' one line to the Savings Challenge Tracker, the savings guide's small challenges,
-the printed checklists' addresses and four new questions. Standard library only:
+the printed checklists' addresses and five new questions. Standard library only:
 
     python -m unittest discover -s tests -v
 
@@ -7,7 +7,7 @@ the printed checklists' addresses and four new questions. Standard library only:
 - `Pages` reads what the build makes, and builds copies with another price and with the line taken out.
 - `InTheBrowser` looks at the changed pages in a headless browser, on two phones and a desktop.
 
-HQ's fifth question, on share certificates, isn't on the site: its source wouldn't open on 28 December 2026.
+The question on share certificates links Equiniti's document where it is now: HQ's first address had gone.
 """
 
 import html
@@ -31,6 +31,7 @@ from test_site import (CHART_PAGE, DEBT_PAGE, EW_PAGE, HUNDRED_PAGE, LINKS_17ZH,
 from tools import checklist_words  # noqa: E402
 
 MOVING_PAGE = "moving-in-later-life/index.html"
+REGISTER_PAGE = "what-exists-register/index.html"
 TRACKER = "https://brewandpaper.etsy.com/listing/4611107664"
 CHARTS = {ONE_P_PAGE: "1p-savings-challenge", CHART_PAGE: "52-week-savings-challenge", HUNDRED_PAGE: "100-day-savings-challenge"}
 SMALL = [("Fiver Friday:", "move £5 to savings every Friday. 2027 has 53 Fridays, so it comes to £265."),
@@ -57,6 +58,11 @@ QUESTIONS = {
           "flat is sold or let, often called an event fee or exit fee; and what has to be paid while the flat stands empty. "
           "The Leasehold Advisory Service explains each one. Ask a solicitor to go through the lease before your parent "
           "signs."])],
+    REGISTER_PAGE: [
+        ("Do I need a list like this if I've made a will?", "Should I write down where my share certificates are?",
+         ["Yes. Write down the company, roughly how many shares, where the paper certificate is, and the name of the registrar "
+          "on it. If a certificate is lost, the registrar usually asks for a letter of indemnity and may charge a fee, which "
+          "takes your family time after a death. Don't write down the full shareholder reference number."])],
     EW_PAGE: [
         (None, "What should my parents sort out while they're still well?",
          ["Three things are much harder later: a will, lasting powers of attorney, which can only be made while someone still "
@@ -223,7 +229,7 @@ class InTheBrowser(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_nothing_scrolls_sideways_and_no_word_is_cut_or_split(self):
-        for name in (*CHARTS, SAVINGS_PAGE, DEBT_PAGE, MOVING_PAGE, EW_PAGE):
+        for name in (*CHARTS, SAVINGS_PAGE, DEBT_PAGE, MOVING_PAGE, REGISTER_PAGE, EW_PAGE):
             path = "/" + name.removesuffix("index.html")
             for width in (320, 390, 1280):
                 self.browser.open(path, width=width, height=800, phone=width < 520)
