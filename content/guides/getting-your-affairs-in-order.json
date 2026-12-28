@@ -119,6 +119,7 @@
     "professionals": true
   },
   "faq": [
+    {"q": "What should my parents sort out while they're still well?", "a": "Three things are much harder later: [a will](https://www.gov.uk/make-will), [lasting powers of attorney](https://www.gov.uk/power-of-attorney), which can only be made while someone still has mental capacity, and a list of what exists and where it's kept. Then talk about where they'd like to live, and what they'd want at the end. One sitting at a time is plenty."},
     {"q": "Is an “if anything happens” file a legal document?", "a": "No. It has no legal force, and it isn't a will or a lasting power of attorney. It tells the people you trust what exists and where, so those documents can be found and used. For making them, see GOV.UK's pages on making a will ([gov.uk/make-will](https://www.gov.uk/make-will)) and on lasting powers of attorney ([gov.uk/power-of-attorney](https://www.gov.uk/power-of-attorney))."},
     {"q": "What happens if someone dies without a will?", "a": "In England and Wales, without a valid will the law decides who inherits, and an unmarried partner has no automatic right to inherit. GOV.UK explains who can inherit at [gov.uk/inherits-someone-dies-without-will](https://www.gov.uk/inherits-someone-dies-without-will)."},
     {"q": "How long does probate take, and are there deadlines?", "id": "how-long-does-probate-take", "a": "In England and Wales, you'll [usually get probate within 12 weeks](https://www.gov.uk/applying-for-probate/after-youve-applied) of applying, or longer if more information is needed. Between July and September 2026 it took [about five weeks on average](https://www.gov.uk/government/statistics/family-court-statistics-quarterly-july-to-september-2026/family-court-statistics-quarterly-july-to-september-2026) where there was a will and an executor, and about 11 weeks where there was no will.\n\nThe deadlines to watch are for Inheritance Tax, if any is due. It has to be [paid by the end of the sixth month](https://www.gov.uk/guidance/applying-for-a-grant-on-credit-for-inheritance-tax) after the person died, and the full forms sent [within 12 months](https://www.gov.uk/valuing-estate-of-someone-who-died/inheritance-tax-to-pay). A clear list of what you own and where it is gives your family a head start."},
@@ -135,7 +136,7 @@
     {"text": "NS&I: prize checker", "url": "https://www.nsandi.com/prize-checker", "checked": "2026-10-01", "address_confirmed": "2026-12-02"},
     {"text": "FCA: Financial Services Register", "url": "https://register.fca.org.uk/", "checked": "2026-10-01", "home_page_is_source": true},
     {"text": "GOV.UK: Inheritance Tax, rules on giving gifts", "url": "https://www.gov.uk/inheritance-tax/gifts", "checked": "2026-11-12"},
-    {"text": "GOV.UK: lasting powers of attorney", "url": "https://www.gov.uk/power-of-attorney", "checked": "2026-11-12"},
+    {"text": "GOV.UK: lasting powers of attorney", "url": "https://www.gov.uk/power-of-attorney", "checked": "2026-12-28"},
     {"text": "GOV.UK: find out if someone has an attorney, deputy or guardian (form OPG100)", "url": "https://www.gov.uk/find-someones-attorney-deputy-or-guardian", "checked": "2026-11-12"},
     {"text": "Resuscitation Council UK: ReSPECT", "url": "https://www.resus.org.uk/respect", "checked": "2026-10-01"},
     {"text": "NHS: advance decision to refuse treatment (living will)", "url": "https://www.nhs.uk/tests-and-treatments/end-of-life-care/planning-ahead/advance-decision-to-refuse-treatment/", "checked": "2026-10-01", "address_confirmed": "2026-12-02"},
@@ -147,7 +148,7 @@
     {"text": "GOV.UK: what to do when someone dies, step by step", "url": "https://www.gov.uk/when-someone-dies", "checked": "2026-12-22"},
     {"text": "GOV.UK: Tell Us Once, what you'll need and who else to tell", "url": "https://www.gov.uk/after-a-death", "checked": "2026-11-12"},
     {"text": "GOV.UK: who can inherit if someone dies without a will", "url": "https://www.gov.uk/inherits-someone-dies-without-will", "checked": "2026-10-01"},
-    {"text": "GOV.UK: making a will", "url": "https://www.gov.uk/make-will", "checked": "2026-11-16"},
+    {"text": "GOV.UK: making a will", "url": "https://www.gov.uk/make-will", "checked": "2026-12-28"},
     {"text": "GOV.UK: Applying for probate, after you've applied", "url": "https://www.gov.uk/applying-for-probate/after-youve-applied", "checked": "2026-12-22"},
     {"text": "Ministry of Justice: Family Court Statistics Quarterly, July to September 2026 (how long probate takes)", "url": "https://www.gov.uk/government/statistics/family-court-statistics-quarterly-july-to-september-2026/family-court-statistics-quarterly-july-to-september-2026", "checked": "2026-12-22"},
     {"text": "GOV.UK: Applying for a grant on credit for Inheritance Tax (when it has to be paid)", "url": "https://www.gov.uk/guidance/applying-for-a-grant-on-credit-for-inheritance-tax", "checked": "2026-12-22"},
@@ -159,5 +160,5 @@
     {"text": "The Law Society: How to find past solicitors and law firms", "url": "https://www.lawsociety.org.uk/contact-or-visit-us/law-society-library/research-guides/how-to-find-past-solicitors-and-law-firms", "checked": "2026-12-22"}
   ],
   "published": "2026-12-02",
-  "reviewed": "2026-12-22"
+  "reviewed": "2026-12-28"
 }

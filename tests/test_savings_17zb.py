@@ -226,8 +226,7 @@ class Pages(unittest.TestCase):
             self.assertIn(f"https://brewandpaper.co.uk{path})", llms.split("## Free printables")[1].split("## Our files")[0])
             self.assertIn(f'<a href="{path}">', re.search(r'<p class="free-line">.*?</p>', self.raw["index.html"]).group(0))
         for name in (*paths, SAVINGS_PAGE):
-            day = 22 if name == HUNDRED_PAGE else 24                                               # 17zg: three of them
-            self.assertIn(f'<time datetime="2026-12-{day}">{day} December 2026</time>', self.raw[name], name)
+            self.assertIn('<time datetime="2026-12-28">28 December 2026</time>', self.raw[name], name)       # 17zh
 
 
 class InTheBrowser(unittest.TestCase):

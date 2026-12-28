@@ -14,6 +14,7 @@
     "us": "Download the US penny challenge chart (US Letter, $)"
   },
   "download_note": "No sign-up. Free for your own household. To share it, please link to this page.",
+  "next_step": "**Want it added up for you?** Our [Savings Challenge Tracker](etsy:savings-challenge-tracker) is a spreadsheet for Excel and Google Sheets. Log what you save, and the squares colour themselves in. {price} on Etsy.",
   "calculator": {
     "h2": "1p challenge calculator",
     "line": "Starting late, or want your own dates? Pick your start date.",
@@ -152,5 +153,5 @@
     "alt": "The free 1p savings chart for 2027: one page with a column for each month, each day's amount and a box to tick, and each month's total."
   },
   "published": "2026-12-10",
-  "reviewed": "2026-12-24"
+  "reviewed": "2026-12-28"
 }

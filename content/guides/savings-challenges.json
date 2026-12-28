@@ -8,6 +8,7 @@
   "eyebrow": "Written in the UK, works anywhere",
   "crumb": "2027 savings challenges",
   "kind": "explainer",
+  "checklist_pages": 1,
   "h1": "Which 2027 savings challenge should you do?",
   "answer": "Pick the challenge that fits your pay. The 52-week challenge saves £1,378 by putting away £1 more each week. The 100 envelope challenge saves £5,050 but needs bigger amounts. The 1p a day challenge saves £667.95 over 2027 in small daily steps. If December is tight, do the 52-week challenge in reverse.",
   "free_charts": {
@@ -25,7 +26,7 @@
       "h2": "2027 savings challenges at a glance",
       "table": {
         "kind": "glance",
-        "columns": ["Challenge", "How it works", "The most you'll save at once", "Total"],
+        "columns": ["Challenge", "How it works", "Most at once", "Total"],
         "rows": [
           {"challenge": "[1p a day](/1p-savings-challenge/) (daily)", "how": "1p more each day", "sums": "days", "step": 1},
           {"challenge": "[52-week](/52-week-savings-challenge/), in 50p steps (weekly)", "how": "50p more each week", "sums": "weeks", "step": 50},
@@ -34,7 +35,8 @@
           {"challenge": "[1 to 100](/100-day-savings-challenge/), at 1p a number", "how": "Each number from 1 to 100, once", "sums": "numbers", "step": 1},
           {"challenge": "[1 to 100, or 100 envelopes](/100-day-savings-challenge/), at £1 a number", "how": "Each number from 1 to 100, once", "sums": "numbers", "step": 100}
         ]
-      }
+      },
+      "after": ["Prefer a spreadsheet to a chart? Our [Savings Challenge Tracker](etsy:savings-challenge-tracker) has six challenges in one file, and colours them in as you log what you save."]
     },
     {
       "h2": "The three challenges, side by side",
@@ -58,6 +60,18 @@
       "list": [
         "The same each month: £169 from January to November, then £168 in December. That's £2,027 in 2027.",
         "The 52-week challenge by the month: add up the weeks that start in each month, from £15 in January to £210 in October. It still saves £1,378. [See every month's total](/52-week-savings-challenge/#monthly-totals-if-you-re-paid-monthly)."
+      ],
+      "on_paper": {"[See every month's total](/52-week-savings-challenge/#monthly-totals-if-you-re-paid-monthly).": "Every month's total is at brewandpaper.co.uk/52-week-savings-challenge."}
+    },
+    {
+      "h2": "Small challenges to join in January",
+      "paras": ["You don't need a chart for these."],
+      "style": "bullets",
+      "list": [
+        "**Fiver Friday:** move £5 to savings every Friday. 2027 has 53 Fridays, so it comes to £265.",
+        "**£1 a day until Christmas:** start on 1 January, stop on Christmas Eve, and you'll have £358.",
+        "**No-spend days:** pick a day or two a week when you only buy essentials, and move what you'd have spent.",
+        "**Sealed pot:** drop your change into a pot you can't open, and don't count it until the date you've picked."
       ]
     },
     {
@@ -118,5 +132,5 @@
   "sources": [],
   "no_sources": "This guide is arithmetic and a routine, so it doesn't rely on any official facts. We worked out every total ourselves.",
   "published": "2026-12-04",
-  "reviewed": "2026-12-24"
+  "reviewed": "2026-12-28"
 }

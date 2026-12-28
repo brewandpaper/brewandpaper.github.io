@@ -2,6 +2,19 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 28 December 2026: a line to the tracker on the chart pages, and four new questions (prompt 17zh)
+
+- The 1p, 52-week and 100-day pages each have one line to our Savings Challenge Tracker, with its price: straight after the
+  calculator, or after the download buttons where there isn't one. The savings guide has a line to it under its table.
+- The savings guide has a new section, "Small challenges to join in January": Fiver Friday, £1 a day until Christmas,
+  no-spend days and a sealed pot. Its table's third heading is now "Most at once".
+- Four new questions: a debt collector's visit and a payment a day challenge (paying off debt), the costs to check before
+  a parent buys a retirement flat (moving home in later life), and what parents should sort out while they're well
+  (getting your affairs in order).
+- Printed checklists: the savings one gives the address for every month's total, and the later-life move one the address
+  for finding a council, where each had only a link's words. The one for finding a family's money prints its services' names
+  in bold, without the asterisks it had round them.
+
 ## 24 December 2026: savings challenges at a glance, and a New Year line (prompt 17zg)
 
 - The savings guide's title is now "2027 Savings Challenges UK: Weekly, Monthly & 1p a Day". Its first section is now a

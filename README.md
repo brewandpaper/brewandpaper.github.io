@@ -74,7 +74,7 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   shown on Etsy." under the first. HQ updates these if prices change; the lowest price in each section must stay
   true. They're the only prices on the site, with a few more under `products`: since 17ze, the four editions' on the
   page for professionals, each shown exactly as it is there, and since 17q the Savings Challenge Tracker's, shown as
-  "From …" on the free chart's page. It's the launch price, £3.49 until 31 January 2027; change
+  "From …" on the free chart's page and, since 17zh, in each chart page's line to the tracker. It's the launch price, £3.49 until 31 January 2027; change
   it here when the listing's price changes.
 - `assets/charts/` (17q, 17r): the free savings charts for 2027, one fillable page each in two editions (A4 in
   pounds, US Letter in dollars): the 52-week chart, its reverse, and the 1p chart (the US one titled "365-Day Penny
@@ -96,6 +96,11 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   The savings guide has both kinds: "glance", the challenges side by side, where each row says what its figures come from
   (`sums`, with a `step` in pennies or a year's `goal` in pounds), and "goals", what a year's total takes each week and
   each month. The figures are worked out in build.py (`glance_rows`, `goal_rows`).
+- `next_step` in a chart page's JSON (17zh): its one quiet line to the Savings Challenge Tracker, straight after the
+  calculator, or after the download note on the 100-day page. `{price}` in it is the tracker's, from
+  `content/prices.json`. Take the key out and build, and the line goes: nothing else changes.
+- `on_paper` in a guide's section (17zh): for its printed checklist only, the words to put in place of a link that would
+  lead nowhere on paper. `checklist_pages` in a guide holds its checklist to that many pages, in smaller type if need be.
 - `new_year` in `content/pages/home.json` (17zg): the home page's New Year line, between the three facts and "Why Brew &
   Paper". To take the line down after January, take the key out and build: nothing else changes.
 - `content/pages/for-professionals.json` (17ze): the page for people who give our files to their clients. Its cards'
@@ -237,9 +242,11 @@ month totals and "365 days" all follow from it, on the page, in the chart and in
    2028). Its chart has no year.
 6. `content/guides/savings-challenges.json`: the title, description, trail, heading, answer, the 1p line's 365 days, the
    heading and the £2,027 row of "at a glance" (£2,028 is £169 every month, December too), "A monthly savings challenge",
+   "Small challenges to join in January" (17zh: Fiver Friday's 53 Fridays and £265 are 52 and £260 in 2028, and £1 a day
+   to Christmas Eve is £359, not £358),
    the £2,027 goal, the daily question, the video (its title says 2027) and the pack in "Want it to add up for you?". Its checklist PDF is then made again.
 7. `content/guides/money.json`: the 2027 pack and the 1p chart's line, both under savings.
 8. `content/pages/home.json`: the New Year line if it's there, the 52-week chart's line and the 2027 pack in the
    table.
 9. The tests that hold these words and dates: `tests/test_chart.py`, `tests/test_savings_17zb.py`,
-   `tests/test_savings_17zf.py`, `tests/test_savings_17zg.py` and `tests/js/savings-calculator.test.js`.
+   `tests/test_savings_17zf.py`, `tests/test_savings_17zg.py`, `tests/test_savings_17zh.py` and `tests/js/savings-calculator.test.js`.

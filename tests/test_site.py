@@ -118,6 +118,16 @@ LINKS_17Z = {
         ("MoneyHelper",                                                                            # 17za
          "https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/debt-advice-locator")],
 }
+LINKS_17ZH = {          # 28 December 2026: the links in HQ's next questions
+    "debt-snowball-vs-avalanche/index.html": [
+        ("National Debtline", "https://nationaldebtline.org/get-information/guides/can-debt-collectors-come-to-your-house-"
+         "and-take-your-belongings-your-rights-explained/"),
+        ("StepChange", "https://www.stepchange.org/debt-info/debt-collection/bailiff-help-and-advice.aspx")],
+    "moving-in-later-life/index.html": [
+        ("Leasehold Advisory Service", "https://www.lease-advice.org/leasehold/retirement-properties/buying/")],
+    "getting-your-affairs-in-order/index.html": [
+        ("a will", "https://www.gov.uk/make-will"), ("lasting powers of attorney", "https://www.gov.uk/power-of-attorney")],
+}
 CLAIMS = ("the first", "the only", "#1", "best-selling", "bestseller", "best seller")
 PRICES = (r"[£$€]\s?\d", r"\d[\d,.]*\s?(dollars|pounds|USD|GBP|EUR)\b")
 STORY = ("When one of my parents had a health scare, I realised we didn't know where anything was: the paperwork, "
@@ -541,7 +551,7 @@ class Built(unittest.TestCase):
             marked = [(q["name"], q["acceptedAnswer"]["text"]) for q in faq["mainEntity"]]
             visible = [tuple(x) for x in page.faq]
             self.assertEqual(marked, visible, f"{name}: the FAQ markup matches the visible questions word for word")
-            most = {MTD_PAGE: 6, EW_PAGE: 9, DEBT_PAGE: 6}.get(name, 5)               # 17z: HQ's new questions
+            most = {MTD_PAGE: 6, EW_PAGE: 10, DEBT_PAGE: 8}.get(name, 5)              # 17z, 17zh: HQ's new questions
             self.assertTrue(3 <= len(visible) <= most, name)
         for path, text in self.all_text_files():
             self.assertNotRegex(text, r'"@type":\s*"(Product|Offer|AggregateRating|Review)"', path.name)
@@ -1315,14 +1325,17 @@ class Built(unittest.TestCase):
             self.assertNotIn("](", faq, f"{name}: a link left as it was typed")
             sources = raw[raw.index('<section class="sources" id="sources">'):]
             for href, words in re.findall(r'<a href="([^"]+)" rel="noopener">([^<]+)</a>', faq):
-                if (words, href) not in LINKS_17Z.get(name, []):
+                if (words, href) not in LINKS_17Z.get(name, []) + LINKS_17ZH.get(name, []):
                     self.assertEqual(href, f"https://www.{words}", f"{name}: the words are the address they go to")
                 self.assertIn(f'<li><a href="{href}" rel="noopener">', sources, f"{name}: {href} is in Sources")
                 links.setdefault(name, []).append(href)
         new = {name: [url for _, url in found] for name, found in LINKS_17Z.items()}
+        zh = {name: [url for _, url in found] for name, found in LINKS_17ZH.items()}        # first, last and the only ones
         self.assertEqual(links, new | {EW_PAGE: [
-            "https://www.gov.uk/make-will", "https://www.gov.uk/power-of-attorney",
-            "https://www.gov.uk/inherits-someone-dies-without-will", *new[EW_PAGE]]})
+            *zh[EW_PAGE], "https://www.gov.uk/make-will", "https://www.gov.uk/power-of-attorney",
+            "https://www.gov.uk/inherits-someone-dies-without-will", *new[EW_PAGE]],
+            DEBT_PAGE: new[DEBT_PAGE] + zh[DEBT_PAGE],
+            "moving-in-later-life/index.html": zh["moving-in-later-life/index.html"]})
         for g in self.site.guides:                       # the same answers for a search engine, as plain words
             for q in g["faq"]:
                 plain = build.LINK.sub(r"\1", q["a"])
@@ -1357,8 +1370,7 @@ class Built(unittest.TestCase):
             self.assertEqual(canonical, ["https://brewandpaper.co.uk" + path], name)
             self.assertNotIn("noindex", raw, name)
             self.assertEqual(self.new_guide(path)["published"], "2026-12-04", name)
-            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-24" if name == SAVINGS_PAGE       # 17zg
-                             else "2026-12-22", name)                                                  # 17z
+            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-28", name)                    # 17zh
 
     def test_the_new_guides_come_straight_after_the_money_guide_everywhere(self):
         """17h: in the sitemap, llms.txt, the home page's guide list and About's, and among the money guide's related
@@ -1390,14 +1402,14 @@ class Built(unittest.TestCase):
         """17h: five sources, each https with a host, checked by HQ on 4 December 2026; the two advice links in the
         text go to two of them. 17w: and HQ's three on how an APR is worked out, checked on 17 December 2026."""
         g = self.new_guide("/debt-snowball-vs-avalanche/")
-        self.assertEqual(len(g["sources"]), 14)          # 17z: and six for its three new questions
+        self.assertEqual(len(g["sources"]), 16)          # 17z: and six for its three new questions; 17zh: two more
         urls = [s["url"] for s in g["sources"]]
         for s in g["sources"]:
             parts = urlsplit(s["url"])
             self.assertEqual((parts.scheme, bool(parts.netloc)), ("https", True), s["text"])
             at = urls.index(s["url"])
-            self.assertEqual(s["checked"], "2026-12-04" if at < 5 else "2026-12-17" if at < 8 else "2026-12-22",
-                             s["text"])
+            self.assertEqual(s["checked"], "2026-12-04" if at < 5 else "2026-12-17" if at < 8 else
+                             "2026-12-22" if at < 14 else "2026-12-28", s["text"])
         self.assertEqual(urls[5:8], ["https://handbook.fca.org.uk/handbook/concapp1/concapp1s2",
                                     "https://www.consumerfinance.gov/rules-policy/regulations/1026/14/",
                                     "https://www.consumerfinance.gov/ask-cfpb/what-is-a-daily-periodic-rate-on-a-credit-"
@@ -1487,6 +1499,7 @@ class Built(unittest.TestCase):
 
     # 17i: HQ's answers on the two new guides -----------------------------------------------------------------
     BULLETS = {SAVINGS_PAGE: ["The three challenges, side by side", "A monthly savings challenge",          # 17zg
+                              "Small challenges to join in January",                                    # 17zh
                               "Making the 100 envelope challenge fit", "Which one to pick"],
                DEBT_PAGE: ["How each method works", "A worked example"],
                PENSIONS_PAGE: ["What changes on 6 April 2027"],          # 17j: its other list keeps its tick boxes

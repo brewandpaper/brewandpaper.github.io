@@ -14,6 +14,7 @@
     "us": "Download the US chart (US Letter, $)"
   },
   "download_note": "No sign-up. Free for your own household. To share it, please link to this page.",
+  "next_step": "**Want it added up for you?** Our [Savings Challenge Tracker](etsy:savings-challenge-tracker) is a spreadsheet for Excel and Google Sheets. Log what you save, and the squares colour themselves in. {price} on Etsy.",
   "about_chart": [
     "The chart is one page, with 100 numbered boxes to tick or colour. There are lines for your name, what it's for and what each number is worth. Fill them in and tick the boxes on screen, or print it at actual size and use a pen."
   ],
@@ -77,5 +78,5 @@
     "alt": "The free 100 savings chart: one page with 100 numbered boxes to tick or colour, and lines for a name, what it's for and what each number is worth."
   },
   "published": "2026-12-22",
-  "reviewed": "2026-12-22"
+  "reviewed": "2026-12-28"
 }

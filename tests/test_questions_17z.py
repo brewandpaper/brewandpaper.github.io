@@ -174,7 +174,7 @@ class NewQuestions(unittest.TestCase):
         self.assertIn("probate", self.pages[EW_PAGE].visible)
         self.assertNotIn("probate", self.pages[US_PAGE].visible.lower(), "the US guide isn't touched")
         for name in CHANGED:
-            day = 24 if name in (CHART_PAGE, SAVINGS_PAGE) else 22             # 17zg: those pages have changed since
+            day = 22 if name == BUDGET_PAGE else 28                            # 17zh: the others have changed since
             self.assertEqual(self.json[name]["reviewed"], f"2026-12-{day}", name)
             self.assertIn(f"{day} December 2026", self.pages[name].visible, name)
 

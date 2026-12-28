@@ -14,6 +14,7 @@
     "us": "Download the US chart (US Letter, $)"
   },
   "download_note": "No sign-up. Free for your own household. To share it, please link to this page.",
+  "next_step": "**Want it added up for you?** Our [Savings Challenge Tracker](etsy:savings-challenge-tracker) is a spreadsheet for Excel and Google Sheets. Log what you save, and the squares colour themselves in. {price} on Etsy.",
   "calculator": {
     "h2": "52-week challenge calculator",
     "line": "Starting late, or want smaller steps? Pick your start date and your weekly step.",
@@ -172,5 +173,5 @@
     "alt": "The free 52-week savings chart for 2027: one page with 52 weeks in two columns, each with its amount, the running total and a box to tick."
   },
   "published": "2026-12-10",
-  "reviewed": "2026-12-24"
+  "reviewed": "2026-12-28"
 }

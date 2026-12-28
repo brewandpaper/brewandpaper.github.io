@@ -114,12 +114,13 @@ class Pages(unittest.TestCase):
 
     def test_the_challenges_at_a_glance(self):
         head, rows = self.table(SAVINGS_PAGE, GLANCE)
-        self.assertEqual(head, ["Challenge", "How it works", "The most you'll save at once", "Total"])
+        self.assertEqual(head, ["Challenge", "How it works", "Most at once", "Total"])                 # 17zh
         self.assertEqual(rows, AT_A_GLANCE)
         self.assertEqual(re.findall(r'<a href="([^"]+)">([^<]+)</a>', self.section(SAVINGS_PAGE, GLANCE)),
                          [("/1p-savings-challenge/", "1p a day"), ("/52-week-savings-challenge/", "52-week"),
                           ("/52-week-savings-challenge/", "52-week"), ("/100-day-savings-challenge/", "1 to 100"),
-                          ("/100-day-savings-challenge/", "1 to 100, or 100 envelopes")])
+                          ("/100-day-savings-challenge/", "1 to 100, or 100 envelopes")])            # 17zh: its line's link
+                                                                                                     # has a rel, so not here
 
     def test_what_a_years_total_takes(self):
         head, rows = self.table(SAVINGS_PAGE, GOALS)
@@ -141,7 +142,7 @@ class Pages(unittest.TestCase):
         raw = self.raw[SAVINGS_PAGE]
         order = [raw.index(f'id="{i}"') for i in (
             "free-savings-charts-to-print", "watch-it-in-two-minutes", GLANCE, "the-three-challenges-side-by-side",
-            "the-catch-with-the-52-week-challenge", MONTHLY, "making-the-100-envelope-challenge-fit", "which-one-to-pick",
+            "the-catch-with-the-52-week-challenge", MONTHLY, "small-challenges-to-join-in-january", "making-the-100-envelope-challenge-fit", "which-one-to-pick",
             GOALS, "where-to-keep-the-money")]
         self.assertEqual(order, sorted(order))
         monthly = self.section(SAVINGS_PAGE, MONTHLY)

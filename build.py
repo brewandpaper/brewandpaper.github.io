@@ -842,7 +842,7 @@ class Site:
         FAQPage markup), the related pages and the guidance line. The footer's AI line is the template's, as on every
         page. No byline: Dom's name is only where it already was. The PDFs are plain links, so they open in the
         browser's own viewer, with nothing to sign up for. 17zb: a page may have a `calculator`, straight after its
-        buttons, with the lines on the chart under a heading of their own (`about_heading`); a `how`; and a catch that's only words, or a help box with no pack line."""
+        buttons, with the lines on the chart under a heading of their own (`about_heading`); a `next_step` (17zh); a `how`; and a catch that's only words, or a help box with no pack line."""
         c = self.pages[key]
         url = f"{self.base}{c['path']}"
         reviewed = f'<time datetime="{c["reviewed"]}">{long_date(c["reviewed"])}</time>'
@@ -857,7 +857,9 @@ class Site:
                  f'<p class="downloads">{buttons}</p>',
                  f'<p class="download-note">{esc(c["download_note"])}</p>',
                  *([self.savings_calculator(c["calculator"]),
-                    f'<h2 id="{slug(c["about_heading"])}">{esc(c["about_heading"])}</h2>'] if c.get("calculator") else []),
+                    *self.next_step(c),
+                    f'<h2 id="{slug(c["about_heading"])}">{esc(c["about_heading"])}</h2>'] if c.get("calculator")
+                   else self.next_step(c)),
                  "".join(f"<p>{self.inline(p)}</p>\n" for p in c["about_chart"]).rstrip("\n")]
         if c.get("how"):                        # 17zb
             w = c["how"]
@@ -907,6 +909,15 @@ class Site:
                          jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
                          share=(c["share"]["picture"], c["share"]["alt"]),
                          script=SAVINGS_JS if c.get("calculator") else False)                      # 17zb
+
+    def next_step(self, c: dict) -> list[str]:
+        """17zh: a chart page's one line to the tracker, from its optional `next_step`: straight after the calculator, or
+        after the download note on a page without one. {price} is its product's, from content/prices.json. "Print my plan"
+        prints only its own sheets, so the line is never on them."""
+        if not c.get("next_step"):
+            return []
+        words = c["next_step"].replace("{price}", self.prices["products"][c["help"]["product"]])
+        return [f'<p class="next-step">{self.inline(words)}</p>']
 
     def look_up(self, c: dict, t: dict) -> str:
         """17zf: a section of a chart's page that's a table to look things up in, by its `kind`, every figure worked out

@@ -8,7 +8,8 @@ standard library. Writes assets/checklists/brew-and-paper_<guide>_checklist.pdf,
 content/guides/: A4, except the US guide's, which is US Letter and, like the guide, in US spelling.
 
 - The words are the guide's own: its h1, each list under its heading (tick boxes for a checklist, plain bullets for a
-  list that explains), and its routine. The debt guide's calculator becomes a table to write your debts in, under
+  list that explains), and its routine. Where a link's words would lead nowhere on paper, a section's `on_paper` gives
+  the address in their place (17zh). The debt guide's calculator becomes a table to write your debts in, under
   the calculator's own labels.
 - One line points to the guide's first product, in the guide's own "Short of time?" words, with its Share & Save link
   and no price.
@@ -45,7 +46,7 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame,
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build  # noqa: E402
-from tools.checklist_words import FOOTER, ai_sentence, fingerprint, product_line  # noqa: E402
+from tools.checklist_words import FOOTER, ai_sentence, fingerprint, paper_list, product_line  # noqa: E402
 from tools.prepare_fonts import DIGITS, DIGITS_SIZE_ADJUST  # noqa: E402
 
 OUT = ROOT / "assets" / "checklists"
@@ -60,8 +61,8 @@ RUN = re.compile(r"(<[^>]*>|&#?[0-9A-Za-z]+;)|([0-9]+)")
 
 
 def words(text: str) -> str:
-    """A guide's text with each [words](link) as its words, ready for a Paragraph."""
-    return build.esc(build.LINK.sub(r"\1", text))
+    """A guide's text with each [words](link) as its words and (17zh) its **words** in bold, ready for a Paragraph."""
+    return build.BOLD.sub(r"<b>\1</b>", build.esc(build.LINK.sub(r"\1", text)))
 
 
 def figures(markup: str, bold: bool = False) -> str:
@@ -256,7 +257,7 @@ def story(site: build.Site, g: dict, size: float) -> list:
         if not section.get("list"):
             continue
         bullet = section.get("style", "checklist") == "bullets"
-        items = [Tick(words(i), s["body"], bullet=bullet) for i in section["list"]]
+        items = [Tick(words(i), s["body"], bullet=bullet) for i in paper_list(section)]
         out += [CondPageBreak(30 * mm), KeepTogether([para(build.esc(section["h2"]), s["h2"]), *items[:2]]),
                 *items[2:]]
     r = g["ritual"]
@@ -272,7 +273,9 @@ def story(site: build.Site, g: dict, size: float) -> list:
 
 
 def make(site: build.Site, g: dict, target: Path) -> int:
-    """One guide's checklist; the smallest text size it needs to fit on two pages, from 10.5 pt down to 9."""
+    """One guide's checklist; the largest text size, from 10.5 pt down to 9, that fits it on two pages, or on the guide's
+    own `checklist_pages` (17zh)."""
+    most = g.get("checklist_pages", 2)
     paper = LETTER if g["lang"] == "en-US" else A4
     for size in (10.5, 10, 9.5, 9):
         pages = []
@@ -294,9 +297,9 @@ def make(site: build.Site, g: dict, target: Path) -> int:
                       leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
         doc.addPageTemplates([PageTemplate("page", frames=[frame], onPage=footer)])
         doc.build(story(site, g, size))
-        if len(pages) <= 2:
+        if len(pages) <= most:
             return len(pages)
-    raise ValueError(f"{g['path']}: the checklist won't fit on two pages")
+    raise ValueError(f"{g['path']}: the checklist won't fit on {most} page(s)")
 
 
 def main() -> None:
