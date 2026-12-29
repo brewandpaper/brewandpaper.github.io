@@ -272,10 +272,11 @@ class Site:
         the page it's on (`current`). The parts sit in the same order in every card, so a row of cards lines them up;
         a product with no outcome sentence yet goes without that part. Several cards say "See it on Etsy", so each
         link's accessible name adds the product ("See it on Etsy: Money Kit"). `eager` is for pictures in the first
-        screen; the rest load as they're scrolled to."""
+        screen; the rest load as they're scrolled to. 17zi: a link that says `"only_on": "guide"` is on its guide's
+        card and not on the home page's."""
         p = self.products[key]
         name = esc(p["name"])
-        first, *more = p["links"]
+        first, *more = [link for link in p["links"] if link.get("only_on", sizes) == sizes]
         button = (f'<a class="button" href="{esc(self.etsy(first["key"]))}" rel="noopener" '
                   f'aria-label="{esc(first["label"])}: {name}">{esc(first["label"])}</a>')
         # the other editions, as one tidy block (17e): "Also:" stays with the first, each comma stays with the edition

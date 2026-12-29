@@ -3,7 +3,7 @@
   "lang": "en-GB",
   "title": "End of life planner for your clients | Brew & Paper",
   "description": "A calm, fillable file your clients can finish at home, with your name on the cover. For organisers, doulas, celebrants, will writers and funeral directors.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-29",
   "eyebrow": "For professionals",
   "h1": "A calm file to give your clients, with your name on the cover",
   "answer": "The If Anything Happens File is a fillable PDF that helps people write down what their family would need: who to call, what exists, where the paperwork is and what they'd like. You can give it to your clients as it is, with your name typed on the cover, or we can make an edition with your name and logo printed there.",
@@ -26,13 +26,14 @@
       {"key": "iahf-ew-own-name-25", "colour": "brown", "name": "Your name and logo, up to 25 households", "line": "We print your practice name, logo and a contact line on the cover, normally within 3 working days."},
       {"key": "iahf-ew-own-name-100", "colour": "brown", "name": "Your name and logo, up to 100 households", "line": "The same, for busier practices."},
       {"key": "iahf-ew-professional", "colour": "brown", "name": "Professional licence, up to 25 households", "line": "An instant download. Type your name in the “Provided by” box yourself."},
-      {"key": "later-life-move-planner-professional", "colour": "teal", "name": "Later-Life Move Planner, professional licence, up to 25 households", "line": "A room-by-room plan for a move to a smaller home or a care home."}
+      {"key": "later-life-move-planner-own-name-25", "colour": "teal", "name": "Later-Life Move Planner with your name and logo, up to 25 households", "line": "We print your business name, logo and a contact line on the cover, normally within 3 working days."},
+      {"key": "later-life-move-planner-professional", "colour": "teal", "name": "Later-Life Move Planner, professional licence, up to 25 households", "line": "The same room-by-room plan, as an instant download. Type your name on the cover yourself."}
     ]
   },
   "how": {
     "h2": "How your own edition is made",
     "steps": [
-      "Order on Etsy and tell us your practice name exactly as it should appear. Add a contact line and upload your logo if you'd like them.",
+      "Order on Etsy and tell us your business or practice name exactly as it should appear. Add a contact line and upload your logo if you'd like them.",
       "We make your cover and message you a picture of it to check.",
       "Say it's right, or tell us what to change.",
       "Your files are then in your Etsy Purchases, normally within 3 working days of your order."

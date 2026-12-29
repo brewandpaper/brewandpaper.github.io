@@ -1,5 +1,5 @@
 {
-  "_about": "Every live product, in the order the home page shows them, each in its family's section; a section is as long as its products (prompt 17e). Adding a product is one entry here, plus its listing numbers in links.json and its two pictures, assets/img/cards/<key>.webp and <key>-2x.webp (tools/prepare_assets.py makes them: add its main listing image to PICTURES there, or a screenshot and the part to cut to SCREENS, and run it with --only <key>). An entry needs: key; name; kicker, what the thing is in the words people search for, short enough for one line when four cards sit side by side; family, one of the keys under families; colour, the thin band along the top of its card, matching its listings (green, brown, slate, marmalade, teal or mulberry); format, the small line under its name; outcome, one sentence saying what it does for you (leave it empty until there is one, and the card goes without); alt, the words that describe its picture; guide, the path of its guide, or empty; and links, each a key in links.json. The first link is the card's button, with its label; any others are the small 'Also:' line, each with its short name. Products that aren't live get no entry.",
+  "_about": "Every live product, in the order the home page shows them, each in its family's section; a section is as long as its products (prompt 17e). Adding a product is one entry here, plus its listing numbers in links.json and its two pictures, assets/img/cards/<key>.webp and <key>-2x.webp (tools/prepare_assets.py makes them: add its main listing image to PICTURES there, or a screenshot and the part to cut to SCREENS, and run it with --only <key>). An entry needs: key; name; kicker, what the thing is in the words people search for, short enough for one line when four cards sit side by side; family, one of the keys under families; colour, the thin band along the top of its card, matching its listings (green, brown, slate, marmalade, teal or mulberry); format, the small line under its name; outcome, one sentence saying what it does for you (leave it empty until there is one, and the card goes without); alt, the words that describe its picture; guide, the path of its guide, or empty; and links, each a key in links.json. The first link is the card's button, with its label; any others are the small 'Also:' line, each with its short name, and only_on set to guide if it's for the guide's card and not the home page's. Products that aren't live get no entry.",
   "families": [
     {"key": "if-anything-happens", "heading": "If anything happens"},
     {"key": "money", "heading": "Money"},
@@ -179,7 +179,8 @@
       "guide": "/moving-in-later-life/",
       "links": [
         {"key": "later-life-move-planner", "label": "See it on Etsy"},
-        {"key": "later-life-move-planner-professional", "short": "professional edition"}
+        {"key": "later-life-move-planner-professional", "short": "professional edition"},
+        {"key": "later-life-move-planner-own-name-25", "short": "with your name and logo", "only_on": "guide"}
       ]
     },
     {

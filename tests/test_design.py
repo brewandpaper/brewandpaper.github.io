@@ -919,10 +919,14 @@ class InABrowser(unittest.TestCase):
     def test_the_also_line_wraps_as_one_block_at_every_width(self):
         """17e, on Dom's phone (360 px) and his laptop (1,900 px) alike: "Also:" and its links are one block, no line of
         it starts with a separator, a line ends only after a comma, and "Read the guide" is on its own line under it."""
-        want = {p["name"]: "Also: " + ", ".join(link["short"] for link in p["links"][1:])
-                for p in self.site.products.values() if len(p["links"]) > 1}
+        def also(on):          # 17zi: a link can be on its guide's card and not on the home page's
+            more = {p["name"]: [link["short"] for link in p["links"][1:] if link.get("only_on", on) == on]
+                    for p in self.site.products.values()}
+            return {name: "Also: " + ", ".join(shorts) for name, shorts in more.items() if shorts}
+
         seen = two_lines = 0
         for path in ["/"] + [g["path"] for g in self.site.guides]:
+            want = also("home" if path == "/" else "guide")
             for width, phone in ((320, True), (360, True), (390, True), (520, False), (768, False), (1024, False),
                                  (1280, False), (1366, False), (1900, False)):
                 self.browser.open(path, width=width, height=900, scale=2 if phone else 1, phone=phone)

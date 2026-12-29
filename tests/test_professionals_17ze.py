@@ -1,4 +1,4 @@
-"""Tests for the page for professionals (prompt 17ze): it exists and is linked and listed, its four cards go to the right
+"""Tests for the page for professionals (prompt 17ze): it exists and is linked and listed, its five cards (17zi) go to the right
 listings at the prices in content/prices.json, its covers are the two made-up examples, and its own words make no claim.
 Standard library only:
 
@@ -27,6 +27,8 @@ EDITIONS = [  # name, price, listing: HQ's table, in its order
     ("Your name and logo, up to 25 households", "iahf-ew-own-name-25", "4637793292"),
     ("Your name and logo, up to 100 households", "iahf-ew-own-name-100", "4637796627"),
     ("Professional licence, up to 25 households", "iahf-ew-professional", "4619199848"),
+    ("Later-Life Move Planner with your name and logo, up to 25 households", "later-life-move-planner-own-name-25",
+     "4650645259"),                                                                                          # 17zi
     ("Later-Life Move Planner, professional licence, up to 25 households", "later-life-move-planner-professional",
      "4626957431")]
 CARD = re.compile(r'<article class="edition card-\w+">\n<h3>(.*?)</h3>\n<p>(.*?)</p>\n<p class="edition-price">(.*?)</p>\n'
@@ -78,17 +80,58 @@ class Professionals(unittest.TestCase):
         self.assertEqual(page.headings["h2"], ["Which one suits you?", "How your own edition is made",
                                                "What your clients get", "Questions and answers"])
 
-    def test_the_four_cards_have_their_listings_and_the_prices_in_prices_json(self):
+    def test_the_five_cards_have_their_listings_and_the_prices_in_prices_json(self):
         prices = json.loads((ROOT / "content" / "prices.json").read_text(encoding="utf-8"))
         cards = CARD.findall(self.main)
-        self.assertEqual(self.main.count("<article class=\"edition"), 4)
+        self.assertEqual(self.main.count("<article class=\"edition"), 5)
         self.assertEqual([(Page(name).visible, price, link, label) for name, _, price, link, label in cards],
                          [(name, prices["products"][key], f"{SHOP}/listing/{listing}", f"See it on Etsy: {name}")
                           for name, key, listing in EDITIONS])
-        self.assertEqual([prices["products"][key] for _, key, _ in EDITIONS], ["£49.99", "£99.98", "£29.99", "£19.99"])
+        self.assertEqual([prices["products"][key] for _, key, _ in EDITIONS], ["£49.99", "£99.98", "£29.99", "£39.98", "£19.99"])
         self.assertEqual(self.main.count("UK prices, as shown on Etsy."), 1)
         content = (ROOT / "content" / "pages" / "for-professionals.json").read_text(encoding="utf-8")
         self.assertNotIn("£", content, "a price is changed in prices.json and nowhere else")
+
+    def test_the_planners_two_cards_and_the_first_step(self):
+        """17zi: the planner's cards are its own teal and say what each edition is; the first step is for a business too."""
+        self.assertEqual(re.findall(r'<article class="edition card-(\w+)">', self.main), ["brown"] * 3 + ["teal"] * 2)
+        lines = [Page(line).visible for _, line, *_ in CARD.findall(self.main)]
+        self.assertEqual(lines[3:], [
+            "We print your business name, logo and a contact line on the cover, normally within 3 working days.",
+            "The same room-by-room plan, as an instant download. Type your name on the cover yourself."])
+        self.assertIn("<li>Order on Etsy and tell us your business or practice name exactly as it should appear.", self.main)
+
+    def test_the_planner_guides_card_has_the_edition_with_a_name_and_logo(self):
+        """17zi: beside the professional edition on the guide's card, and not on the home page's."""
+        link = f'<a href="{SHOP}/listing/4650645259" rel="noopener" aria-label="with your name and logo: ' \
+               f'Later-Life Move Planner, on Etsy">with your name and logo</a>'
+        for name, raw in self.raw.items():
+            self.assertEqual(raw.count(link), 1 if name == "moving-in-later-life/index.html" else 0, name)
+        self.assertIn('<time datetime="2026-12-29">29 December 2026</time>', self.raw["moving-in-later-life/index.html"])
+        sitemap = (self.out / "sitemap.xml").read_text("utf-8")
+        for path in (ADDRESS, "/moving-in-later-life/"):
+            self.assertIn(f"<loc>https://brewandpaper.co.uk{path}</loc><lastmod>2026-12-29</lastmod>", sitemap)
+
+    def test_the_cards_on_a_phone_a_tablet_and_a_laptop(self):
+        """17zi: five cards, one to a row at 360 px, two at 768 and 1,280: the last keeps a card's width and isn't
+        stretched across its row, a row's prices line up, and no words are cut off."""
+        self.need_browser()
+        with Browser(self.out) as browser:
+            for width, across in ((360, 1), (768, 2), (1280, 2)):
+                browser.open(ADDRESS, width=width, height=900, scale=1, phone=width < 520)
+                cards = browser.js("""[...document.querySelectorAll('.edition')].map(e => {
+                    const r = e.getBoundingClientRect(), p = e.querySelector('.edition-price').getBoundingClientRect();
+                    return {left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width),
+                            price: Math.round(p.top), fits: e.scrollWidth <= e.clientWidth}; })""")
+                self.assertEqual(len(cards), 5, width)
+                self.assertEqual(len({c["width"] for c in cards}), 1, f"{width} px: every card the same width")
+                self.assertTrue(all(c["fits"] for c in cards), f"{width} px: nothing cut off")
+                rows = [cards[i:i + across] for i in range(0, 5, across)]
+                self.assertEqual(len({c["top"] for c in cards}), len(rows), f"{width} px")
+                for row in rows:
+                    self.assertEqual(len({c["top"] for c in row}), 1, f"{width} px: a row lines up")
+                    self.assertEqual(len({c["price"] for c in row}), 1, f"{width} px: its prices line up")
+                    self.assertEqual(row[0]["left"], cards[0]["left"], f"{width} px: a row starts at the left")
 
     def test_the_covers_are_the_two_made_up_examples(self):
         self.assertIn("<figcaption>Two example covers. The practices are made up.</figcaption>", self.main)

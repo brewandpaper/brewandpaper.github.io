@@ -58,7 +58,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
      `--colour` and a `.card-colour` rule in `assets/site.css`), `format` (the
      small line under its name), `outcome` (one sentence; leave it empty until there is one), `alt` (the words for
      its picture), `guide` (its guide's path, or empty) and `links` (the first is the card's button, with its
-     `label`; any others are the "Also:" line, each with its `short` name);
+     `label`; any others are the "Also:" line, each with its `short` name, and
+     `"only_on": "guide"` if it's for the guide's card and not the home page's);
   2. its listing numbers in `links.json`, one for each key its `links` name;
   3. its pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py` where that picture is
      already the right kind (17l: a spreadsheet on a device on the wooden table, a PDF's pages on the table, or a

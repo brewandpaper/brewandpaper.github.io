@@ -35,7 +35,8 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "debt-payoff-tracker",                             # 17e
     "simple-budget-uk", "simple-budget-standard", "book-tracker",                     # 17f
     "iahf-ew-own-name-25", "iahf-ew-own-name-100",                                    # 17ze
-    "money-bundle-uk", "money-bundle-us-global"}                                      # 17zf
+    "money-bundle-uk", "money-bundle-us-global",                                      # 17zf
+    "later-life-move-planner-own-name-25"}                                            # 17zi
 NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker", "Habit Tracker", "Wedding Planner",
             "Paycheck Budget"]
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
@@ -1148,9 +1149,11 @@ class Built(unittest.TestCase):
         for p in catalogue["products"]:
             self.assertEqual(set(p), needs, p["key"])
             self.assertIn(p["family"], families, p["key"])
-            self.assertEqual([set(link) for link in p["links"]],
+            self.assertEqual([set(link) - {"only_on"} for link in p["links"]],
                              [{"key", "label"}] + [{"key", "short"}] * (len(p["links"]) - 1), p["key"])
-        for word in needs:
+            for link in p["links"]:             # 17zi: a link may be on its guide's card alone
+                self.assertEqual(link.get("only_on", "guide"), "guide", p["key"])
+        for word in needs | {"only_on"}:
             self.assertIn(word, catalogue["_about"], "the file says what an entry needs")
         order = [families.index(p["family"]) for p in catalogue["products"]]
         self.assertEqual(order, sorted(order), "the file is in the order the home page shows")

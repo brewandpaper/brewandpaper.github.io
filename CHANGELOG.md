@@ -2,6 +2,12 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 29 December 2026: the Later-Life Move Planner with your name and logo (prompt 17zi)
+
+- The page for professionals has a fifth card: the Later-Life Move Planner with a business's own name and logo, for up to
+  25 households. The planner's professional licence has a new line, and the first step says "business or practice name".
+- The planner's card on the guide to moving home in later life links to the new edition too.
+
 ## 28 December 2026: a line to the tracker on the chart pages, and five new questions (prompt 17zh)
 
 - The 1p, 52-week and 100-day pages each have one line to our Savings Challenge Tracker, with its price: straight after the
