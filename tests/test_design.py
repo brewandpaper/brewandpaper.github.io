@@ -51,9 +51,12 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
         ("Later-Life Move Planner", "Moving planner · later life"),
         ("Emergency Information Card", "Emergency contact card · printable"),
         ("Medication Tracker", "Medication tracker · printable"),               # 17f: was two lines at four across
+        ("Habit Tracker", "Habit tracker · spreadsheet"),                       # 17zj
+        ("Wedding Planner", "Wedding planner · spreadsheet"),
         ("Book Tracker", "Book tracker · spreadsheet")]),                        # 17f
 ]
-PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 15
+PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 17
+STRIPS = CHART_PAGES[:3]      # 17zj: the pages with the tracker's small strip
 # 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, and since 17i their
 # lists are plain bullets. 17j's pensions guide is a checklist with HQ's seven, and its "Short of time?" line says
 # "this list"
@@ -323,8 +326,8 @@ class Design(unittest.TestCase):
                 self.assertEqual(action.count("<a "), 1, f"{name}: one button")
                 self.assertIn('<a class="button" href="https://brewandpaper.etsy.com/listing/', action, name)
                 self.assertEqual(card.count('class="button"'), 1, name)
-        # 17q: and the Savings Challenge Tracker's card on each free chart's page (17zb: three)
-        self.assertEqual(cards, PRODUCTS + sum(len(g.get("help", {}).get("products", [])) for g in self.site.guides) + 3)
+        # 17q: and the product's card on each free chart's page (17zb: three; 17zj: four)
+        self.assertEqual(cards, PRODUCTS + sum(len(g.get("help", {}).get("products", [])) for g in self.site.guides) + len(CHART_PAGES))
         self.assertEqual(waiting, set(), "17f: HQ gave the Debt Payoff Tracker's sentence")
         self.assertIn("grid-template-rows: subgrid; grid-row: span 7; }", self.css)
         self.assertIn(".card-text { display: contents; }", self.css)
@@ -401,7 +404,7 @@ class Design(unittest.TestCase):
             "guide": "(min-width: 32.5rem) 19rem, calc(100vw - 2rem)"})
         for name, page in self.pages.items():
             for tag, a in page.tags:
-                if tag == "img" and "/cards/" in a.get("src", ""):
+                if tag == "img" and "/cards/" in a.get("src", "") and "srcset" in a:          # 17zj: not a strip's
                     self.assertEqual(a["sizes"], build.CARD_SIZES["home" if name == "index.html" else "guide"], name)
                     self.assertEqual(a.get("loading"), "lazy", f"{name}: a card's picture loads as it's scrolled to")
 
@@ -429,10 +432,15 @@ class Design(unittest.TestCase):
             self.assertEqual(build.image_size(self.out / f"assets/img/cards/{key}-3x.webp"), (840, 630), key)
         files = sorted(p.name for p in (self.out / "assets/img/cards").iterdir())
         self.assertEqual(files, sorted(f"{k}{s}.webp" for k in self.site.products for s in ("", "-2x", "-3x")))
-        seen = 0
+        seen, strips = 0, []
         for name, page in self.pages.items():
             for tag, a in page.tags:
                 if tag != "img" or "/cards/" not in a.get("src", ""):
+                    continue
+                if "srcset" not in a:                       # 17zj: the strip's small picture, at one size
+                    strips.append(name)
+                    self.assertEqual((a["src"], a["width"], a["height"]),
+                                     ("/assets/img/cards/savings-challenge-tracker.webp", "280", "210"), name)
                     continue
                 seen += 1
                 m = re.fullmatch(r"/assets/img/cards/([\w-]+)\.webp", a["src"])
@@ -443,6 +451,7 @@ class Design(unittest.TestCase):
                 self.assertTrue(a.get("sizes"), name)
                 self.assertNotRegex(a["alt"], r"(?i)listing picture|above the words", f"{name}: {a['alt']}")
         self.assertGreaterEqual(seen, PRODUCTS)
+        self.assertEqual(sorted(strips), sorted(STRIPS))
         for name, page in self.pages.items():
             for tag, a in page.tags:
                 if tag == "img" and "logo" not in a["src"]:
@@ -1026,10 +1035,11 @@ class InABrowser(unittest.TestCase):
             self.assertLess(table, 900, f"{width} px: the money section's table")
             # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone); 17zb: 3,000, as
             # that line names all three charts; 17ze1: 3,100, for the line to the page for professionals (113 px at 360 px)
+            # 17zj: 3,200, for Home and family's own line for the free habit chart
             # 17zg: the New Year line, while home.json has it, is held to its own height, so the rest keeps its limit
             new_year = self.browser.js("document.querySelector('.new-year')?.getBoundingClientRect().height ?? 0")
-            self.assertLess(new_year, 110, f"{width} px: the New Year line")
-            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table - new_year, 3100, f"{width} px")
+            self.assertLess(new_year, 165, f"{width} px: the New Year line")     # 17zj: five lines, with its fourth link; was 110
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table - new_year, 3200, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():

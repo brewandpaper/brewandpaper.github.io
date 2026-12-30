@@ -76,7 +76,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   true. They're the only prices on the site, with a few more under `products`: since 17ze, the four editions' on the
   page for professionals, each shown exactly as it is there, and since 17q the Savings Challenge Tracker's, shown as
   "From …" on the free chart's page and, since 17zh, in each chart page's line to the tracker. It's the launch price, £3.49 until 31 January 2027; change
-  it here when the listing's price changes.
+  it here when the listing's price changes. 17zj: and the Habit Tracker's, shown the same way on its free chart's page:
+  £2.99 until 31 January 2027, then £4.99. **On 1 February 2027, change both here and build.**
 - `assets/charts/` (17q, 17r): the free savings charts for 2027, one fillable page each in two editions (A4 in
   pounds, US Letter in dollars): the 52-week chart, its reverse, and the 1p chart (the US one titled "365-Day Penny
   Challenge"), with each chart page's share picture, `assets/og-52-week-savings-challenge.png` and
@@ -92,6 +93,11 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   (52-week), "penny-months" and "penny-weeks" (1p). Every figure is worked out in build.py (`look_up`) from
   `tools/chart_words.py`. A table with `show` is closed on a phone until that line is tapped.
   17zg: and "penny-steps" (1p), the challenge in bigger daily steps, in pennies (`steps`).
+  17zj: a chart that isn't about saving, the monthly habit tracker (`content/pages/habit-tracker.json`), landscape and for
+  any month. Its words and the sum behind its page's table are in `tools/habit_words.py`, and
+  `tools/make_habit_chart.py --brand …` makes it, on make_chart.py's helpers, so make it again when that file changes.
+  `tools/check_chart_typing.py --product …` fills it in with PDFium and pdf.js, using the product repo's tools; the tests
+  run it where that repo is beside this one.
   17zc: "Moving the savings pages to 2028", at the end of this file, lists what to change in November 2027.
 - A guide's section may have a `table` (17zg), built as the chart pages' are, between its first words and its `after`.
   The savings guide has both kinds: "glance", the challenges side by side, where each row says what its figures come from
@@ -100,6 +106,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
 - `next_step` in a chart page's JSON (17zh): its one quiet line to the Savings Challenge Tracker, straight after the
   calculator, or after the download note on the 100-day page. `{price}` in it is the tracker's, from
   `content/prices.json`. Take the key out and build, and the line goes: nothing else changes.
+  17zj: with `strip`, its button's words, the line is a small strip with the product's card picture; without it, as on
+  the habit chart's page, it's a plain line. {price} is the price of the product in the page's `help`.
 - `on_paper` in a guide's section (17zh): for its printed checklist only, the words to put in place of a link that would
   lead nowhere on paper. `checklist_pages` in a guide holds its checklist to that many pages, in smaller type if need be.
 - `new_year` in `content/pages/home.json` (17zg): the home page's New Year line, between the three facts and "Why Brew &
@@ -247,7 +255,9 @@ month totals and "365 days" all follow from it, on the page, in the chart and in
    to Christmas Eve is £359, not £358),
    the £2,027 goal, the daily question, the video (its title says 2027) and the pack in "Want it to add up for you?". Its checklist PDF is then made again.
 7. `content/guides/money.json`: the 2027 pack and the 1p chart's line, both under savings.
-8. `content/pages/home.json`: the New Year line if it's there, the 52-week chart's line and the 2027 pack in the
+8. `content/pages/habit-tracker.json` (17zj): the title, and "January 2027" under the chart's buttons. Its chart has no year.
+9. `content/pages/home.json`: the New Year line if it's there, the 52-week chart's line and the 2027 pack in the
    table.
-9. The tests that hold these words and dates: `tests/test_chart.py`, `tests/test_savings_17zb.py`,
-   `tests/test_savings_17zf.py`, `tests/test_savings_17zg.py`, `tests/test_savings_17zh.py` and `tests/js/savings-calculator.test.js`.
+10. The tests that hold these words and dates: `tests/test_chart.py`, `tests/test_savings_17zb.py`,
+   `tests/test_savings_17zf.py`, `tests/test_savings_17zg.py`, `tests/test_savings_17zh.py`, `tests/test_habit_17zj.py` and
+   `tests/js/savings-calculator.test.js`.

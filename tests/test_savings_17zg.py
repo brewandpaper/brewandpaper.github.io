@@ -41,7 +41,7 @@ BIGGER = [("1p a day", "1p", "£3.65", "£667.95"), ("2p a day", "2p", "£7.30",
           ("5p a day", "5p", "£18.25", "£3,339.75"), ("10p a day", "10p", "£36.50", "£6,679.50")]
 NEW_YEAR = ('<strong>Starting a savings challenge for 2027?</strong> Print a free chart: <a href="/1p-savings-challenge/">1p '
             'a day</a>, <a href="/52-week-savings-challenge/">52-week</a> or <a href="/100-day-savings-challenge/">1 to '
-            '100</a>. No sign-up.')
+            '100</a>. No sign-up. Building a habit instead? Print a <a href="/habit-tracker/">free monthly habit tracker</a>.')   # 17zj
 
 
 def pence(shown: str) -> int:
@@ -261,13 +261,13 @@ class InTheBrowser(unittest.TestCase):
                 self.assertEqual((over, split), ([], []), where)
 
     def test_the_new_year_line_is_slim_and_its_links_are_whole(self):
-        for width, lines in ((320, 3), (390, 3), (1280, 1)):
+        for width, lines in ((320, 5), (390, 4), (1280, 2)):       # 17zj: its fourth link; were 3, 3 and 1
             self.browser.open("/", width=width, height=780, phone=width < 520)
             tall, line, pieces = self.browser.js("""(() => { const p = document.querySelector('.new-year p');
                 return [p.getBoundingClientRect().height, parseFloat(getComputedStyle(p).lineHeight),
                         [...p.querySelectorAll('a')].map(a => a.getClientRects().length)]; })()""")
             self.assertLessEqual(round(tall / line), lines, width)
-            self.assertEqual(pieces, [1, 1, 1], width)
+            self.assertEqual(pieces, [1, 1, 1, 1], width)
 
 
 if __name__ == "__main__":

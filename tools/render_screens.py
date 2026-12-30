@@ -24,6 +24,8 @@ from PIL import Image, ImageChops
 
 REGISTER = "dist/what-exists-register/v1.1/Brew-and-Paper_What-Exists-Register_v1.1_filled-example.xlsx"
 BOOKS = "dist/book-tracker/v1.0/Book-Tracker_Filled-example_v1.0.xlsx"
+HABITS = "dist/habit-tracker/v1.0/_previews/Habit-Tracker_Filled-preview.xlsx"         # 17zj: built at its tag
+WEDDING = "dist/wedding-planner/v1.0/_previews/Wedding-Planner_Filled-preview.xlsx"      # 17zj: and this at its own
 OUT = "website-screens"
 # name: (workbook, tab, the cells to show). The laptop shows only the register's Summary's first three columns, so
 # its words are big enough to read on a desktop; a tablet shows a tab as it opens; a phone, its first columns.
@@ -33,6 +35,11 @@ SHOTS = {
     "register-bank-phone": (REGISTER, "Bank and savings", "A1:B30"),
     "books-dashboard-tablet": (BOOKS, "Dashboard", "A1:J34"),
     "books-library-phone": (BOOKS, "Library", "A1:B30"),
+    # 17zj: a table that's cut short stops at a cell's own line, so every cell still shows its lines
+    "habits-january-tablet": (HABITS, "January", "A1:Q15"),
+    "habits-year-phone": (HABITS, "Year", "A1:D38"),
+    "wedding-budget-tablet": (WEDDING, "Budget", "A1:G30"),
+    "wedding-guests-phone": (WEDDING, "Guest list", "A1:C30"),
 }
 # and the US edition's pages for its card, copied as the build drew them: the filled "open this first" page, the cover
 # and the filled bank page, as the England and Wales card shows its own three

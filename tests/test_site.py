@@ -36,9 +36,9 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "simple-budget-uk", "simple-budget-standard", "book-tracker",                     # 17f
     "iahf-ew-own-name-25", "iahf-ew-own-name-100",                                    # 17ze
     "money-bundle-uk", "money-bundle-us-global",                                      # 17zf
-    "later-life-move-planner-own-name-25"}                                            # 17zi
-NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker", "Habit Tracker", "Wedding Planner",
-            "Paycheck Budget"]
+    "later-life-move-planner-own-name-25",                                            # 17zi
+    "habit-tracker", "wedding-planner"}                                               # 17zj
+NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker", "Paycheck Budget", "Meal Planner"]
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
@@ -59,13 +59,14 @@ BUDGET_PAGE = "first-budget/index.html"                    # 17o
 CHART_PAGE = "52-week-savings-challenge/index.html"        # 17q: the free chart's page, not a guide
 ONE_P_PAGE = "1p-savings-challenge/index.html"             # 17r: the free 1p chart's page
 HUNDRED_PAGE = "100-day-savings-challenge/index.html"     # 17zb: the free 1 to 100 chart's page
-CHART_PAGES = (CHART_PAGE, ONE_P_PAGE, HUNDRED_PAGE)
+HABIT_PAGE = "habit-tracker/index.html"                   # 17zj: the free monthly habit chart's page (test_habit_17zj.py)
+CHART_PAGES = (CHART_PAGE, ONE_P_PAGE, HUNDRED_PAGE, HABIT_PAGE)
 PRO_PAGE = "for-professionals/index.html"                 # 17ze: a page, not a guide (test_professionals_17ze.py)
 SAVINGS_CALCULATORS = (ONE_P_PAGE, CHART_PAGE)           # 17zb: the two with the savings challenge calculator
 PAGES = ["index.html", EW_PAGE, "what-exists-register/index.html", PENSIONS_PAGE, FUNERAL_PAGE,
          "moving-in-later-life/index.html", "money/index.html", SAVINGS_PAGE, BUDGET_PAGE, DEBT_PAGE,
          MTD_PAGE, MONEY_FOUND_PAGE, PENSION_TAX_PAGE, "us/emergency-binder/index.html", CHART_PAGE, ONE_P_PAGE,
-         HUNDRED_PAGE, PRO_PAGE, "about/index.html", "404.html"]
+         HUNDRED_PAGE, HABIT_PAGE, PRO_PAGE, "about/index.html", "404.html"]
 GUIDES = PAGES[1:14]
 SCRIPTED = (DEBT_PAGE, MTD_PAGE, *SAVINGS_CALCULATORS)     # 17s, 17zb: the pages with a script of our own, under the
                                                            # calculator's policy
@@ -405,7 +406,7 @@ class Built(unittest.TestCase):
             for link in p["links"]:
                 self.assertIn(link["key"], LIVE, key)
             if p["guide"]:
-                self.assertIn(p["guide"], [x["path"] for x in self.site.guides], key)
+                self.assertIn(p["guide"], [x["path"] for x in self.site.guides] + ["/habit-tracker/"], key)      # 17zj
         imgs = [a for tag, a in home.tags if tag == "img"]
         self.assertTrue(all(a.get("alt") for a in imgs), "every picture has alt text")
 
@@ -432,7 +433,7 @@ class Built(unittest.TestCase):
             # 17q: the free chart's page shows a render of the UK chart
             picture = {"index.html": "og-home.png", CHART_PAGE: "og-52-week-savings-challenge.png",
                        ONE_P_PAGE: "og-1p-savings-challenge.png",
-                       HUNDRED_PAGE: "og-100-savings-challenge.png",
+                       HUNDRED_PAGE: "og-100-savings-challenge.png", HABIT_PAGE: "og-habit-tracker.png",
                        PRO_PAGE: "og-for-professionals.png"}.get(name, "og.png")
             self.assertEqual(page.meta("og:image"), f"https://brewandpaper.co.uk/assets/{picture}", name)
             self.assertEqual((page.meta("og:image:width"), page.meta("og:image:height")), ("1200", "630"), name)
@@ -751,12 +752,13 @@ class Built(unittest.TestCase):
         self.assertEqual(len(FROM_LINE.findall(raw)), 3)
         self.assertEqual(raw.count("UK prices, as shown on Etsy."), 1)
         for name, page_raw in self.raw.items():
-            if name in CHART_PAGES:         # 17q, 17r: the Savings Challenge Tracker's "From" price, shown the same way
-                tracker = prices["products"]["savings-challenge-tracker"]
+            if name in CHART_PAGES:         # 17q, 17r: the page's tracker's "From" price, shown the same way
+                key, now = ("habit-tracker", "£2.99") if name == HABIT_PAGE else ("savings-challenge-tracker", "£3.49")
+                tracker = prices["products"][key]
                 self.assertEqual(FROM_LINE.findall(page_raw), [
                     f'<p class="from"><strong>From {tracker}</strong> <span class="from-note">UK prices, as shown on '
                     f'Etsy.</span></p>'])
-                self.assertEqual(tracker, "£3.49")
+                self.assertEqual(tracker, now)
             elif name != "index.html":
                 self.assertNotIn('class="from"', page_raw, name)
 
@@ -1197,7 +1199,7 @@ class Built(unittest.TestCase):
         order = [key for key, p in self.site.products.items() if p["family"] == "money"]
         self.assertEqual(order[:2], ["money-kit", "simple-budget"])
         family = [key for key, p in self.site.products.items() if p["family"] == "home-and-family"]
-        self.assertEqual(family[-2:], ["medication-tracker", "book-tracker"])
+        self.assertEqual(family[-4:], ["medication-tracker", "habit-tracker", "wedding-planner", "book-tracker"])   # 17zj
         cards = {re.search(r"<h3>(.*?)</h3>", c).group(1): c
                  for c in re.findall(r'<article class="card card-\w+">\n.*?</article>', raw, re.S)}
         budget, books = cards["Simple Budget"], cards["Book Tracker"]
@@ -1268,7 +1270,7 @@ class Built(unittest.TestCase):
         """17g section 1: it isn't a page, so the sitemap lists exactly the pages (seven then, nine since 17h, ten
         since 17j, twelve since 17o), and neither the sitemap, llms.txt nor any page names it."""
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertEqual(sitemap.count("<loc>"), 19)          # 17q, 17r, 17zb: the free charts' pages; 17s: MTD; 17v: two;
+        self.assertEqual(sitemap.count("<loc>"), 20)          # 17zj: the habit chart; 17q, 17r, 17zb: the free charts' pages; 17s: MTD; 17v: two;
         # 17ze: the page for professionals
         for path, text in self.all_text_files():
             if path.name != GOOGLE_FILE:
@@ -1376,7 +1378,7 @@ class Built(unittest.TestCase):
             self.assertEqual(canonical, ["https://brewandpaper.co.uk" + path], name)
             self.assertNotIn("noindex", raw, name)
             self.assertEqual(self.new_guide(path)["published"], "2026-12-04", name)
-            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-28", name)                    # 17zh
+            self.assertEqual(self.new_guide(path)["reviewed"], "2026-12-30" if name == SAVINGS_PAGE else "2026-12-28", name)   # 17zj
 
     def test_the_new_guides_come_straight_after_the_money_guide_everywhere(self):
         """17h: in the sitemap, llms.txt, the home page's guide list and About's, and among the money guide's related
@@ -1601,7 +1603,8 @@ class Built(unittest.TestCase):
                "/getting-your-affairs-in-order/", "register-and-file-set": "/getting-your-affairs-in-order/",
                "if-anything-happens-file-us": "/us/emergency-binder/", "money-kit": "/money/", "simple-budget": "/money/",
                "subscription-sort-out": "/money/", "later-life-move-planner": "/moving-in-later-life/",
-               "emergency-information-card": "", "medication-tracker": "", "book-tracker": ""}
+               "emergency-information-card": "", "medication-tracker": "", "book-tracker": "",
+               "habit-tracker": "/habit-tracker/", "wedding-planner": ""}                                # 17zj: its free chart
         self.assertEqual({k: p["guide"] for k, p in self.site.products.items()}, want | was)
         home = self.raw["index.html"]
         for key, path in want.items():
@@ -2032,8 +2035,8 @@ class Launch(unittest.TestCase):
         self.assertEqual(len(listed), len(set(listed)), "each once")
         noindex = [p for p in pages if 'name="robots" content="noindex"' in (docs / p).read_text(encoding="utf-8")]
         self.assertEqual(noindex, ["404.html"])
-        self.assertEqual(len(served), 19, "home, the guides (13 since 17v), the three free charts' pages (17zb), the page for "
-                                          "professionals (17ze) and About")
+        self.assertEqual(len(served), 20, "home, the guides (13 since 17v), the four free charts' pages (17zb, 17zj), the page "
+                                          "for professionals (17ze) and About")
 
     def test_an_empty_trader_detail_drops_out_and_a_full_one_shows(self):
         with tempfile.TemporaryDirectory() as tmp:

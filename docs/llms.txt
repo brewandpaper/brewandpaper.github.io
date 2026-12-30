@@ -23,6 +23,7 @@
 - [The 52-week savings challenge for 2027: a free money saving chart and calculator](https://brewandpaper.co.uk/52-week-savings-challenge/): A free 52-week savings calculator and one-page chart for 2027. Save £1 in week 1 and £52 in week 52, and you'll have £1,378. No sign-up.
 - [The 1p savings challenge for 2027: calculator and free printable chart](https://brewandpaper.co.uk/1p-savings-challenge/): A free 1p savings challenge calculator and printable chart for 2027. Save 1p on 1 January, £3.65 on 31 December, and you'll have £667.95. No sign-up.
 - [The 100 savings challenge, with a free printable 1 to 100 chart](https://brewandpaper.co.uk/100-day-savings-challenge/): A free printable 100 savings challenge chart. Save 1p to £1 once each for £50.50, or £1 to £100 for £5,050. One page, no sign-up.
+- [A free printable habit tracker, one month to a page](https://brewandpaper.co.uk/habit-tracker/): A free printable habit tracker for any month. Ten habits, 31 boxes, one page. A4 and US Letter, to type into or print. No sign-up.
 
 ## Our files
 
@@ -40,6 +41,8 @@
 - Later-Life Move Planner (Fillable PDF · UK · A4): A move broken into small pieces: one room, and one brew, at a time.
 - Emergency Information Card (Printable, fillable PDF · A4 and US Letter): Who to call and what to know, for your wallet, the fridge door and anyone looking after the house.
 - Medication Tracker (Printable, fillable PDF · A4 and US Letter): Your medicines, your week and your repeats in one place, to type in or write on.
+- Habit Tracker (Spreadsheet for Excel and Google Sheets): Tick the days you did each habit, and your scores and streaks fill themselves in.
+- Wedding Planner (Spreadsheet for Excel and Google Sheets): Budget, guests, tables and a timeline in one file, with dates worked out from your wedding day.
 - Book Tracker (Spreadsheet for Excel and Google Sheets): Your reading year at a glance, with a bookshelf that fills itself as you finish each book.
 
 Every file is on our Etsy shop: https://brewandpaper.etsy.com

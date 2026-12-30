@@ -61,7 +61,7 @@ PAGES_HQ = {
                       "What's the reverse 52-week challenge?",
                       "Can I do it if I'm paid monthly?", "What's the 52-week envelope challenge?",        # 17z
                       "Can I start the 52-week challenge late?"],                                                    # 17zc
-        "more": ["/1p-savings-challenge/", "/100-day-savings-challenge/", "/savings-challenges/", "/money/"],
+        "more": ["/1p-savings-challenge/", "/100-day-savings-challenge/", "/savings-challenges/", "/money/", "/habit-tracker/"],
     },
     ONE_P_PAGE: {
         "title": "1p Savings Challenge Chart 2027: Monthly Totals & Calculator",
@@ -80,7 +80,8 @@ PAGES_HQ = {
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much does the 1p challenge save in a year?", "How much is December in the 1p challenge?",
                       "Can I do the 1p challenge monthly?", "Can I start the 1p challenge late?"],               # 17zc
-        "more": ["/52-week-savings-challenge/", "/100-day-savings-challenge/", "/savings-challenges/", "/money/"],
+        "more": ["/52-week-savings-challenge/", "/100-day-savings-challenge/", "/savings-challenges/", "/money/",
+                 "/habit-tracker/"],
     },
     HUNDRED_PAGE: {                                                                                        # 17zb
         "title": "100 Savings Challenge: Free Printable 1 to 100 Chart",
@@ -94,7 +95,7 @@ PAGES_HQ = {
                "Questions and answers", "More on savings challenges"],
         "questions": ["How much does the 100 savings challenge save?", "Does it have to be 100 days?",
                       "How is it different from the 100 envelope challenge?"],
-        "more": ["/1p-savings-challenge/", "/52-week-savings-challenge/", "/savings-challenges/"],
+        "more": ["/1p-savings-challenge/", "/52-week-savings-challenge/", "/savings-challenges/", "/habit-tracker/"],
     },
 }
 NOTE = "No sign-up. Free for your own household. To share it, please link to this page."
@@ -556,7 +557,7 @@ class TheLinksToThem(unittest.TestCase):
         sitemap = self.read("sitemap.xml")
         for path in ("/52-week-savings-challenge/", "/1p-savings-challenge/", "/100-day-savings-challenge/"):
             self.assertIn(f"<loc>https://brewandpaper.co.uk{path}</loc>", sitemap)
-        self.assertEqual(sitemap.count("<loc>"), 19)      # 17s: the Making Tax Digital guide; 17v: two more; 17zb: the 100
+        self.assertEqual(sitemap.count("<loc>"), 20)      # 17zj: the habit chart; 17s: the Making Tax Digital guide; 17v: two more; 17zb: the 100
         # chart; 17ze: the page for professionals
 
     def test_the_built_site_serves_every_pdf(self):

@@ -22,6 +22,8 @@ Pages serves from main. Python's standard library only.
   tables, so a page and its PDFs can't disagree.
 - content/pages/100-day-savings-challenge.json (17zb): the 1 to 100 chart's page, the same way; and the savings
   challenge calculator on the 1p and 52-week pages (assets/savings-calculator.js, `savings_calculator`).
+- content/pages/habit-tracker.json (17zj): the free monthly habit chart's page, the same way; its words and the sum
+  behind its table are in tools/habit_words.py, and tools/make_habit_chart.py makes its PDFs.
 - Inline links in the content: [words](/path/) for our pages, [words](etsy:key) for Etsy, [words](https://...) for an
   official source.
 - SOURCES-TODO.md: the sources that still need an exact address, written from the guides. The site doesn't launch
@@ -44,7 +46,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-from tools import chart_words  # noqa: E402  (17q: standard library only, like this file)
+from tools import chart_words, habit_words  # noqa: E402  (17q, 17zj: standard library only, like this file)
 DOCS = ROOT / "docs"
 KEEP = {"CNAME"}                   # written by GitHub Pages for the custom domain: never deleted or changed
 AS_THEY_ARE = "site-root"          # files copied to the site's root byte for byte, with nothing added (17g)
@@ -104,7 +106,8 @@ SHARE = {"default": ("/assets/og.png", "The Brew & Paper logo with the words Lif
                                          "Anything Happens File behind it, beside the Brew & Paper logo.")}
 # 17q, 17r: the free savings charts' pages (content/pages/<name>.json), after the guides in the sitemap and llms.txt;
 # each names its share picture, a render of its UK chart (tools/make_chart.py)
-CHART_PAGES = ("52-week-savings-challenge", "1p-savings-challenge", "100-day-savings-challenge")       # 17zb: the third
+CHART_PAGES = ("52-week-savings-challenge", "1p-savings-challenge", "100-day-savings-challenge",       # 17zb: the third
+               habit_words.CHART)                                                                      # 17zj: a habit chart
 PROFESSIONALS = "for-professionals"        # 17ze: content/pages/for-professionals.json, a page and not a guide
 COVER_SIZE = (264, 373)      # 17ze: assets/img/covers/<name>.webp, at 1x, 2x and 3x (tools/prepare_assets.py --covers)
 COVER_SIZES = "(min-width: 37rem) 16.5rem, calc(50vw - 1.5rem)"       # two side by side at every width
@@ -843,12 +846,14 @@ class Site:
         FAQPage markup), the related pages and the guidance line. The footer's AI line is the template's, as on every
         page. No byline: Dom's name is only where it already was. The PDFs are plain links, so they open in the
         browser's own viewer, with nothing to sign up for. 17zb: a page may have a `calculator`, straight after its
-        buttons, with the lines on the chart under a heading of their own (`about_heading`); a `next_step` (17zh); a `how`; and a catch that's only words, or a help box with no pack line."""
+        buttons, with the lines on the chart under a heading of their own (`about_heading`); a `next_step` (17zh); a `how`; and a catch that's only words, or a help box with no pack line.
+        17zj: the habit chart's page has its own words for its PDFs and its table, and `savings` in place of a catch."""
         c = self.pages[key]
         url = f"{self.base}{c['path']}"
         reviewed = f'<time datetime="{c["reviewed"]}">{long_date(c["reviewed"])}</time>'
+        path = habit_words.path if c["chart"] == habit_words.CHART else chart_words.path                 # 17zj
         buttons = " ".join(
-            f'<a class="button{"" if n == 0 else " button-outline"}" href="{chart_words.path(c["chart"], ed)}" '
+            f'<a class="button{"" if n == 0 else " button-outline"}" href="{path(c["chart"], ed)}" '
             f'type="application/pdf">{esc(c["buttons"][ed])}</a>' for n, ed in enumerate(chart_words.EDITIONS))
         parts = [f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›'
                  f'</span> {esc(c["crumb"])}</nav>',
@@ -874,7 +879,7 @@ class Site:
                      + self.chart_table(a["columns"], self.adds_up_rows(c), f"{ident}-heading")
                      + f'<p>{self.inline(a["after"])}</p>\n</section>')
         parts += [self.look_up(c, t) for t in c.get("tables", [])]                  # 17zf
-        k = c["catch"]
+        k = c.get("catch") or c["savings"]                                          # 17zj: a habit has no catch
         paras = "".join(f"<p>{self.inline(p)}</p>\n" for p in k["paras"])
         items = "".join(f"<li>{self.catch_item(i)}</li>\n" for i in k.get("list", []))
         parts.append(f'<section id="{slug(k["h2"])}">\n<h2>{esc(k["h2"])}</h2>\n{paras}'
@@ -914,11 +919,20 @@ class Site:
     def next_step(self, c: dict) -> list[str]:
         """17zh: a chart page's one line to the tracker, from its optional `next_step`: straight after the calculator, or
         after the download note on a page without one. {price} is its product's, from content/prices.json. "Print my plan"
-        prints only its own sheets, so the line is never on them."""
+        prints only its own sheets, so the line is never on them. 17zj: with `strip`, its button's words, it's a small
+        strip: the product's card picture, small (the card's own file, so there's nothing more to fetch than its 1x
+        picture), the same words and the button. It stays in its place in the page: nothing pops up or follows."""
         if not c.get("next_step"):
             return []
-        words = c["next_step"].replace("{price}", self.prices["products"][c["help"]["product"]])
-        return [f'<p class="next-step">{self.inline(words)}</p>']
+        key = c["help"]["product"]
+        words = self.inline(c["next_step"].replace("{price}", self.prices["products"][key]))
+        if not c.get("strip"):
+            return [f'<p class="next-step">{words}</p>']
+        p, (width, height) = self.products[key], CARD_SIZE
+        return [f'<div class="next-step strip">\n<img src="/assets/img/cards/{key}.webp" alt="{esc(p["alt"])}" '
+                f'width="{width}" height="{height}" loading="lazy" decoding="async">\n<p>{words}</p>\n'
+                f'<p class="strip-action"><a class="button button-small" href="{esc(self.etsy(p["links"][0]["key"]))}" '
+                f'rel="noopener" aria-label="{esc(c["strip"])}: {esc(p["name"])}">{esc(c["strip"])}</a></p>\n</div>']
 
     def look_up(self, c: dict, t: dict) -> str:
         """17zf: a section of a chart's page that's a table to look things up in, by its `kind`, every figure worked out
@@ -1033,6 +1047,8 @@ class Site:
         if a.get("worths"):                     # 17zb: what each number is worth, the total and the dearest day
             return [tuple(chart_words.short("£", n) for n in (w, chart_words.hundred_total(w), w * chart_words.NUMBERS))
                     for w in chart_words.WORTHS]
+        if "days" in a:                         # 17zj: a habit's days a week, and its target for a 30-day month
+            return [(str(d), str(habit_words.target(d))) for d in a["days"]]
         if "weeks" in a:
             return [(str(w), chart_words.money("£", chart_words.total(w))) for w in a["weeks"]]
         return [(chart_words.MONTHS[m - 1], chart_words.pounds("£", chart_words.through_month(m))) for m in a["months"]]

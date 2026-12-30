@@ -1,0 +1,96 @@
+{
+  "_comment": "17zj: the free monthly habit chart's page. The chart's own words and the sum behind the table are in tools/habit_words.py; the table's figures are worked out from it, never typed.",
+  "path": "/habit-tracker/",
+  "lang": "en-GB",
+  "title": "Habit Tracker Printable: Free Monthly Chart for 2027",
+  "description": "A free printable habit tracker for any month. Ten habits, 31 boxes, one page. A4 and US Letter, to type into or print. No sign-up.",
+  "eyebrow": "Free printable · A4 and US Letter",
+  "crumb": "Habit tracker",
+  "h1": "A free printable habit tracker, one month to a page",
+  "in_short": "write down up to ten habits, choose how many days a week you're aiming for, and tick the days you did them. A free printable chart is below.",
+  "chart": "habit-tracker",
+  "buttons": {
+    "uk": "Download the UK chart (A4)",
+    "us": "Download the US chart (US Letter)"
+  },
+  "download_note": "No sign-up. Free for your own household. To share it, please link to this page.",
+  "next_step": "**Want it counted for you?** Our [Habit Tracker](etsy:habit-tracker) is a spreadsheet for Excel and Google Sheets. Tick the days, and your scores and streaks fill themselves in. {price} on Etsy.",
+  "about_chart": [
+    "The chart is one page, sideways, with room for ten habits. Each has 31 numbered boxes, and a line at the foot is for what went well and one small change for next month. Fill it in on screen, or print it at actual size and use a pen.",
+    "There's no year on it, so it works for January 2027 and any month after. Use a new copy each month."
+  ],
+  "how": {
+    "h2": "How to use it",
+    "intro": "It takes a minute to set up:",
+    "list": [
+      "Pick two or three habits to start with.",
+      "Write how many days a week you're aiming for.",
+      "Tick the day you did it."
+    ],
+    "after": "On Sunday, look back for five minutes."
+  },
+  "adds_up": {
+    "h2": "How do I score a habit that isn't every day?",
+    "intro": "Weeks in the month times your days a week gives your target. Count your ticks at the end of the month and compare. For a 30-day month:",
+    "columns": [
+      "Days a week",
+      "Target for the month"
+    ],
+    "days": [
+      7,
+      5,
+      3,
+      1
+    ],
+    "after": "The targets are rounded to the nearest whole day."
+  },
+  "savings": {
+    "h2": "Doing a savings challenge?",
+    "paras": [
+      "It makes a good habit to tick. How many days a week to write down:"
+    ],
+    "list": [
+      "[The 1p challenge](/1p-savings-challenge/): 7 days a week.",
+      "[100 envelopes](/100-day-savings-challenge/): 2 days a week.",
+      "[The 52-week challenge](/52-week-savings-challenge/): 1 day a week."
+    ]
+  },
+  "help": {
+    "h2": "Want it counted for you?",
+    "intro": "Our Habit Tracker is a spreadsheet for Excel and Google Sheets, with a tab for each month. Tick the days you did each habit, and your scores and streaks fill themselves in.",
+    "product": "habit-tracker"
+  },
+  "faq": [
+    {
+      "q": "How long does it take to form a habit?",
+      "a": "Longer than people think, and it varies a lot. In research led by University College London, the middle person took about 66 days, and the range was 18 to 254. So don't worry if it isn't automatic by the end of January.\n\nThose figures are from a study by Lally and others, as given in [Keller and others, British Journal of Health Psychology, 2021](https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/bjhp.12504), whose own middle figure was 59 days."
+    },
+    {
+      "q": "How many habits should I track?",
+      "a": "Two or three is plenty to begin with. There's room for ten if you want it."
+    },
+    {
+      "q": "What if I miss a day?",
+      "a": "Leave the box empty and carry on tomorrow. That's why the chart asks how many days a week you're aiming for."
+    },
+    {
+      "q": "Is there a spreadsheet version?",
+      "a": "Yes. Our [Habit Tracker](etsy:habit-tracker) works in Excel and Google Sheets, and does the counting for you."
+    }
+  ],
+  "more": {
+    "h2": "More free charts",
+    "pages": [
+      "/1p-savings-challenge/",
+      "/52-week-savings-challenge/",
+      "/100-day-savings-challenge/",
+      "/savings-challenges/"
+    ]
+  },
+  "share": {
+    "picture": "/assets/og-habit-tracker.png",
+    "alt": "The free habit chart: one page with room for ten habits, each with 31 numbered boxes to tick, and lines for the month and a name."
+  },
+  "published": "2026-12-30",
+  "reviewed": "2026-12-30"
+}

@@ -209,7 +209,7 @@ class Pages(unittest.TestCase):
                          [ONE_P, WEEKS, "/100-day-savings-challenge/"])
         line = re.search(r"<p>(.*?)</p>", box).group(1)
         self.assertEqual((line.count("savings chart"), line.count("money saving chart")), (1, 1), "once each, in one sentence")
-        self.assertEqual(line.count("."), 1)
+        self.assertEqual([len(re.findall(r"[.] |[.]$", part)) for part in line.split(" Tick it off as a habit too")], [1, 1])   # 17zj
         for src in re.findall(r'src="([^"]+)"', box):
             self.assertEqual(build.image_size(self.out / src.lstrip("/")), build.CHART_PICTURE)
             self.assertEqual(build.image_size(self.out / src.lstrip("/").replace(".webp", "-2x.webp")), (360, 510))
@@ -226,7 +226,7 @@ class Pages(unittest.TestCase):
             self.assertIn(f"https://brewandpaper.co.uk{path})", llms.split("## Free printables")[1].split("## Our files")[0])
             self.assertIn(f'<a href="{path}">', re.search(r'<p class="free-line">.*?</p>', self.raw["index.html"]).group(0))
         for name in (*paths, SAVINGS_PAGE):
-            self.assertIn('<time datetime="2026-12-28">28 December 2026</time>', self.raw[name], name)       # 17zh
+            self.assertIn('<time datetime="2026-12-30">30 December 2026</time>', self.raw[name], name)       # 17zj
 
 
 class InTheBrowser(unittest.TestCase):

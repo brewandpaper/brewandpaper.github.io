@@ -5,6 +5,7 @@ the printed checklists' addresses and five new questions. Standard library only:
 
 - `Sums` works out HQ's figures from the calendar, without build.py or tools/chart_words.py.
 - `Pages` reads what the build makes, and builds copies with another price and with the line taken out.
+- 17zj made the line a small strip, with a picture of the tracker and a button: `strip`, and test_habit_17zj.py.
 - `InTheBrowser` looks at the changed pages in a headless browser, on two phones and a desktop.
 
 The question on share certificates links Equiniti's document where it is now: HQ's first address had gone.
@@ -26,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import (CHART_PAGE, DEBT_PAGE, EW_PAGE, HUNDRED_PAGE, LINKS_17ZH, ONE_P_PAGE, PAGES,  # noqa: E402
+from test_site import (CHART_PAGE, DEBT_PAGE, EW_PAGE, HABIT_PAGE, HUNDRED_PAGE, LINKS_17ZH, ONE_P_PAGE, PAGES,  # noqa: E402
                        SAVINGS_PAGE, Page, build_into)
 from tools import checklist_words  # noqa: E402
 
@@ -72,9 +73,14 @@ QUESTIONS = {
 
 
 def line(price: str) -> str:
-    return ('<p class="next-step"><strong>Want it added up for you?</strong> Our <a href="' + TRACKER + '" rel="noopener">'
-            'Savings Challenge Tracker</a> is a spreadsheet for Excel and Google Sheets. Log what you save, and the squares '
-            f'colour themselves in. {price} on Etsy.</p>\n')
+    """17zj: the same words, in a strip with the tracker's card picture, small, and a button."""
+    return ('<div class="next-step strip">\n<img src="/assets/img/cards/savings-challenge-tracker.webp" alt="Three of the '
+            'tracker&#x27;s savings challenges, partly filled in: 52-week, 100 envelopes and penny a day." width="280" '
+            'height="210" loading="lazy" decoding="async">\n'
+            '<p><strong>Want it added up for you?</strong> Our Savings Challenge Tracker is a spreadsheet for Excel and Google '
+            f'Sheets. Log what you save, and the squares colour themselves in. {price} on Etsy.</p>\n'
+            f'<p class="strip-action"><a class="button button-small" href="{TRACKER}" rel="noopener" '
+            'aria-label="See it on Etsy: Savings Challenge Tracker">See it on Etsy</a></p>\n</div>\n')
 
 
 def lines_on_paper(g: dict) -> list[str]:
@@ -129,7 +135,8 @@ class Pages(unittest.TestCase):
     def test_the_line_is_once_on_each_chart_page_where_hq_put_it(self):
         want = line(self.price)
         for name, raw in self.raw.items():
-            self.assertEqual(raw.count('class="next-step"'), 1 if name in CHARTS else 0, name)
+            self.assertEqual(raw.count('class="next-step strip"'), 1 if name in CHARTS else 0, name)
+            self.assertEqual(raw.count('class="next-step"'), 1 if name == HABIT_PAGE else 0, name)         # 17zj
         for name in (ONE_P_PAGE, CHART_PAGE):
             self.assertIn('so print your plan to keep it.</p>\n</form>\n</section>\n' + want
                           + '<h2 id="what-s-on-the-chart">', self.raw[name], name)
@@ -249,16 +256,7 @@ class InTheBrowser(unittest.TestCase):
                 self.assertLessEqual(wide, width, f"{path} at {width}")
                 self.assertEqual((out, split), ([], []), f"{path} at {width}")
 
-    def test_the_line_is_plain_text_and_isnt_printed_with_the_plan(self):
-        look = """(() => { const s = getComputedStyle(document.querySelector('.next-step')),
-            p = getComputedStyle(document.querySelector('.chart > p:not([class])'));
-            return [['fontSize', 'fontFamily', 'color', 'backgroundColor', 'borderTopWidth', 'paddingLeft', 'position'].map(
-                k => [s[k], p[k]]), document.querySelectorAll('.next-step img, .next-step svg, .next-step .button').length]; })()"""
-        for name in CHARTS:
-            self.browser.open("/" + name.removesuffix("index.html"), width=390, height=800, phone=True)
-            styles, extras = self.browser.js(look)
-            self.assertEqual([a for a, _ in styles], [b for _, b in styles], name)
-            self.assertEqual(extras, 0, name)
+    def test_the_strip_isnt_printed_with_the_plan(self):
         for name in (ONE_P_PAGE, CHART_PAGE):
             self.browser.open("/" + name.removesuffix("index.html"), width=1280)
             self.browser.js("window.print = () => {}; document.querySelector('.plan-go button').click()")

@@ -308,7 +308,8 @@ def share_picture(brand: Path, pdf: Path, target: Path, heading_words: str, line
     from tools.prepare_assets import GREEN, PAPER
 
     page = pypdfium2.PdfDocument(str(pdf))[0]
-    chart = page.render(scale=560 / page.get_height(), may_draw_forms=True).to_pil().convert("RGB")
+    scale = min(560 / page.get_height(), 600 / page.get_width())        # 17zj: a landscape chart is as wide as fits
+    chart = page.render(scale=scale, may_draw_forms=True).to_pil().convert("RGB")
     fonts_dir = brand / "fonts"
     img = Image.new("RGB", (1200, 630), PAPER)
     shadow = Image.new("RGBA", (chart.width + 40, chart.height + 40), (0, 0, 0, 0))

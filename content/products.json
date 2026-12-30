@@ -212,6 +212,34 @@
       ]
     },
     {
+      "key": "habit-tracker",
+      "name": "Habit Tracker",
+      "kicker": "Habit tracker · spreadsheet",
+      "family": "home-and-family",
+      "colour": "slate",
+      "outcome": "Tick the days you did each habit, and your scores and streaks fill themselves in.",
+      "format": "Spreadsheet for Excel and Google Sheets",
+      "alt": "The Habit Tracker's January tab on a tablet, its days ticked, with its Year tab on a phone beside it.",
+      "guide": "/habit-tracker/",
+      "links": [
+        {"key": "habit-tracker", "label": "See it on Etsy"}
+      ]
+    },
+    {
+      "key": "wedding-planner",
+      "name": "Wedding Planner",
+      "kicker": "Wedding planner · spreadsheet",
+      "family": "home-and-family",
+      "colour": "green",
+      "outcome": "Budget, guests, tables and a timeline in one file, with dates worked out from your wedding day.",
+      "format": "Spreadsheet for Excel and Google Sheets",
+      "alt": "The Wedding Planner's Budget on a tablet, with its Guest list on a phone beside it.",
+      "guide": "",
+      "links": [
+        {"key": "wedding-planner", "label": "See it on Etsy"}
+      ]
+    },
+    {
       "key": "book-tracker",
       "name": "Book Tracker",
       "kicker": "Book tracker · spreadsheet",

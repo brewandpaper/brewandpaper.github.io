@@ -381,7 +381,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
   @page { margin: 16mm; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
   .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .share, .facts,
-  .hero-actions, .hero-picture, .calculator, .checklist-pdf, .free-charts { display: none; }
+  .hero-actions, .hero-picture, .calculator, .checklist-pdf, .free-charts, .strip { display: none; }
   .wrap, .narrow { width: auto; }
   h1, h2, h3, a, .eyebrow, .reviewed, .card-kicker { color: #000; }
   h1 { font-size: 20pt; }
@@ -576,6 +576,21 @@ p, ul, ol { margin: 0 0 var(--s2); }
 .new-year { padding: var(--s3) 0 0; }
 .new-year p { margin-block: 0; line-height: 1.5; }
 .new-year a { white-space: nowrap; }
+/* 17zj: the savings charts' strip: a small picture of the tracker, one line and its button, in a quiet box of its own.
+   On a phone the button is across the foot; wider, it sits under the words */
+.strip { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--s1) var(--s2); align-items: center;
+  margin: var(--s3) 0; padding: var(--s2); background: var(--white); border: 1px solid var(--line);
+  border-left: 6px solid var(--slate); border-radius: 0.6rem; }
+.strip p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.strip img { border-radius: 0.3rem; align-self: start; }
+.strip .strip-action { grid-column: 1 / -1; display: flex; }
+.strip-action .button { flex: 1; }
+@media (min-width: 37.5rem) {
+  .strip { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  .strip img { grid-row: 1 / span 2; align-self: center; }
+  .strip .strip-action { grid-column: 2; }
+  .strip-action .button { flex: none; }
+}
 /* 17zf: a long table, closed on a phone behind its own words. From 520 px wide, and on paper, it's always open (above, at
    the breakpoint); a browser too old for ::details-content keeps the words to press */
 .long-table summary { min-height: var(--tap); padding: 0.6rem 0; color: var(--green); font-weight: 600; cursor: pointer; }

@@ -75,6 +75,8 @@ TABLET, PHONE = (438, 248, 1352, 905), (1482, 305, 1764, 801)
 SCREENS = {
     "what-exists-register": ("website-screens/register-summary-tablet.png", "website-screens/register-bank-phone.png"),
     "book-tracker": ("website-screens/books-dashboard-tablet.png", "website-screens/books-library-phone.png"),
+    "habit-tracker": ("website-screens/habits-january-tablet.png", "website-screens/habits-year-phone.png"),    # 17zj
+    "wedding-planner": ("website-screens/wedding-budget-tablet.png", "website-screens/wedding-guests-phone.png"),
 }
 # 17l: a PDF file whose listing picture has its pages on cream: the If Anything Happens File's listing picture, its
 # three pages showing this product's instead, in the photo's own light. Each page's left, top and right, measured in

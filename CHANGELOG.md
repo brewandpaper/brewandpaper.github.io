@@ -2,6 +2,15 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 30 December 2026: the Habit Tracker, the Wedding Planner and a free monthly habit chart (prompt 17zj)
+
+- The Habit Tracker and the Wedding Planner are on the home page, in Home and family.
+- A new page has a free printable habit tracker for any month: ten habits with 31 boxes each, on one page, to type into or
+  print, on A4 or US Letter. It says how to score a habit that isn't every day, and how long a habit takes to form.
+- The 1p, 52-week and 100-day pages, the savings guide and the home page's New Year line link to it.
+- On the 1p, 52-week and 100-day pages, the line to our Savings Challenge Tracker is now a small strip with a picture and a
+  button, in the same place.
+
 ## 29 December 2026: the Later-Life Move Planner with your name and logo (prompt 17zi)
 
 - The page for professionals has a fifth card: the Later-Life Move Planner with a business's own name and logo, for up to
