@@ -360,7 +360,8 @@ class ThePages(unittest.TestCase):
             self.assertEqual(self.page[name].meta("description"), hq["description"], name)
             self.assertEqual(self.page[name].link("canonical"),
                              "https://brewandpaper.co.uk/" + name.removesuffix("index.html"), name)
-            self.assertNotIn('name="robots"', self.raw[name], name)
+            self.assertEqual(re.findall(r'<meta name="robots" content="([^"]*)">', self.raw[name]),
+                             ["max-image-preview:large"], name)                                     # 17zk
 
     def test_in_short_straight_under_the_h1_then_the_download_buttons(self):
         """17r: two or three sentences with the figures in them, straight under the h1; then when it was reviewed and

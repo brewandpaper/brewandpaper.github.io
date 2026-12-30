@@ -59,7 +59,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
      small line under its name), `outcome` (one sentence; leave it empty until there is one), `alt` (the words for
      its picture), `guide` (its guide's path, or empty) and `links` (the first is the card's button, with its
      `label`; any others are the "Also:" line, each with its `short` name, and
-     `"only_on": "guide"` if it's for the guide's card and not the home page's);
+     `"only_on": "guide"` if it's for the guide's card and not the home page's). 17zk: `guide_words`, if it has them, are
+     the guide link's words in place of "Read the guide", as the Habit Tracker's "Get the free chart";
   2. its listing numbers in `links.json`, one for each key its `links` name;
   3. its pictures: add its main listing image to `PICTURES` in `tools/prepare_assets.py` where that picture is
      already the right kind (17l: a spreadsheet on a device on the wooden table, a PDF's pages on the table, or a
@@ -98,6 +99,11 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   `tools/make_habit_chart.py --brand …` makes it, on make_chart.py's helpers, so make it again when that file changes.
   `tools/check_chart_typing.py --product …` fills it in with PDFium and pdf.js, using the product repo's tools; the tests
   run it where that repo is beside this one.
+  17zk: each chart's page shows the whole blank UK chart, just before the lines about it, as a link to its PDF: the page's
+  `picture`, its file's name and its alt text. `tools/make_chart_pictures.py` draws the files from the PDFs, at one, two
+  and three times, into `assets/img/charts/` (it needs Pillow and pypdfium2). Run it after either chart tool; `--check`
+  compares and writes nothing, and a test runs that where the product repo is beside this one. It's a tool of its own as
+  a change to `make_chart.py` means making every chart again.
   17zc: "Moving the savings pages to 2028", at the end of this file, lists what to change in November 2027.
 - A guide's section may have a `table` (17zg), built as the chart pages' are, between its first words and its `after`.
   The savings guide has both kinds: "glance", the challenges side by side, where each row says what its figures come from
@@ -239,6 +245,9 @@ month totals and "365 days" all follow from it, on the page, in the chart and in
    `assets/charts/` for anyone with an old link.
 2. `tools/make_chart.py`: the headings on two share pictures (`SHARES`). Then run it to make the charts, the share
    pictures and the small pictures again.
+   Then the pictures on the charts' own pages (17zk): in the 1p and 52-week pages' `picture`, change the file's name
+   (`free-1p-savings-challenge-chart-2027` and `free-52-week-savings-challenge-chart-2027`) and the year in its words, run
+   `tools/make_chart_pictures.py`, and delete the 2027 files from `assets/img/charts/`.
 3. `content/pages/1p-savings-challenge.json`: the title, description, heading, "In short", the calculator's opening date
    (`opens`) and its no-JavaScript line, "Starts (2027)" on the weekly table, the first question's answer, the share
    picture's description, and the 2027 pack's line and listings. With no year on them but fixed to 2027's calendar: the

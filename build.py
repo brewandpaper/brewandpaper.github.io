@@ -94,6 +94,7 @@ UPLOAD_DATE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d
 VIDEO_SIZES = "(min-width: 36rem) 34rem, calc(100vw - 2rem)"     # the guide's column (--words), or the phone's width
 PLAY = ('<svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true" focusable="false">'
         '<rect width="68" height="48" rx="12"/><path d="M27 14v20l18-10z"/></svg>')
+GUIDE_WORDS = "Read the guide"           # 17zk: unless a product has `guide_words` of its own
 CARD_SIZE = (280, 210)       # assets/img/cards/<key>.webp, with <key>-2x.webp and <key>-3x.webp (17l) at two and three
                              # times each way (tools/prepare_assets.py)
 HERO_SIZE = (560, 440)       # assets/img/hero.webp, with hero-2x.webp and hero-3x.webp (17l)
@@ -112,6 +113,8 @@ PROFESSIONALS = "for-professionals"        # 17ze: content/pages/for-professiona
 COVER_SIZE = (264, 373)      # 17ze: assets/img/covers/<name>.webp, at 1x, 2x and 3x (tools/prepare_assets.py --covers)
 COVER_SIZES = "(min-width: 37rem) 16.5rem, calc(50vw - 1.5rem)"       # two side by side at every width
 CHART_PICTURE = (180, 255)   # 17zb: assets/img/charts/<chart>.webp, with -2x.webp (tools/make_chart.py)
+# 17zk: how wide a chart's picture is shown on its own page: an upright one, then a sideways one (.chart-picture)
+OWN_PICTURE_SIZES = ("(min-width: 28rem) 26rem, calc(100vw - 2rem)", "(min-width: 36rem) 34rem, calc(100vw - 2rem)")
 # how wide a card's picture is shown, so a browser picks the right file: four across, two across, then, below PHONE,
 # one card to a row with its picture the card's full width (17e). A guide's column is narrower, so its cards are never
 # more than two across. PHONE is the same width in assets/site.css.
@@ -289,8 +292,9 @@ class Site:
         also = " ".join(f'<span class="also-item">{item}</span>' for item in items)
         below = f'<p class="card-also">{also}</p>\n' if also else ""
         if p["guide"] and p["guide"] != current:
-            below += (f'<p class="card-guide"><a href="{esc(p["guide"])}" aria-label="Read the guide: {name}">'
-                      f'Read the guide</a></p>\n')
+            words = esc(p.get("guide_words", GUIDE_WORDS))                              # 17zk
+            below += (f'<p class="card-guide"><a href="{esc(p["guide"])}" aria-label="{words}: {name}">'
+                      f'{words}</a></p>\n')
         outcome = f'<p class="card-outcome">{esc(p["outcome"])}</p>\n' if p["outcome"] else ""
         picture = f"/assets/img/cards/{key}"
         width, height = CARD_SIZE
@@ -866,6 +870,7 @@ class Site:
                     *self.next_step(c),
                     f'<h2 id="{slug(c["about_heading"])}">{esc(c["about_heading"])}</h2>'] if c.get("calculator")
                    else self.next_step(c)),
+                 self.chart_picture(c, path(c["chart"], "uk")),
                  "".join(f"<p>{self.inline(p)}</p>\n" for p in c["about_chart"]).rstrip("\n")]
         if c.get("how"):                        # 17zb
             w = c["how"]
@@ -905,7 +910,8 @@ class Site:
         org = {"@id": f"{self.base}/#organization"}
         article = {"@type": "Article", "headline": c["h1"], "description": c["description"], "inLanguage": c["lang"],
                    "datePublished": c["published"], "dateModified": c["reviewed"], "url": url,
-                   "mainEntityOfPage": url, "image": f"{self.base}{c['share']['picture']}", "author": org,
+                   "mainEntityOfPage": url, "author": org,
+                   "image": [f"{self.base}{c['share']['picture']}", f"{self.base}{self.own_picture(c)}-3x.webp"],     # 17zk
                    "publisher": org}
         crumbs = {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{self.base}/"},
@@ -915,6 +921,23 @@ class Site:
                          jsonld=self.jsonld(article, crumbs, faq_ld), og_type="article", current="guide",
                          share=(c["share"]["picture"], c["share"]["alt"]),
                          script=SAVINGS_JS if c.get("calculator") else False)                      # 17zb
+
+    @staticmethod
+    def own_picture(c: dict) -> str:
+        return f"/assets/img/charts/{c['picture']['file']}"
+
+    def chart_picture(self, c: dict, pdf: str) -> str:
+        """17zk: the whole blank UK chart on its own page, just before the lines about it, made from the PDF by
+        tools/make_chart_pictures.py. It opens the PDF, as the first button does. It's below the first screen, so it
+        loads as it's scrolled to, and its size is set, so nothing moves. A browser picks its file from the srcset; the
+        src is the biggest one, as that's the one a search engine reads."""
+        picture, alt = self.own_picture(c), esc(c["picture"]["alt"])
+        width, height = image_size(self.root / f"{picture.lstrip('/')}.webp")
+        sideways = width > height
+        return (f'<p class="chart-picture{" sideways" if sideways else ""}"><a href="{pdf}" type="application/pdf" '
+                f'aria-label="{alt} Open the UK chart (PDF)."><img src="{picture}-3x.webp" srcset="{srcset(picture, width)}" '
+                f'sizes="{OWN_PICTURE_SIZES[sideways]}" alt="{alt}" width="{width}" height="{height}" loading="lazy" '
+                f'decoding="async"></a></p>')
 
     def next_step(self, c: dict) -> list[str]:
         """17zh: a chart page's one line to the tracker, from its optional `next_step`: straight after the calculator, or

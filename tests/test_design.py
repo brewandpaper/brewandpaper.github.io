@@ -365,7 +365,7 @@ class Design(unittest.TestCase):
             for _, card in CARD.findall(raw):
                 below = card[card.index('<div class="card-below">'):]
                 self.assertRegex(below, r'^<div class="card-below">\n(<p class="card-also">.*</p>\n)?'
-                                        r'(<p class="card-guide"><a [^>]*>Read the guide</a></p>\n)?</div>\n$', name)
+                                        r'(<p class="card-guide"><a [^>]*>(Read the guide|Get the free chart)</a></p>\n)?</div>\n$', name)
                 also = re.search(r'<p class="card-also">(.*?)</p>', below, re.S)
                 if not also:
                     continue
@@ -954,7 +954,8 @@ class InABrowser(unittest.TestCase):
                             self.assertTrue(line.endswith(","), f"{where}: a line breaks only after a comma")
                         self.assertFalse(card["lines"][-1].endswith(","), where)
                     if card["guideTop"] is not None:
-                        self.assertEqual(card["guideLines"], ["Read the guide"], where)
+                        own = "Get the free chart" if card["name"] == "Habit Tracker" else "Read the guide"       # 17zk
+                        self.assertEqual(card["guideLines"], [own], where)
                         if card["alsoBottom"] is not None:
                             self.assertGreaterEqual(card["guideTop"], card["alsoBottom"] - 0.5,
                                                     f"{where}: the guide is on its own line, under")

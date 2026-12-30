@@ -1149,7 +1149,7 @@ class Built(unittest.TestCase):
         needs = {"key", "name", "kicker", "family", "colour", "outcome", "format", "alt", "guide", "links"}
         families = [f["key"] for f in catalogue["families"]]
         for p in catalogue["products"]:
-            self.assertEqual(set(p), needs, p["key"])
+            self.assertEqual(set(p) - {"guide_words"}, needs, p["key"])          # 17zk: optional
             self.assertIn(p["family"], families, p["key"])
             self.assertEqual([set(link) - {"only_on"} for link in p["links"]],
                              [{"key", "label"}] + [{"key", "short"}] * (len(p["links"]) - 1), p["key"])
@@ -1939,7 +1939,8 @@ class Built(unittest.TestCase):
                 self.assertEqual((article["url"], article["mainEntityOfPage"]), (canonical, canonical), name)
                 self.assertEqual(article["description"], page.meta("description"), name)
                 self.assertEqual(article["author"], {"@id": ORGANIZATION["@id"]}, name)
-                self.assertEqual(article["image"], base + c["share"]["picture"], name)
+                self.assertEqual(article["image"], [base + c["share"]["picture"],                       # 17zk: and the chart
+                                                    f"{base}/assets/img/charts/{c['picture']['file']}-3x.webp"], name)
                 crumbs = next(i for i in graph if i["@type"] == "BreadcrumbList")["itemListElement"]
                 self.assertEqual([(c["name"], c["item"]) for c in crumbs], [("Home", base + "/"), (c["crumb"], canonical)])
                 self.assertEqual(types, ["Article", "BreadcrumbList", "FAQPage", "Organization"], name)   # 17r
@@ -1959,7 +1960,8 @@ class Built(unittest.TestCase):
         self.assertEqual(lines, ["User-agent: *", "Allow: /", "Sitemap: https://brewandpaper.co.uk/sitemap.xml"])
         for name, raw in self.raw.items():
             if name != "404.html":
-                self.assertNotRegex(raw, r'name="(robots|googlebot|bingbot|GPTBot|CCBot)"', name)
+                self.assertEqual(re.findall(r'name="(robots|googlebot|bingbot|GPTBot|CCBot)" content="([^"]*)"', raw),
+                                 [("robots", "max-image-preview:large")], f"{name}: 17zk, and nothing else")
 
     # 8. contrast -----------------------------------------------------------------------------------------------
     def test_body_text_and_buttons_meet_wcag_aa(self):

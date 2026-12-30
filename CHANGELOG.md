@@ -2,6 +2,13 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 30 December 2026: the free charts, shown on their own pages (prompt 17zk)
+
+- The habit tracker, 1p, 52-week and 100-day pages each show their chart, so you can see it before you download it. Press
+  the picture to open the UK chart.
+- The Habit Tracker's card on the home page says "Get the free chart" in place of "Read the guide".
+- Every page lets search engines show its pictures large.
+
 ## 30 December 2026: the Habit Tracker, the Wedding Planner and a free monthly habit chart (prompt 17zj)
 
 - The Habit Tracker and the Wedding Planner are on the home page, in Home and family.

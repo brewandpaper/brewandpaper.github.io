@@ -140,7 +140,8 @@ class Pages(unittest.TestCase):
         for name in (ONE_P_PAGE, CHART_PAGE):
             self.assertIn('so print your plan to keep it.</p>\n</form>\n</section>\n' + want
                           + '<h2 id="what-s-on-the-chart">', self.raw[name], name)
-        self.assertRegex(self.raw[HUNDRED_PAGE], r'<p class="download-note">[^\n]+</p>\n' + re.escape(want) + "<p>The chart is")
+        self.assertRegex(self.raw[HUNDRED_PAGE], r'<p class="download-note">[^\n]+</p>\n' + re.escape(want)
+                         + r'<p class="chart-picture">[^\n]+</p>\n<p>The chart is')                   # 17zk: its picture between
 
     def test_its_price_is_only_in_prices_json(self):
         for key in CHARTS.values():

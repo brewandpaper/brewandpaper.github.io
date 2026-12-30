@@ -178,7 +178,8 @@ class Pages(unittest.TestCase):
         """17zc: so none is missed when the pages move to 2028. The chart pages, their code and the pages that link."""
         note = (ROOT / "README.md").read_text(encoding="utf-8").split("## Moving the savings pages to 2028")[1].split("\n## ")[0]
         places = [*(ROOT / "content/pages").glob("*.json"), *(ROOT / "content/guides").glob("*savings*.json"),
-                  ROOT / "content/guides/money.json", ROOT / "tools/chart_words.py", ROOT / "tools/make_chart.py"]
+                  ROOT / "content/guides/money.json", ROOT / "tools/chart_words.py", ROOT / "tools/make_chart.py",
+                  ROOT / "tools/make_chart_pictures.py"]
         for path in places:
             if "2027" in path.read_text(encoding="utf-8"):
                 self.assertIn(f"`{path.relative_to(ROOT).as_posix()}`", note)

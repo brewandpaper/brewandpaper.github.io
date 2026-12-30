@@ -381,7 +381,7 @@ p, ul, ol { margin: 0 0 var(--s2); }
   @page { margin: 16mm; }
   body { background: #fff; color: #000; font-size: 11pt; line-height: 1.45; }
   .site-header, .site-footer, .skip, nav, .print-tip, .callout, .help, .cards, .card, .related, .share, .facts,
-  .hero-actions, .hero-picture, .calculator, .checklist-pdf, .free-charts, .strip { display: none; }
+  .hero-actions, .hero-picture, .calculator, .checklist-pdf, .free-charts, .strip, .chart-picture { display: none; }
   .wrap, .narrow { width: auto; }
   h1, h2, h3, a, .eyebrow, .reviewed, .card-kicker { color: #000; }
   h1 { font-size: 20pt; }
@@ -591,6 +591,12 @@ p, ul, ol { margin: 0 0 var(--s2); }
   .strip .strip-action { grid-column: 2; }
   .strip-action .button { flex: none; }
 }
+/* 17zk: the whole chart on its own page, a link to its PDF: an upright one up to 26rem, a sideways one the words' width.
+   The thin border shows where its white page ends */
+.chart-picture { max-width: 26rem; margin: var(--s2) 0 var(--s3); }
+.chart-picture.sideways { max-width: none; }
+.chart-picture a { display: block; }
+.chart-picture img { width: 100%; border: 1px solid var(--line); background: var(--white); }
 /* 17zf: a long table, closed on a phone behind its own words. From 520 px wide, and on paper, it's always open (above, at
    the breakpoint); a browser too old for ::details-content keeps the words to press */
 .long-table summary { min-height: var(--tap); padding: 0.6rem 0; color: var(--green); font-weight: 600; cursor: pointer; }
