@@ -32,6 +32,7 @@
 - Register and File set (Spreadsheet and fillable PDF · UK): The What Exists Register and the If Anything Happens File together: the detail in one, the summary in the other.
 - If Anything Happens File, US edition (Fillable PDF · US edition · US Letter): A calm record of what exists and what you'd want, written for life in the US.
 - Money Kit (Spreadsheet for Excel and Google Sheets · UK edition, and US and Global edition): Know what's left to spend, with a 15-minute check-in on a Sunday.
+- Paycheck Budget (Spreadsheet for Excel and Google Sheets · US wording, in dollars): See which bills each paycheck covers and what's left, then give what's left a job.
 - Simple Budget (Spreadsheet for Excel and Google Sheets · UK edition, and a $, £ or € edition): See what's left to spend this month on one tab, with no jargon.
 - Savings Challenge Tracker (Spreadsheet for Excel and Google Sheets): Six savings challenges that fill themselves in as you save.
 - Debt Payoff Tracker (Spreadsheet for Excel and Google Sheets · snowball, avalanche or your own order): See your debt-free date, and keep it true with each month's statement.
@@ -46,6 +47,8 @@
 - Book Tracker (Spreadsheet for Excel and Google Sheets): Your reading year at a glance, with a bookshelf that fills itself as you finish each book.
 
 Every file is on our Etsy shop: https://brewandpaper.etsy.com
+
+January Sale: the code BREWJAN50 gives half price on Etsy until 31 January 2027. It doesn't apply to professional licences or own-name editions.
 
 ## For professionals
 

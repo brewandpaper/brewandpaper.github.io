@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
-from test_site import (CHART_PAGE, DEBT_PAGE, MTD_PAGE, ONE_P_PAGE, PAGES, VIDEO_PAGES, Page,  # noqa: E402
+from test_site import (CHART_PAGE, DEBT_PAGE, MTD_PAGE, ON_SALE, ONE_P_PAGE, PAGES, VIDEO_PAGES, Page,  # noqa: E402
                        build_into)  # noqa: E402
 
 SCRIPT = ROOT / "assets" / "debt-calculator.js"
@@ -257,6 +257,7 @@ class Markup(unittest.TestCase):
                     CHART_PAGE: ' src="/assets/savings-calculator.js" defer'}
             video = ' src="/assets/video.js" defer'                     # 17x: and the walkthroughs' player
             want = ([mine[name]] if name in mine else []) + ([video] if name in VIDEO_PAGES else [])
+            want += [' src="/assets/sale.js" defer'] if name in ON_SALE else []                   # 17zl
             self.assertEqual(ours, want, name)
             self.assertEqual("Content-Security-Policy" in raw, bool(want), name)
             buttons = {DEBT_PAGE: 2, MTD_PAGE: 2, ONE_P_PAGE: 4, CHART_PAGE: 3}

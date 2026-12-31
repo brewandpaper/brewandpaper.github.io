@@ -679,3 +679,13 @@ h2:has(+ .edition-note) { margin-bottom: var(--s1); }
 @media (max-width: 32.49rem) {      /* a phone: one card to a row */
   .editions { grid-template-columns: minmax(0, 1fr); }
 }
+/* 17zl: the January Sale's strip, under the header: a line and a small one, in the page's own flow. Nothing moves,
+   counts down or follows the reader */
+.sale { background: var(--milky); border-bottom: 1px solid var(--line); }
+.sale .wrap { padding: 0.4rem 0; }
+.sale p { margin: 0; font-size: 1rem; line-height: 1.4; }
+.sale .sale-small { font-size: 0.9rem; text-wrap: pretty; }
+.sale a { white-space: nowrap; }
+/* while it's there, less space above the home page's heading, so a laptop's first screen still has the three facts (17e) */
+@media (min-width: 62rem) { .sale + main .hero { padding-top: var(--s1); } }
+@media print { .sale { display: none; } }

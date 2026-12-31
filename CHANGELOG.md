@@ -2,6 +2,12 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 31 December 2026: the January Sale, and the Paycheck Budget (prompt 17zl)
+
+- A small strip under the header has the January Sale's code, BREWJAN50: half price on Etsy until 31 January 2027. It's on
+  the home page and every guide and chart page that shows one of our files, and takes itself off after 31 January.
+- The Paycheck Budget is on the home page, in Money, after the Money Kit.
+
 ## 30 December 2026: the free charts, shown on their own pages (prompt 17zk)
 
 - The habit tracker, 1p, 52-week and 100-day pages each show their chart, so you can see it before you download it. Press

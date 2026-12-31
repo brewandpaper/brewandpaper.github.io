@@ -10,6 +10,7 @@ Pages serves from main. Python's standard library only.
 - links.json: every Etsy address, by key. Pages name a link by key, never by a typed address.
 - content/products.json: the product list, one entry per live product (its own first lines say what an entry
   needs). content/guides/*.json: one guide each. content/pages/*.json: Home, About and the not-found page.
+  content/sale.json: the January Sale's strip and its line in llms.txt (17zl); with no such file there's no strip.
   content/prices.json: each home section's "From" price (17l), and under `products` the prices of single listings
   (17q, 17ze): the only prices on the site.
 - content/pages/for-professionals.json (17ze): the page for people who give our files to their clients, with the line
@@ -83,6 +84,10 @@ CALCULATOR_CSP = ("default-src 'self'; script-src 'self' https://static.cloudfla
 # 17x: a guide's walkthrough video, in a player that loads nothing from YouTube until it's pressed: our own cover and a
 # play button, then, on a press, an iframe from youtube-nocookie.com, which only a page with a video lets in
 VIDEO_JS = "/assets/video.js"
+# 17zl: takes the January Sale's strip off once its last day is over; under the same policy as the calculator
+SALE_JS = "/assets/sale.js"
+# what puts the strip on a page: a product's card, a chart page's strip, or a price from content/prices.json
+SELLS = re.compile(r'class="(?:card card-|next-step strip|from"|edition-price)')
 VIDEO_CSP = CALCULATOR_CSP.replace("frame-src 'none'", "frame-src https://www.youtube-nocookie.com")
 VIDEO_HEADING = "Watch it in two minutes"
 VIDEO_NOTE = ("A short walkthrough with voice-over. The player comes from YouTube and only loads when you press play.")
@@ -224,6 +229,9 @@ class Site:
         self.guides.sort(key=lambda g: g["order"])
         self.pages = {p.stem: read_json(p) for p in (root / "content" / "pages").glob("*.json")}
         self.prices = read_json(root / "content" / "prices.json")      # 17l: each section's "From" line
+        sale = root / "content" / "sale.json"                          # 17zl: delete the file and the strip goes
+        self.sale = read_json(sale) if sale.is_file() else None
+        self.on_sale: set[str] = set()                                 # the pages it's on, for the sitemap's dates
         self.base = self.config["base_url"].rstrip("/")
         self.template = string.Template((root / "templates" / "base.html").read_text(encoding="utf-8"))
 
@@ -348,7 +356,8 @@ class Site:
         if len(title) > 60 or len(description) > 155:          # 17a; 17k: no page is let past
             raise ValueError(f"{path}: the title ({len(title)}) or description ({len(description)}) is too long")
         script = CALCULATOR_JS if script is True else script        # 17s: or the checker's
-        scripts = ([script] if script else []) + ([VIDEO_JS] if video else [])
+        sale = self.sale_strip(path, body, lang)
+        scripts = ([script] if script else []) + ([VIDEO_JS] if video else []) + ([SALE_JS] if sale else [])   # 17zl
         head = (f'<meta http-equiv="Content-Security-Policy" content="{VIDEO_CSP if video else CALCULATOR_CSP}">\n'
                 + "".join(f'<script src="{s}" defer></script>\n' for s in scripts)) if scripts else ""
         robots = "" if self.config["launched"] and index else '<meta name="robots" content="noindex">\n'
@@ -367,8 +376,24 @@ class Site:
         return self.template.substitute(
             lang=lang, title=esc(title), description=esc(description), robots=robots, canonical=esc(canonical), head=head,
             og_type=og_type, og_locale="en_US" if lang == "en-US" else "en_GB", og_image=f"{self.base}{picture}",
-            og_image_alt=esc(picture_alt), jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=keep_hyphenated_words(body), nav=nav, trader=trader,
+            og_image_alt=esc(picture_alt), jsonld=jsonld, shop=esc(self.links["shop"]), social=social, body=keep_hyphenated_words(body), nav=nav, trader=trader, sale=sale,
             home_current=' aria-current="page"' if current == "home" else "")
+
+    def sale_strip(self, path: str, body: str, lang: str) -> str:
+        """17zl: the January Sale's strip, straight under the header on every page that sells something (SELLS) but the
+        ones in `not_on`: its line, with the link Etsy gives for the code, and a small line. In the page's own flow, so
+        it's read out as ordinary text and nothing follows the reader. Its end date is in its words and in data-until,
+        which assets/sale.js reads. The US guide has the small line in US spelling (17a)."""
+        s = self.sale
+        if not s or path in s["not_on"] or not SELLS.search(body):
+            return ""
+        if long_date(s["until"]) not in s["line"] or s["code"] not in s["line"]:
+            raise ValueError("content/sale.json: the line must show the code and the date the sale ends")
+        self.on_sale.add(path)
+        small = s["small_us"] if lang == "en-US" else s["small"]
+        return (f'<aside class="sale" aria-label="{esc(s["name"])}" data-until="{s["until"]}">\n<div class="wrap">\n'
+                f'<p>{self.inline(s["line"])} <a href="{esc(self.etsy("shop"))}?coupon={s["code"]}" rel="noopener">'
+                f'{esc(s["link"])}</a></p>\n<p class="sale-small">{esc(small)}</p>\n</div>\n</aside>\n')
 
     # ---- pages -----------------------------------------------------------------------------------------------------
     def home(self) -> str:
@@ -1116,7 +1141,9 @@ class Site:
                 + [("/about/", self.pages["about"]["updated"])])
 
     def sitemap(self) -> str:
-        urls = "".join(f"<url><loc>{self.base}{path}</loc><lastmod>{day}</lastmod></url>\n"
+        # 17zl: a page changed the day the strip went on it; its own "Last reviewed" is still when its facts were checked
+        urls = "".join(f"<url><loc>{self.base}{path}</loc><lastmod>"
+                       f"{max(day, self.sale['added']) if path in self.on_sale else day}</lastmod></url>\n"
                        for path, day in self.pages_with_dates())
         return ('<?xml version="1.0" encoding="UTF-8"?>\n'
                 f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
@@ -1134,9 +1161,10 @@ class Site:
         free = "\n".join(f"- [{self.pages[p]['h1']}]({self.base}{self.pages[p]['path']}): {self.pages[p]['description']}"
                          for p in CHART_PAGES)               # 17q, 17r: the free charts
         pro = self.pages[PROFESSIONALS]                     # 17ze
+        sale = f"{self.sale['llms']}\n\n" if self.sale else ""              # 17zl
         return (f"# Brew & Paper\n\n> {c['llms_summary']}\n\n## Guides\n\n{guides}\n\n## Free printables\n\n{free}\n\n"
                 f"## Our files\n\n{products}\n\n"
-                f"Every file is on our Etsy shop: {self.etsy('shop')}\n\n## For professionals\n\n"
+                f"Every file is on our Etsy shop: {self.etsy('shop')}\n\n{sale}## For professionals\n\n"
                 f"- [{pro['h1']}]({self.base}{pro['path']}): {pro['description']}\n\n## About\n\n"
                 f"- [About Brew & Paper]({self.base}/about/): who we are, how the files work, how we use AI, and "
                 f"privacy.\n\n{AI_LINE}\n")

@@ -489,7 +489,8 @@ class ThePages(unittest.TestCase):
             self.assertEqual([re.findall(r'href="([^"]+)"', p) for p in pack],
                              [] if name == HUNDRED_PAGE else [[PACK_UK, PACK_US]], name)       # 17zb: one card, no pack
             for href in re.findall(r'href="(https://[^"]*etsy[^"]*)"', raw):
-                self.assertRegex(href, r"^https://brewandpaper\.etsy\.com(/listing/\d+)?$", "Share & Save links only")
+                if href != "https://brewandpaper.etsy.com?coupon=BREWJAN50":       # 17zl: the January Sale's strip
+                    self.assertRegex(href, r"^https://brewandpaper\.etsy\.com(/listing/\d+)?$", "Share & Save links only")
         # 17r: the tracker colours its Penny a day squares in order as the total grows, not day by day, and says so
         self.assertIn("It fills in by your total rather than by date", self.main[ONE_P_PAGE])
 
@@ -513,7 +514,8 @@ class ThePages(unittest.TestCase):
             for word in ("subscribe", "newsletter", "your email", "sign up for", "countdown", "offer ends", " was £",
                          "cookie banner", *CLAIMS):
                 self.assertNotIn(word, lower, f"{name}: {word}")
-            self.assertNotIn("<script src", raw.replace('<script type="application/ld+json">', ""), name)
+            self.assertNotIn("<script src", raw.replace('<script type="application/ld+json">', "").replace(
+                f'<script src="{build.SALE_JS}" defer></script>', ""), name)                      # 17zl
 
     def test_each_share_picture_is_a_render_of_its_uk_chart(self):
         for name, picture in ((CHART_PAGE, "og-52-week-savings-challenge.png"),

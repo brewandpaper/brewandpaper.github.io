@@ -37,8 +37,9 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "iahf-ew-own-name-25", "iahf-ew-own-name-100",                                    # 17ze
     "money-bundle-uk", "money-bundle-us-global",                                      # 17zf
     "later-life-move-planner-own-name-25",                                            # 17zi
-    "habit-tracker", "wedding-planner"}                                               # 17zj
-NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker", "Paycheck Budget", "Meal Planner"]
+    "habit-tracker", "wedding-planner",                                               # 17zj
+    "paycheck-budget"}                                                                # 17zl
+NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker", "Meal Planner"]
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
@@ -72,7 +73,11 @@ SCRIPTED = (DEBT_PAGE, MTD_PAGE, *SAVINGS_CALCULATORS)     # 17s, 17zb: the page
                                                            # calculator's policy
 # 17x: the three guides with a walkthrough video: its player's script, under the same policy but for YouTube's frame
 VIDEO_PAGES = {DEBT_PAGE: "1SKY97sYWz0", "savings-challenges/index.html": "TIMUlyIbyZ0", "money/index.html": "723cniRkgM8"}
-WITH_POLICY = (*SCRIPTED, *(p for p in VIDEO_PAGES if p not in SCRIPTED))
+# 17zl: the January Sale's strip and its script, on these pages while content/sale.json is there (test_sale_17zl.py). Once
+# that file is taken out, on 1 February 2027, every test here holds the site without them
+ON_SALE = tuple(p for p in PAGES if p not in ("moving-in-later-life/index.html", MTD_PAGE, PRO_PAGE, "about/index.html",
+                                              "404.html")) if (ROOT / "content" / "sale.json").is_file() else ()
+WITH_POLICY = tuple(p for p in PAGES if p in SCRIPTED or p in VIDEO_PAGES or p in ON_SALE)
 QUOTED = (EW_PAGE, FUNERAL_PAGE)                          # 17o: the celebrant's quote, on these two guides only
 SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o; every guide since 17p
 FUNERAL_PDF = "brew-and-paper_funeral-wishes-checklist.pdf"            # 17p: "checklist" once in the name
@@ -374,6 +379,8 @@ class Built(unittest.TestCase):
     def test_every_etsy_link_is_one_of_links_json_in_the_exact_formats(self):
         shop = "https://brewandpaper.etsy.com"
         allowed = {shop} | {f"{shop}/listing/{i}" for i in self.site.links["listings"].values()}
+        if ON_SALE:                                 # 17zl: and the shop with the sale's code, which Etsy gives for it
+            allowed.add(f"{shop}?coupon=BREWJAN50")
         self.assertEqual(set(self.site.links["listings"]), LIVE)
         used = set()
         for name, page in self.pages.items():
@@ -583,7 +590,8 @@ class Built(unittest.TestCase):
             for s in g["sources"]:
                 self.assertTrue(s["url"].startswith("https://") and s["checked"], name)
             first = page.visible.index(g["h1"])
-            self.assertIn(g["answer"][:60], page.visible[first:first + 420], f"{name}: the answer comes straight after")
+            self.assertIn(g["answer"][:60], page.visible[first:first + 420 + 230 * (name in ON_SALE)],       # 17zl: the strip
+                          f"{name}: the answer comes straight after")
 
     def test_the_guides_lead_with_the_words_people_search_for(self):
         """17b: the title, h1 and opening answer of each guide carry the phrase people type."""
@@ -836,6 +844,8 @@ class Built(unittest.TestCase):
                     self.assertFalse(src.startswith(("http:", "https:", "//")), f"{name}: {tag} {src}")
                 if tag == "script" and name in VIDEO_PAGES and a.get("src") == build.VIDEO_JS:     # 17x: our own
                     self.assertEqual(a, {"src": build.VIDEO_JS, "defer": None}, name)
+                elif tag == "script" and name in ON_SALE and a.get("src") == build.SALE_JS:       # 17zl: our own
+                    self.assertEqual(a, {"src": build.SALE_JS, "defer": None}, name)
                 elif tag == "script" and name == DEBT_PAGE and "src" in a:      # 17j: the debt calculator, our own
                     self.assertEqual(a, {"src": build.CALCULATOR_JS, "defer": None}, name)
                 elif tag == "script" and name == MTD_PAGE and "src" in a:     # 17s: the checker, our own
@@ -1197,7 +1207,7 @@ class Built(unittest.TestCase):
         the Simple Budget's is HQ's own card picture."""
         raw = self.raw["index.html"]
         order = [key for key, p in self.site.products.items() if p["family"] == "money"]
-        self.assertEqual(order[:2], ["money-kit", "simple-budget"])
+        self.assertEqual(order[:3], ["money-kit", "paycheck-budget", "simple-budget"])            # 17zl
         family = [key for key, p in self.site.products.items() if p["family"] == "home-and-family"]
         self.assertEqual(family[-4:], ["medication-tracker", "habit-tracker", "wedding-planner", "book-tracker"])   # 17zj
         cards = {re.search(r"<h3>(.*?)</h3>", c).group(1): c
@@ -1604,6 +1614,7 @@ class Built(unittest.TestCase):
                "if-anything-happens-file-us": "/us/emergency-binder/", "money-kit": "/money/", "simple-budget": "/money/",
                "subscription-sort-out": "/money/", "later-life-move-planner": "/moving-in-later-life/",
                "emergency-information-card": "", "medication-tracker": "", "book-tracker": "",
+               "paycheck-budget": "",                                                                   # 17zl
                "habit-tracker": "/habit-tracker/", "wedding-planner": ""}                                # 17zj: its free chart
         self.assertEqual({k: p["guide"] for k, p in self.site.products.items()}, want | was)
         home = self.raw["index.html"]

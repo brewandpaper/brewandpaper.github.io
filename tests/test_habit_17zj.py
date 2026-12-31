@@ -255,7 +255,7 @@ class Pages(unittest.TestCase):
     def test_each_changed_page_says_when_it_was_last_updated(self):
         for name in (*STRIPS, HABIT_PAGE, SAVINGS_PAGE):
             self.assertIn("30 December 2026", Page(self.raw[name]).visible, name)
-        self.assertEqual(self.site.pages["home"]["updated"], "2026-12-30")
+        self.assertGreaterEqual(self.site.pages["home"]["updated"], "2026-12-30")
 
 
 FOCUS = """(() => { const e = document.activeElement; if (!e || e === document.body) return null;

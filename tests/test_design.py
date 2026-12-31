@@ -41,6 +41,7 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
         ("If Anything Happens File, US edition", "End of life planner · US edition")]),
     ("money", "Money", [
         ("Money Kit", "Budget spreadsheet"),
+        ("Paycheck Budget", "Paycheck budget · spreadsheet"),                   # 17zl
         ("Simple Budget", "Budget spreadsheet · beginners"),                    # 17f
         ("Savings Challenge Tracker", "Savings challenge spreadsheet"),
         ("Debt Payoff Tracker", "Debt payoff tracker · spreadsheet"),
@@ -55,7 +56,7 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
         ("Wedding Planner", "Wedding planner · spreadsheet"),
         ("Book Tracker", "Book tracker · spreadsheet")]),                        # 17f
 ]
-PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 17
+PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 18
 STRIPS = CHART_PAGES[:3]      # 17zj: the pages with the tracker's small strip
 # 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, and since 17i their
 # lists are plain bullets. 17j's pensions guide is a checklist with HQ's seven, and its "Short of time?" line says
@@ -1037,10 +1038,13 @@ class InABrowser(unittest.TestCase):
             # 17q: 2,960 since the money section's line for the free chart (about 40 px on a phone); 17zb: 3,000, as
             # that line names all three charts; 17ze1: 3,100, for the line to the page for professionals (113 px at 360 px)
             # 17zj: 3,200, for Home and family's own line for the free habit chart
+            # 17zl: 3,250, for the space between one more card and the next (24 px)
             # 17zg: the New Year line, while home.json has it, is held to its own height, so the rest keeps its limit
             new_year = self.browser.js("document.querySelector('.new-year')?.getBoundingClientRect().height ?? 0")
             self.assertLess(new_year, 165, f"{width} px: the New Year line")     # 17zj: five lines, with its fourth link; was 110
-            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table - new_year, 3200, f"{width} px")
+            sale = self.browser.js("document.querySelector('.sale')?.getBoundingClientRect().height ?? 0")
+            self.assertLess(sale, 150, f"{width} px: the January Sale's strip")          # 17zl: held to its own height too
+            self.assertLess(self.browser.page_height() - sum(cards) - whole - story - table - new_year - sale, 3250, f"{width} px")
 
     def test_no_page_scrolls_sideways_on_a_phone(self):
         for path in self.paths():
@@ -1319,8 +1323,8 @@ class InABrowser(unittest.TestCase):
             return [before, after, getComputedStyle(box).backgroundColor, box.getBoundingClientRect().width]; })()""")
         self.assertEqual(ticked, [False, True, GREEN, 24])
         self.assertEqual(self.browser.js("document.scripts.length - document.querySelectorAll("
-                                         "'script[type=\"application/ld+json\"], script[data-cf-beacon]').length"), 0,
-                         "and with no JavaScript (17m: but the analytics beacon, which the test browser blocks)")
+                                         "'script[type=\"application/ld+json\"], script[data-cf-beacon], script[src=\"/assets/sale.js\"]').length"), 0,
+                         "17zl: but the January Sale's end date, and with no JavaScript (17m: but the analytics beacon, which the test browser blocks)")
 
     def test_a_guide_prints_as_its_checklist_black_on_white(self):
         boxes = """(s => [...document.querySelectorAll(s)].map(e => e.getClientRects().length))"""

@@ -78,7 +78,20 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   page for professionals, each shown exactly as it is there, and since 17q the Savings Challenge Tracker's, shown as
   "From …" on the free chart's page and, since 17zh, in each chart page's line to the tracker. It's the launch price, £3.49 until 31 January 2027; change
   it here when the listing's price changes. 17zj: and the Habit Tracker's, shown the same way on its free chart's page:
-  £2.99 until 31 January 2027, then £4.99. **On 1 February 2027, change both here and build.**
+  £2.99 until 31 January 2027, then £4.99. 17zl: and the Paycheck Budget's (£4.99 until 31 January 2027, then £9.98), which
+  no page shows yet.
+
+  **The 1 February 2027 price notes.** Change these with the listings, then build:
+  1. `content/prices.json`: the Savings Challenge Tracker, the Habit Tracker (£4.99) and the Paycheck Budget (£9.98).
+  2. Take the January Sale strip out: delete `content/sale.json` and `tests/test_sale_17zl.py`. That takes out the strip,
+     its script and its line in `llms.txt`.
+- `content/sale.json` (17zl): the January Sale's strip, under the header of every page with a product card, a product strip
+  or a price, but for the pages in its `not_on`: its words, the code, its last day (`until`) and its line in `llms.txt`.
+  The build finds the pages by itself, and refuses a line without the code and the end date. `assets/sale.js`, the site's
+  fifth script, under the calculators' policy, takes the strip off once `until` is over, at midnight UK time by the
+  reader's own clock; it saves, sends and fetches nothing. Without JavaScript the strip stays, with its end date, until
+  the file is deleted. In the sitemap, the pages it's on have the day it was added (`added`) if that's later; a guide's
+  "Last reviewed" is still the day its facts were checked. `small_us` is the small line in US spelling, for the US guide.
 - `assets/charts/` (17q, 17r): the free savings charts for 2027, one fillable page each in two editions (A4 in
   pounds, US Letter in dollars): the 52-week chart, its reverse, and the 1p chart (the US one titled "365-Day Penny
   Challenge"), with each chart page's share picture, `assets/og-52-week-savings-challenge.png` and
@@ -184,8 +197,8 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   gave it, just before `</body>` in `templates/base.html`, so every page has it once. It counts visits without cookies
   and stores nothing on the visitor's device; its token is public by design. No other script from anywhere else. Our
   own JavaScript is the debt calculator (17j), on `/debt-snowball-vs-avalanche/` only, and since then the Making Tax
-  Digital checker (17s) and the savings challenge calculator (17zb), on their own pages: plain JavaScript from this
-  site, no libraries, and it saves and sends nothing (no cookies, no storage, no requests). Each page's
+  Digital checker (17s) and the savings challenge calculator (17zb), on their own pages, and the January Sale's end
+  date (17zl): plain JavaScript from this site, no libraries, and it saves and sends nothing (no cookies, no storage, no requests). Each page's
   Content-Security-Policy lets it load only this site's files and Cloudflare's beacon, connect only to Cloudflare's
   analytics, and refuses any form submission, and its fields have no names, so nothing typed can leave the browser.
   The test browser blocks the beacon, so the tests never fetch it or count a visit. A

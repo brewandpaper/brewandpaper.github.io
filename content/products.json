@@ -82,6 +82,20 @@
       ]
     },
     {
+      "key": "paycheck-budget",
+      "name": "Paycheck Budget",
+      "kicker": "Paycheck budget · spreadsheet",
+      "family": "money",
+      "colour": "slate",
+      "outcome": "See which bills each paycheck covers and what's left, then give what's left a job.",
+      "format": "Spreadsheet for Excel and Google Sheets · US wording, in dollars",
+      "alt": "The Paycheck Budget's bills for one paycheck on a tablet, with its Bill calendar on a phone beside it.",
+      "guide": "",
+      "links": [
+        {"key": "paycheck-budget", "label": "See it on Etsy"}
+      ]
+    },
+    {
       "key": "simple-budget",
       "name": "Simple Budget",
       "kicker": "Budget spreadsheet · beginners",

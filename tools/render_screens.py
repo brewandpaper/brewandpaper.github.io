@@ -26,6 +26,7 @@ REGISTER = "dist/what-exists-register/v1.1/Brew-and-Paper_What-Exists-Register_v
 BOOKS = "dist/book-tracker/v1.0/Book-Tracker_Filled-example_v1.0.xlsx"
 HABITS = "dist/habit-tracker/v1.0/_previews/Habit-Tracker_Filled-preview.xlsx"         # 17zj: built at its tag
 WEDDING = "dist/wedding-planner/v1.0/_previews/Wedding-Planner_Filled-preview.xlsx"      # 17zj: and this at its own
+PAYCHECKS = "dist/paycheck-budget/v1.0/_previews/Paycheck-Budget_Filled-preview.xlsx"    # 17zl: built at its tag
 OUT = "website-screens"
 # name: (workbook, tab, the cells to show). The laptop shows only the register's Summary's first three columns, so
 # its words are big enough to read on a desktop; a tablet shows a tab as it opens; a phone, its first columns.
@@ -40,6 +41,8 @@ SHOTS = {
     "habits-year-phone": (HABITS, "Year", "A1:D38"),
     "wedding-budget-tablet": (WEDDING, "Budget", "A1:G30"),
     "wedding-guests-phone": (WEDDING, "Guest list", "A1:C30"),
+    "paycheck-bills-tablet": (PAYCHECKS, "Paychecks", "N3:Q18"),       # 17zl: the panel with one paycheck's bills
+    "paycheck-calendar-phone": (PAYCHECKS, "Bill calendar", "A1:E42"),
 }
 # and the US edition's pages for its card, copied as the build drew them: the filled "open this first" page, the cover
 # and the filled bank page, as the England and Wales card shows its own three
