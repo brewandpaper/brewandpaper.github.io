@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_site import CELEBRANT, EW_PAGE, FUNERAL_PAGE, PAGES, PRO_PAGE, ROOT, Page, build_into  # noqa: E402
+from test_site import ON_SALE, CELEBRANT, EW_PAGE, FUNERAL_PAGE, PAGES, PRO_PAGE, ROOT, Page, build_into  # noqa: E402
 import build  # noqa: E402
 from browser import Browser, find_browser  # noqa: E402
 
@@ -109,8 +109,9 @@ class Professionals(unittest.TestCase):
             self.assertEqual(raw.count(link), 1 if name == "moving-in-later-life/index.html" else 0, name)
         self.assertIn('<time datetime="2026-12-29">29 December 2026</time>', self.raw["moving-in-later-life/index.html"])
         sitemap = (self.out / "sitemap.xml").read_text("utf-8")
-        for path in (ADDRESS, "/moving-in-later-life/"):
-            self.assertIn(f"<loc>https://brewandpaper.co.uk{path}</loc><lastmod>2026-12-29</lastmod>", sitemap)
+        moved = "2027-01-01" if ON_SALE else "2026-12-29"         # 17zm: the day the January Sale's strip went on it
+        for path, day in ((ADDRESS, "2026-12-29"), ("/moving-in-later-life/", moved)):
+            self.assertIn(f"<loc>https://brewandpaper.co.uk{path}</loc><lastmod>{day}</lastmod>", sitemap)
 
     def test_the_cards_on_a_phone_a_tablet_and_a_laptop(self):
         """17zi: five cards, one to a row at 360 px, two at 768 and 1,280: the last keeps a card's width and isn't

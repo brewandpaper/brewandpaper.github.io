@@ -226,6 +226,20 @@
       ]
     },
     {
+      "key": "meal-planner",
+      "name": "Meal Planner",
+      "kicker": "Meal planner · spreadsheet",
+      "family": "home-and-family",
+      "colour": "slate",
+      "outcome": "Pick a meal for each day and the shopping list builds itself.",
+      "format": "Spreadsheet for Excel and Google Sheets · UK edition",
+      "alt": "The Meal Planner's Week 1 on a tablet, with a meal picked for each day, and its Shopping list on a phone beside it.",
+      "guide": "",
+      "links": [
+        {"key": "meal-planner", "label": "See it on Etsy"}
+      ]
+    },
+    {
       "key": "habit-tracker",
       "name": "Habit Tracker",
       "kicker": "Habit tracker · spreadsheet",

@@ -686,6 +686,8 @@ h2:has(+ .edition-note) { margin-bottom: var(--s1); }
 .sale p { margin: 0; font-size: 1rem; line-height: 1.4; }
 .sale .sale-small { font-size: 0.9rem; text-wrap: pretty; }
 .sale a { white-space: nowrap; }
+.sale .sale-phone { display: none; }                  /* 17zm: a phone has a shorter small line in place of the long one */
+@media (max-width: 37.49rem) { .sale .sale-wide { display: none; } .sale .sale-phone { display: block; } }
 /* while it's there, less space above the home page's heading, so a laptop's first screen still has the three facts (17e) */
 @media (min-width: 62rem) { .sale + main .hero { padding-top: var(--s1); } }
 @media print { .sale { display: none; } }

@@ -2,6 +2,11 @@
 
 Changes to brewandpaper.co.uk, newest first. Prompts 17a to 17k are described in their commit messages.
 
+## 1 January 2027: the Meal Planner, and the January Sale strip (prompt 17zm)
+
+- The Meal Planner, UK edition, is on the home page, in Home and family, before the Habit Tracker.
+- The January Sale strip is on the guide to moving home in later life too, and its small line is shorter on a phone.
+
 ## 31 December 2026: the January Sale, and the Paycheck Budget (prompt 17zl)
 
 - A small strip under the header has the January Sale's code, BREWJAN50: half price on Etsy until 31 January 2027. It's on

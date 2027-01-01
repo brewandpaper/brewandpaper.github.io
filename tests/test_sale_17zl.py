@@ -28,10 +28,12 @@ from test_site import ON_SALE, PAGES, PRO_PAGE, US_PAGE, Page, build_into  # noq
 LINE = "January Sale. Half price on Etsy with the code BREWJAN50, until 31 January 2027."
 SMALL = ("Type it in at the Etsy checkout. It doesn't work on professional licences or on editions with your own name and "
          "logo.")
+SMALL_PHONE = "Type it in at checkout. Not on professional or own-name licences."          # 17zm: under 600 px
 LLMS = ("January Sale: the code BREWJAN50 gives half price on Etsy until 31 January 2027. It doesn't apply to "
         "professional licences or own-name editions.")
 LINK = "https://brewandpaper.etsy.com?coupon=BREWJAN50"
-NOT_ON = (PRO_PAGE, "moving-in-later-life/index.html")          # HQ: the page for professionals and its guide
+MOVING_PAGE = "moving-in-later-life/index.html"                 # 17zm: a guide for families, so it has the strip
+NOT_ON = (PRO_PAGE,)                                            # HQ: the page for professionals
 STRIP = re.compile(r'<aside class="sale".*?</aside>\n', re.S)
 SELLS = ('<article class="card ', 'class="next-step strip"', '<p class="from">', '<p class="edition-price">')
 # honest pricing (HQ): nowhere on the site. "Save £1" is what a savings challenge is, so that one is looked for only where
@@ -58,10 +60,12 @@ class Built(unittest.TestCase):
 
 
 class Strip(Built):
-    def test_on_every_page_that_sells_something_but_the_two_hq_named(self):
+    def test_on_every_page_that_sells_something_but_the_one_for_professionals(self):
         with_strip = [p for p in PAGES if 'class="sale"' in self.raw[p]]
         self.assertEqual(with_strip, list(ON_SALE))
-        self.assertEqual(len(with_strip), 16)
+        self.assertEqual(len(with_strip), 17)
+        self.assertIn(MOVING_PAGE, with_strip)
+        self.assertNotIn(PRO_PAGE, with_strip)
         selling = [p for p in PAGES if any(mark in self.raw[p] for mark in SELLS)]
         self.assertEqual(sorted(selling), sorted([*with_strip, *NOT_ON]))
         for name in ("index.html", "1p-savings-challenge/index.html", "52-week-savings-challenge/index.html",
@@ -78,11 +82,13 @@ class Strip(Built):
             strips = STRIP.findall(raw)
             self.assertEqual(len(strips), 1, name)
             self.assertIn("</header>\n" + strips[0] + '<main id="main">', raw, name)
-            line, small = re.findall(r"<p[^>]*>(.*?)</p>", strips[0], re.S)
+            line, small, phone = re.findall(r"<p[^>]*>(.*?)</p>", strips[0], re.S)
             self.assertEqual(words(line), LINE + " See the shop", name)
             self.assertEqual(re.findall(r"<strong>(.*?)</strong>", line), ["January Sale.", "BREWJAN50"], name)
             # 17a: the US guide is in US spelling, so its one word is "licenses" there
             self.assertEqual(words(small), SMALL.replace("licences", "licenses") if name == US_PAGE else SMALL, name)
+            self.assertEqual(words(phone), SMALL_PHONE.replace("licences", "licenses") if name == US_PAGE else SMALL_PHONE,
+                             name)
             self.assertEqual(re.findall(r'<a href="([^"]+)" rel="noopener">([^<]+)</a>', strips[0]),
                              [(LINK, "See the shop")], name)
             self.assertEqual(strips[0].count("<a "), 1, name)
@@ -143,8 +149,8 @@ class Strip(Built):
         sitemap = (self.out / "sitemap.xml").read_text(encoding="utf-8")
         dates = dict(re.findall(r"<loc>https://brewandpaper\.co\.uk(/[^<]*)</loc><lastmod>([^<]+)</lastmod>", sitemap))
         for name in ON_SALE:
-            self.assertGreaterEqual(dates["/" + name.removesuffix("index.html")], "2026-12-31", name)
-        self.assertEqual(dates["/moving-in-later-life/"], "2026-12-29", "a page without it keeps its own date")
+            self.assertGreaterEqual(dates["/" + name.removesuffix("index.html")], "2027-01-01", name)           # 17zm
+        self.assertEqual(dates["/for-professionals/"], "2026-12-29", "a page without it keeps its own date")
 
     def test_taking_the_file_out_takes_it_all_out(self):
         """What 1 February does: with no content/sale.json there's no strip, script, code or llms.txt line."""
@@ -191,20 +197,25 @@ class InTheBrowser(unittest.TestCase):
         self.browser.open(path, width=width, height=800, phone=width < 520, scale=2 if width < 520 else 1, **more)
 
     def test_one_line_on_a_computer_and_no_more_than_three_on_a_phone(self):
-        for path in ("/", "/1p-savings-challenge/", "/us/emergency-binder/"):
+        for path in ("/", "/1p-savings-challenge/", "/us/emergency-binder/", "/moving-in-later-life/"):
             for width, most in ((360, 3), (768, 1), (1280, 1)):
                 self.open(path, width)
                 found = self.browser.js("""(() => {
                     const s = document.querySelector('.sale'), h = document.querySelector('.site-header');
+                    const shown = [...s.querySelectorAll('p')].filter(p => getComputedStyle(p).display !== 'none');
                     const lines = p => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight));
-                    return {lines: [...s.querySelectorAll('p')].map(lines), position: getComputedStyle(s).position,
+                    return {lines: shown.map(lines), small: shown.slice(1).map(p => p.textContent), position: getComputedStyle(s).position,
                             under: Math.abs(s.getBoundingClientRect().top - h.getBoundingClientRect().bottom),
-                            sizes: [...s.querySelectorAll('p')].map(p => parseFloat(getComputedStyle(p).fontSize)),
+                            sizes: shown.map(p => parseFloat(getComputedStyle(p).fontSize)),
                             over: document.documentElement.scrollWidth - innerWidth,
                             moving: s.getAnimations({subtree: true}).length}; })()""")
                 where = f"{path} at {width} px"
                 self.assertLessEqual(found["lines"][0], most, where)
-                self.assertLessEqual(found["lines"][1], {360: 3, 768: 2, 1280: 1}[width], where)
+                self.assertLessEqual(found["lines"][1], {360: 2, 768: 2, 1280: 1}[width], where)
+                # 17zm: one small line shows, and so is read out: the shorter one on a phone, the long one from 600 px
+                small = SMALL_PHONE if width < 600 else SMALL
+                self.assertEqual(found["small"], [small.replace("licences", "licenses") if path.startswith("/us/") else small],
+                                 where)
                 self.assertEqual(found["position"], "static", f"{where}: it doesn't follow the reader")
                 self.assertLess(found["under"], 1, where)
                 self.assertGreaterEqual(min(found["sizes"]), 14, where)

@@ -383,17 +383,19 @@ class Site:
         """17zl: the January Sale's strip, straight under the header on every page that sells something (SELLS) but the
         ones in `not_on`: its line, with the link Etsy gives for the code, and a small line. In the page's own flow, so
         it's read out as ordinary text and nothing follows the reader. Its end date is in its words and in data-until,
-        which assets/sale.js reads. The US guide has the small line in US spelling (17a)."""
+        which assets/sale.js reads. The US guide has the small line in US spelling (17a). 17zm: a phone has a shorter
+        small line; the stylesheet shows one of the two, so a screen reader reads only that one."""
         s = self.sale
         if not s or path in s["not_on"] or not SELLS.search(body):
             return ""
         if long_date(s["until"]) not in s["line"] or s["code"] not in s["line"]:
             raise ValueError("content/sale.json: the line must show the code and the date the sale ends")
         self.on_sale.add(path)
-        small = s["small_us"] if lang == "en-US" else s["small"]
+        us = "_us" if lang == "en-US" else ""
         return (f'<aside class="sale" aria-label="{esc(s["name"])}" data-until="{s["until"]}">\n<div class="wrap">\n'
                 f'<p>{self.inline(s["line"])} <a href="{esc(self.etsy("shop"))}?coupon={s["code"]}" rel="noopener">'
-                f'{esc(s["link"])}</a></p>\n<p class="sale-small">{esc(small)}</p>\n</div>\n</aside>\n')
+                f'{esc(s["link"])}</a></p>\n<p class="sale-small sale-wide">{esc(s["small" + us])}</p>\n'
+                f'<p class="sale-small sale-phone">{esc(s["small_phone" + us])}</p>\n</div>\n</aside>\n')
 
     # ---- pages -----------------------------------------------------------------------------------------------------
     def home(self) -> str:
@@ -1141,9 +1143,9 @@ class Site:
                 + [("/about/", self.pages["about"]["updated"])])
 
     def sitemap(self) -> str:
-        # 17zl: a page changed the day the strip went on it; its own "Last reviewed" is still when its facts were checked
+        # 17zl: a page changed the day its strip did; its own "Last reviewed" is still when its facts were checked
         urls = "".join(f"<url><loc>{self.base}{path}</loc><lastmod>"
-                       f"{max(day, self.sale['added']) if path in self.on_sale else day}</lastmod></url>\n"
+                       f"{max(day, self.sale['changed']) if path in self.on_sale else day}</lastmod></url>\n"
                        for path, day in self.pages_with_dates())
         return ('<?xml version="1.0" encoding="UTF-8"?>\n'
                 f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')

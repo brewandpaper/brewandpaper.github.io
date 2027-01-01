@@ -1,13 +1,15 @@
 {
-  "_about": "The January Sale's strip under the header (prompt 17zl), and its line in llms.txt. It goes on every page with a product card, a product strip or a price, but for the pages under not_on. assets/sale.js takes it off the page once `until` is over, UK time. To take it out for good (1 February 2027): delete this file and tests/test_sale_17zl.py, and build. The site shows no price but the ones Etsy shows: never a crossed-out one, a \"was\" or a countdown.",
+  "_about": "The January Sale's strip under the header (prompt 17zl), and its line in llms.txt. It goes on every page with a product card, a product strip or a price, but for the pages under not_on. small_phone is its small line on a screen under 600 px, small on a wider one; the _us ones are in US spelling, for the US guide. changed is the day the strip last changed, for the sitemap. assets/sale.js takes it off the page once `until` is over, UK time. To take it out for good (1 February 2027): delete this file and tests/test_sale_17zl.py, and build. The site shows no price but the ones Etsy shows: never a crossed-out one, a \"was\" or a countdown.",
   "name": "January Sale",
   "code": "BREWJAN50",
   "until": "2027-01-31",
-  "added": "2026-12-31",
+  "changed": "2027-01-01",
   "line": "**January Sale.** Half price on Etsy with the code **BREWJAN50**, until 31 January 2027.",
   "link": "See the shop",
   "small": "Type it in at the Etsy checkout. It doesn't work on professional licences or on editions with your own name and logo.",
   "small_us": "Type it in at the Etsy checkout. It doesn't work on professional licenses or on editions with your own name and logo.",
+  "small_phone": "Type it in at checkout. Not on professional or own-name licences.",
+  "small_phone_us": "Type it in at checkout. Not on professional or own-name licenses.",
   "llms": "January Sale: the code BREWJAN50 gives half price on Etsy until 31 January 2027. It doesn't apply to professional licences or own-name editions.",
-  "not_on": ["/for-professionals/", "/moving-in-later-life/"]
+  "not_on": ["/for-professionals/"]
 }

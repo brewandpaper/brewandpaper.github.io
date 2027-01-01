@@ -38,8 +38,9 @@ LIVE = {   # 17a: the live products, by link key; nothing else may appear
     "money-bundle-uk", "money-bundle-us-global",                                      # 17zf
     "later-life-move-planner-own-name-25",                                            # 17zi
     "habit-tracker", "wedding-planner",                                               # 17zj
-    "paycheck-budget"}                                                                # 17zl
-NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker", "Meal Planner"]
+    "paycheck-budget",                                                                # 17zl
+    "meal-planner"}                                                                   # 17zm
+NOT_LIVE = ["dark edition", "dark mode", "Symptom Tracker"]
 LAUNCHED = True              # 17e: what was asked. Dom's line said "and launch" (3 December 2026)
 FONTS = ["/assets/fonts/fraunces-600.woff2", "/assets/fonts/atkinson-hyperlegible-400.woff2",
          "/assets/fonts/atkinson-hyperlegible-700.woff2"]                      # 17e: the brand's fonts, from this site
@@ -75,8 +76,7 @@ SCRIPTED = (DEBT_PAGE, MTD_PAGE, *SAVINGS_CALCULATORS)     # 17s, 17zb: the page
 VIDEO_PAGES = {DEBT_PAGE: "1SKY97sYWz0", "savings-challenges/index.html": "TIMUlyIbyZ0", "money/index.html": "723cniRkgM8"}
 # 17zl: the January Sale's strip and its script, on these pages while content/sale.json is there (test_sale_17zl.py). Once
 # that file is taken out, on 1 February 2027, every test here holds the site without them
-ON_SALE = tuple(p for p in PAGES if p not in ("moving-in-later-life/index.html", MTD_PAGE, PRO_PAGE, "about/index.html",
-                                              "404.html")) if (ROOT / "content" / "sale.json").is_file() else ()
+ON_SALE = tuple(p for p in PAGES if p not in (MTD_PAGE, PRO_PAGE, "about/index.html", "404.html")) if (ROOT / "content" / "sale.json").is_file() else ()
 WITH_POLICY = tuple(p for p in PAGES if p in SCRIPTED or p in VIDEO_PAGES or p in ON_SALE)
 QUOTED = (EW_PAGE, FUNERAL_PAGE)                          # 17o: the celebrant's quote, on these two guides only
 SHARE = "Know someone who'd find this useful? Send them this page."                     # 17o; every guide since 17p
@@ -590,7 +590,7 @@ class Built(unittest.TestCase):
             for s in g["sources"]:
                 self.assertTrue(s["url"].startswith("https://") and s["checked"], name)
             first = page.visible.index(g["h1"])
-            self.assertIn(g["answer"][:60], page.visible[first:first + 420 + 230 * (name in ON_SALE)],       # 17zl: the strip
+            self.assertIn(g["answer"][:60], page.visible[first:first + 420 + 295 * (name in ON_SALE)],       # 17zl, 17zm: the strip
                           f"{name}: the answer comes straight after")
 
     def test_the_guides_lead_with_the_words_people_search_for(self):
@@ -1209,7 +1209,8 @@ class Built(unittest.TestCase):
         order = [key for key, p in self.site.products.items() if p["family"] == "money"]
         self.assertEqual(order[:3], ["money-kit", "paycheck-budget", "simple-budget"])            # 17zl
         family = [key for key, p in self.site.products.items() if p["family"] == "home-and-family"]
-        self.assertEqual(family[-4:], ["medication-tracker", "habit-tracker", "wedding-planner", "book-tracker"])   # 17zj
+        self.assertEqual(family[-5:], ["medication-tracker", "meal-planner", "habit-tracker", "wedding-planner",    # 17zj, 17zm
+                                       "book-tracker"])
         cards = {re.search(r"<h3>(.*?)</h3>", c).group(1): c
                  for c in re.findall(r'<article class="card card-\w+">\n.*?</article>', raw, re.S)}
         budget, books = cards["Simple Budget"], cards["Book Tracker"]
@@ -1614,7 +1615,7 @@ class Built(unittest.TestCase):
                "if-anything-happens-file-us": "/us/emergency-binder/", "money-kit": "/money/", "simple-budget": "/money/",
                "subscription-sort-out": "/money/", "later-life-move-planner": "/moving-in-later-life/",
                "emergency-information-card": "", "medication-tracker": "", "book-tracker": "",
-               "paycheck-budget": "",                                                                   # 17zl
+               "paycheck-budget": "", "meal-planner": "",                                               # 17zl, 17zm
                "habit-tracker": "/habit-tracker/", "wedding-planner": ""}                                # 17zj: its free chart
         self.assertEqual({k: p["guide"] for k, p in self.site.products.items()}, want | was)
         home = self.raw["index.html"]

@@ -79,10 +79,11 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   "From …" on the free chart's page and, since 17zh, in each chart page's line to the tracker. It's the launch price, £3.49 until 31 January 2027; change
   it here when the listing's price changes. 17zj: and the Habit Tracker's, shown the same way on its free chart's page:
   £2.99 until 31 January 2027, then £4.99. 17zl: and the Paycheck Budget's (£4.99 until 31 January 2027, then £9.98), which
-  no page shows yet.
+  no page shows yet. 17zm: and the Meal Planner's (£2.99 until 31 January 2027, then £4.99), which no page shows yet either.
 
   **The 1 February 2027 price notes.** Change these with the listings, then build:
-  1. `content/prices.json`: the Savings Challenge Tracker, the Habit Tracker (£4.99) and the Paycheck Budget (£9.98).
+  1. `content/prices.json`: the Savings Challenge Tracker, the Habit Tracker (£4.99), the Paycheck Budget (£9.98)
+     and the Meal Planner (£4.99).
   2. Take the January Sale strip out: delete `content/sale.json` and `tests/test_sale_17zl.py`. That takes out the strip,
      its script and its line in `llms.txt`.
 - `content/sale.json` (17zl): the January Sale's strip, under the header of every page with a product card, a product strip
@@ -90,8 +91,9 @@ the ones left, and a test fails if `launched` is `true` while any remain.
   The build finds the pages by itself, and refuses a line without the code and the end date. `assets/sale.js`, the site's
   fifth script, under the calculators' policy, takes the strip off once `until` is over, at midnight UK time by the
   reader's own clock; it saves, sends and fetches nothing. Without JavaScript the strip stays, with its end date, until
-  the file is deleted. In the sitemap, the pages it's on have the day it was added (`added`) if that's later; a guide's
+  the file is deleted. In the sitemap, the pages it's on have the day it last changed (`changed`) if that's later; a guide's
   "Last reviewed" is still the day its facts were checked. `small_us` is the small line in US spelling, for the US guide.
+  17zm: `small_phone` and `small_phone_us` are the shorter small line shown under 600 px in place of it.
 - `assets/charts/` (17q, 17r): the free savings charts for 2027, one fillable page each in two editions (A4 in
   pounds, US Letter in dollars): the 52-week chart, its reverse, and the 1p chart (the US one titled "365-Day Penny
   Challenge"), with each chart page's share picture, `assets/og-52-week-savings-challenge.png` and

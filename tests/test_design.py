@@ -52,11 +52,12 @@ SECTIONS = [   # 17d: three sections, in this order, each card with its kicker; 
         ("Later-Life Move Planner", "Moving planner · later life"),
         ("Emergency Information Card", "Emergency contact card · printable"),
         ("Medication Tracker", "Medication tracker · printable"),               # 17f: was two lines at four across
+        ("Meal Planner", "Meal planner · spreadsheet"),                         # 17zm
         ("Habit Tracker", "Habit tracker · spreadsheet"),                       # 17zj
         ("Wedding Planner", "Wedding planner · spreadsheet"),
         ("Book Tracker", "Book tracker · spreadsheet")]),                        # 17f
 ]
-PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 18
+PRODUCTS = sum(len(cards) for _, _, cards in SECTIONS)        # 19
 STRIPS = CHART_PAGES[:3]      # 17zj: the pages with the tracker's small strip
 # 17a's guides are checklists, each with more than ten tick boxes; 17h's two explain a choice, and since 17i their
 # lists are plain bullets. 17j's pensions guide is a checklist with HQ's seven, and its "Short of time?" line says

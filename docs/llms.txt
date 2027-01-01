@@ -42,6 +42,7 @@
 - Later-Life Move Planner (Fillable PDF · UK · A4): A move broken into small pieces: one room, and one brew, at a time.
 - Emergency Information Card (Printable, fillable PDF · A4 and US Letter): Who to call and what to know, for your wallet, the fridge door and anyone looking after the house.
 - Medication Tracker (Printable, fillable PDF · A4 and US Letter): Your medicines, your week and your repeats in one place, to type in or write on.
+- Meal Planner (Spreadsheet for Excel and Google Sheets · UK edition): Pick a meal for each day and the shopping list builds itself.
 - Habit Tracker (Spreadsheet for Excel and Google Sheets): Tick the days you did each habit, and your scores and streaks fill themselves in.
 - Wedding Planner (Spreadsheet for Excel and Google Sheets): Budget, guests, tables and a timeline in one file, with dates worked out from your wedding day.
 - Book Tracker (Spreadsheet for Excel and Google Sheets): Your reading year at a glance, with a bookshelf that fills itself as you finish each book.
