@@ -392,10 +392,11 @@ class Site:
             raise ValueError("content/sale.json: the line must show the code and the date the sale ends")
         self.on_sale.add(path)
         us = "_us" if lang == "en-US" else ""
+        phone = HYPHENATED.sub(r'<span class="nobr">\1</span>', esc(s["small_phone" + us]))      # "own-name" kept whole
         return (f'<aside class="sale" aria-label="{esc(s["name"])}" data-until="{s["until"]}">\n<div class="wrap">\n'
                 f'<p>{self.inline(s["line"])} <a href="{esc(self.etsy("shop"))}?coupon={s["code"]}" rel="noopener">'
                 f'{esc(s["link"])}</a></p>\n<p class="sale-small sale-wide">{esc(s["small" + us])}</p>\n'
-                f'<p class="sale-small sale-phone">{esc(s["small_phone" + us])}</p>\n</div>\n</aside>\n')
+                f'<p class="sale-small sale-phone">{phone}</p>\n</div>\n</aside>\n')
 
     # ---- pages -----------------------------------------------------------------------------------------------------
     def home(self) -> str:

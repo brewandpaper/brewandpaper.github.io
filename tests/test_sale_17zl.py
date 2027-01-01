@@ -89,6 +89,7 @@ class Strip(Built):
             self.assertEqual(words(small), SMALL.replace("licences", "licenses") if name == US_PAGE else SMALL, name)
             self.assertEqual(words(phone), SMALL_PHONE.replace("licences", "licenses") if name == US_PAGE else SMALL_PHONE,
                              name)
+            self.assertIn('<span class="nobr">own-name</span>', phone, name)
             self.assertEqual(re.findall(r'<a href="([^"]+)" rel="noopener">([^<]+)</a>', strips[0]),
                              [(LINK, "See the shop")], name)
             self.assertEqual(strips[0].count("<a "), 1, name)
