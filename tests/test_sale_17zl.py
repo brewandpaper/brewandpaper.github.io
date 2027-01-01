@@ -28,7 +28,7 @@ from test_site import ON_SALE, PAGES, PRO_PAGE, US_PAGE, Page, build_into  # noq
 LINE = "January Sale. Half price on Etsy with the code BREWJAN50, until 31 January 2027."
 SMALL = ("Type it in at the Etsy checkout. It doesn't work on professional licences or on editions with your own name and "
          "logo.")
-SMALL_PHONE = "Type it in at checkout. Not on professional or own-name licences."          # 17zm: under 600 px
+SMALL_PHONE = "Not on professional or own-name licences."          # 17zm: under 600 px
 LLMS = ("January Sale: the code BREWJAN50 gives half price on Etsy until 31 January 2027. It doesn't apply to "
         "professional licences or own-name editions.")
 LINK = "https://brewandpaper.etsy.com?coupon=BREWJAN50"
@@ -212,7 +212,7 @@ class InTheBrowser(unittest.TestCase):
                             moving: s.getAnimations({subtree: true}).length}; })()""")
                 where = f"{path} at {width} px"
                 self.assertLessEqual(found["lines"][0], most, where)
-                self.assertLessEqual(found["lines"][1], {360: 2, 768: 2, 1280: 1}[width], where)
+                self.assertLessEqual(found["lines"][1], {360: 1, 768: 2, 1280: 1}[width], where)
                 # 17zm: one small line shows, and so is read out: the shorter one on a phone, the long one from 600 px
                 small = SMALL_PHONE if width < 600 else SMALL
                 self.assertEqual(found["small"], [small.replace("licences", "licenses") if path.startswith("/us/") else small],

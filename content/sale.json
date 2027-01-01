@@ -8,8 +8,8 @@
   "link": "See the shop",
   "small": "Type it in at the Etsy checkout. It doesn't work on professional licences or on editions with your own name and logo.",
   "small_us": "Type it in at the Etsy checkout. It doesn't work on professional licenses or on editions with your own name and logo.",
-  "small_phone": "Type it in at checkout. Not on professional or own-name licences.",
-  "small_phone_us": "Type it in at checkout. Not on professional or own-name licenses.",
+  "small_phone": "Not on professional or own-name licences.",
+  "small_phone_us": "Not on professional or own-name licenses.",
   "llms": "January Sale: the code BREWJAN50 gives half price on Etsy until 31 January 2027. It doesn't apply to professional licences or own-name editions.",
   "not_on": ["/for-professionals/"]
 }
